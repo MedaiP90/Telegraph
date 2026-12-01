@@ -35,8 +35,9 @@ impl<T> Display for Redacted<T> {
 
 /// Reads the `TDLib` verbosity (0 to 5) from `TELEGRAPH_TDLIB_VERBOSITY`.
 ///
-/// An unset variable gives the default. An invalid or out-of-range value
-/// gives the default and logs a warning.
+/// An unset variable gives the default. A value that is not a number gives
+/// the default and logs a warning. A number out of range is clamped to
+/// 0 to 5 and logs a warning.
 #[must_use]
 pub fn tdlib_verbosity() -> u8 {
     parse_verbosity(env::var(TDLIB_VERBOSITY_ENV).ok().as_deref())
@@ -46,16 +47,18 @@ fn parse_verbosity(value: Option<&str>) -> u8 {
     let Some(value) = value else {
         return DEFAULT_TDLIB_VERBOSITY;
     };
-    match value.trim().parse::<u8>() {
-        Ok(level) if level <= MAX_TDLIB_VERBOSITY => level,
-        _ => {
-            tracing::warn!(
-                "invalid {TDLIB_VERBOSITY_ENV} value {value:?}: \
-                 use 0 to {MAX_TDLIB_VERBOSITY}, falling back to {DEFAULT_TDLIB_VERBOSITY}"
-            );
-            DEFAULT_TDLIB_VERBOSITY
-        }
+    let Ok(level) = value.trim().parse::<i64>() else {
+        tracing::warn!(
+            "invalid {TDLIB_VERBOSITY_ENV} value {value:?}: \
+             use 0 to {MAX_TDLIB_VERBOSITY}, falling back to {DEFAULT_TDLIB_VERBOSITY}"
+        );
+        return DEFAULT_TDLIB_VERBOSITY;
+    };
+    let clamped = level.clamp(0, i64::from(MAX_TDLIB_VERBOSITY));
+    if clamped != level {
+        tracing::warn!("{TDLIB_VERBOSITY_ENV} value {level} is out of range: using {clamped}");
     }
+    u8::try_from(clamped).expect("internal error: clamped value fits in u8")
 }
 
 #[cfg(test)]
@@ -90,8 +93,8 @@ mod tests {
     }
 
     #[test]
-    fn verbosity_defaults_when_out_of_range() {
-        assert_eq!(parse_verbosity(Some("6")), DEFAULT_TDLIB_VERBOSITY);
-        assert_eq!(parse_verbosity(Some("-1")), DEFAULT_TDLIB_VERBOSITY);
+    fn verbosity_clamps_when_out_of_range() {
+        assert_eq!(parse_verbosity(Some("6")), MAX_TDLIB_VERBOSITY);
+        assert_eq!(parse_verbosity(Some("-1")), 0);
     }
 }
