@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+option(
+  'profile',
+  type: 'combo',
+  choices: ['default', 'development'],
+  value: 'default',
+  description: 'Build profile. "development" uses the .Devel app ID and a debug build.',
+)
+
+option(
+  'tdlib',
+  type: 'combo',
+  choices: ['download', 'local'],
+  value: 'download',
+  description: 'TDLib source. "local" reads LOCAL_TDLIB_PATH (Flatpak builds).',
+)

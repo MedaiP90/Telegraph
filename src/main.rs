@@ -4,6 +4,9 @@
 
 use glib::ExitCode;
 
+#[expect(dead_code, reason = "the app shell uses these constants from M0-03")]
+mod config;
+
 fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
