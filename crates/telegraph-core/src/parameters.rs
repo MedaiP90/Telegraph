@@ -13,6 +13,11 @@ const FALLBACK_DEVICE_MODEL: &str = "Linux";
 
 const OS_RELEASE_PATH: &str = "/etc/os-release";
 
+// `allow`, not `expect`: the lint fires only for long API IDs, so an `expect` fails with a short ID.
+#[allow(
+    clippy::unreadable_literal,
+    reason = "generated from the environment; the ID length is not known"
+)]
 mod generated {
     // Written by `build.rs`. It holds `API_ID` and `API_HASH`.
     include!(concat!(env!("OUT_DIR"), "/credentials.rs"));
