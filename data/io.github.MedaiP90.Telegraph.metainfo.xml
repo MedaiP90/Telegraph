@@ -6,12 +6,12 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Telegraph</name>
-  <summary>Chat with your contacts on Telegram</summary>
+  <summary>Unofficial Telegram client for GNOME</summary>
   <developer id="io.github.medaip90">
     <name>MedaiP90</name>
   </developer>
   <description>
-    <p>Telegraph is a Telegram client for GNOME. It works on desktop screens and on mobile screens.</p>
+    <p>Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens.</p>
     <p>Telegraph is an independent project. Telegram does not make or approve it.</p>
   </description>
   <url type="homepage">https://github.com/MedaiP90/Telegraph</url>
@@ -48,6 +48,7 @@
           <li>The main menu has the About dialog and Quit.</li>
           <li>The application is available in German, Spanish, French, and Italian.</li>
           <li>The application starts the Telegram client and keeps its data in a private folder.</li>
+          <li>The application description says that Telegraph is an unofficial app that uses the Telegram API.</li>
         </ul>
       </description>
     </release>

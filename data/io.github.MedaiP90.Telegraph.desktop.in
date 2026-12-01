@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Telegraph
-Comment=Chat with your contacts on Telegram
+Comment=Unofficial Telegram client for GNOME
 Exec=telegraph %u
 Icon=@APP_ID@
 Terminal=false

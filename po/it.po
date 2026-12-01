@@ -24,8 +24,8 @@ msgstr "Telegraph"
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:3
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:9
-msgid "Chat with your contacts on Telegram"
-msgstr "Chatta con i tuoi contatti su Telegram"
+msgid "Unofficial Telegram client for GNOME"
+msgstr "Client Telegram non ufficiale per GNOME"
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:9
 msgid "Telegram;Chat;Messaging;Messenger;"
@@ -63,15 +63,19 @@ msgstr "ID degli account"
 msgid ""
 "Indexes of the known accounts. Each index names the data directory of one "
 "account."
-msgstr "Indici degli account noti. Ogni indice dà il nome alla cartella dei dati di un account."
+msgstr ""
+"Indici degli account noti. Ogni indice dà il nome alla cartella dei dati di "
+"un account."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid ""
-"Telegraph is a Telegram client for GNOME. It works on desktop screens and on "
-"mobile screens."
+"Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram "
+"API and is part of the Telegram ecosystem. It works on desktop screens and "
+"on mobile screens."
 msgstr ""
-"Telegraph è un client Telegram per GNOME. Funziona su schermi desktop e su "
-"schermi mobili."
+"Telegraph è un client Telegram non ufficiale per GNOME. Usa l’API di "
+"Telegram e fa parte dell’ecosistema Telegram. Funziona su schermi desktop e "
+"su schermi mobili."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:15
 msgid ""
@@ -104,7 +108,17 @@ msgstr ""
 msgid ""
 "The application starts the Telegram client and keeps its data in a private "
 "folder."
-msgstr "L’applicazione avvia il client Telegram e conserva i suoi dati in una cartella privata."
+msgstr ""
+"L’applicazione avvia il client Telegram e conserva i suoi dati in una "
+"cartella privata."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
+msgid ""
+"The application description says that Telegraph is an unofficial app that "
+"uses the Telegram API."
+msgstr ""
+"La descrizione dell’applicazione indica che Telegraph è un’app non ufficiale "
+"che usa l’API di Telegram."
 
 #: data/resources/ui/window.ui:7
 msgid "_About Telegraph"
@@ -117,3 +131,6 @@ msgstr "_Esci"
 #: data/resources/ui/window.ui:31
 msgid "Main Menu"
 msgstr "Menu principale"
+
+#~ msgid "Chat with your contacts on Telegram"
+#~ msgstr "Chatta con i tuoi contatti su Telegram"

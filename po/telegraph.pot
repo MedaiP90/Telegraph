@@ -24,7 +24,7 @@ msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:3
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:9
-msgid "Chat with your contacts on Telegram"
+msgid "Unofficial Telegram client for GNOME"
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:9
@@ -67,8 +67,9 @@ msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid ""
-"Telegraph is a Telegram client for GNOME. It works on desktop screens and on "
-"mobile screens."
+"Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram "
+"API and is part of the Telegram ecosystem. It works on desktop screens and "
+"on mobile screens."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:15
@@ -100,6 +101,12 @@ msgstr ""
 msgid ""
 "The application starts the Telegram client and keeps its data in a private "
 "folder."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
+msgid ""
+"The application description says that Telegraph is an unofficial app that "
+"uses the Telegram API."
 msgstr ""
 
 #: data/resources/ui/window.ui:7
