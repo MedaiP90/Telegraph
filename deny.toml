@@ -1,6 +1,21 @@
 [graph]
 targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
 
+[advisories]
+# zip 8.6.0 comes from tdlib-rs, a build-time dependency (^8, no fixed version in range).
+# It only unpacks the TDLib archive of the tdlib-rs GitHub release. The app never ships it
+# and never extracts untrusted archives. Remove these entries when tdlib-rs moves to zip 9.
+ignore = [
+    { id = "RUSTSEC-2026-0367", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0368", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0369", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0429", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0545", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0546", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0547", reason = "zip extraction of a trusted TDLib archive at build time" },
+    { id = "RUSTSEC-2026-0548", reason = "zip extraction of a trusted TDLib archive at build time" },
+]
+
 [licenses]
 # Licenses compatible with GPL-3.0-or-later.
 allow = [
@@ -17,6 +32,11 @@ allow = [
     "Unicode-3.0",
     "GPL-3.0-or-later",
     "GPL-3.0-only",
+    # Build-time dependencies of tdlib-rs.
+    "bzip2-1.0.6",
+    "CC0-1.0",
+    "MIT-0",
+    "CDLA-Permissive-2.0",
 ]
 
 [sources]

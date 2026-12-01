@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:43
     steps:
-      - run: dnf install -y -q git gettext
+      - run: dnf install -y -q git gettext appstream  # appstream ships the ITS rules for release notes
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: git config --global --add safe.directory "$PWD"
       - run: scripts/ci/i18n.sh

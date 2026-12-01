@@ -33,6 +33,8 @@ Screenshots follow when the first chat views are ready.
 | Fedora | `libcxx libcxxabi` |
 | openSUSE Tumbleweed | `libc++1 libc++abi1` |
 
+To build, the linker also needs the `libc++` development files (Fedora: `libcxx-devel libcxxabi-devel`).
+
 The prebuilt TDLib also needs glibc 2.38 or newer. See [`docs/maintainer/tdlib-compat.md`](docs/maintainer/tdlib-compat.md) for the test results on each distribution.
 
 ### Development build
