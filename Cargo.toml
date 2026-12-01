@@ -1,0 +1,56 @@
+[workspace]
+members = [".", "crates/telegraph-core"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/MedaiP90/Telegraph"
+
+[workspace.dependencies]
+adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }
+anyhow = "1"
+async-channel = "2"
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
+gio = "0.22"
+glib = "0.22"
+gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
+# Pinned: TDLib 1.8.61 with prebuilt Linux x86_64 and aarch64 assets (D-026).
+tdlib-rs = "=1.4.0"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# ponytail: deps are declared now and used by later tasks.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+
+[package]
+name = "telegraph"
+description = "Telegram client for GNOME"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+glib.workspace = true
+
+[lints]
+workspace = true
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
