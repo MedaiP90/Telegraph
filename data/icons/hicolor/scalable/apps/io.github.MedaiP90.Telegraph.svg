@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- speech bubble with morse "·–" -->
+  <path d="M20 8h36a12 12 0 0 1 12 12v12a12 12 0 0 1-12 12H34l-14 10V44a12 12 0 0 1-12-12V20A12 12 0 0 1 20 8z" fill="#c0bfbc"/>
+  <path d="M20 6h36a12 12 0 0 1 12 12v12a12 12 0 0 1-12 12H34l-14 10V42a12 12 0 0 1-12-12V18A12 12 0 0 1 20 6z" fill="#fff"/>
+  <circle cx="26" cy="24" r="5" fill="#3584e4"/>
+  <rect x="36" y="19" width="22" height="10" rx="5" fill="#3584e4"/>
+
+  <!-- wooden base -->
+  <rect x="10" y="80" width="108" height="36" rx="10" fill="#63452c"/>
+  <rect x="10" y="74" width="108" height="34" rx="10" fill="#986a44"/>
+  <rect x="10" y="72" width="108" height="32" rx="10" fill="#b5835a"/>
+  <rect x="18" y="74" width="92" height="2" rx="1" fill="#cda077"/>
+
+  <!-- pivot post -->
+  <rect x="26" y="60" width="20" height="22" rx="3" fill="#c64600"/>
+  <rect x="26" y="58" width="20" height="20" rx="3" fill="#e5a50a"/>
+
+  <!-- contact post -->
+  <rect x="84" y="66" width="10" height="16" rx="2" fill="#c64600"/>
+  <rect x="84" y="64" width="10" height="14" rx="2" fill="#e5a50a"/>
+
+  <!-- lever -->
+  <path d="M22 60l84-14 1.6 8-84 14z" fill="#c64600"/>
+  <path d="M22 56l84-14 1.6 8-84 14z" fill="#f6d32d"/>
+  <circle cx="36" cy="62" r="4" fill="#986a44"/>
+  <circle cx="36" cy="62" r="2" fill="#63452c"/>
+
+  <!-- knob -->
+  <rect x="100" y="34" width="8" height="12" fill="#241f31"/>
+  <path d="M88 30a16 6 0 0 0 32 0v6a16 6 0 0 1-32 0z" fill="#241f31"/>
+  <ellipse cx="104" cy="30" rx="16" ry="6" fill="#5e5c64"/>
+  <ellipse cx="100" cy="28.5" rx="7" ry="2" fill="#77767b"/>
+</svg>
