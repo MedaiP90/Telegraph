@@ -20,6 +20,14 @@ use application::TelegraphApplication;
 const RESOURCES_FILE_ENV: &str = "TELEGRAPH_RESOURCES_FILE";
 
 fn main() -> glib::ExitCode {
+    // Print the version before GTK or logging start, so it works without a display.
+    if env::args()
+        .nth(1)
+        .is_some_and(|argument| argument == "--version")
+    {
+        println!("{} {}", env!("CARGO_PKG_NAME"), config::VERSION);
+        return glib::ExitCode::SUCCESS;
+    }
     logging::init();
     init_gettext();
     register_resources();

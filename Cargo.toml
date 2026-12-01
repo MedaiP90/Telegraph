@@ -60,7 +60,7 @@ tracing-subscriber.workspace = true
 
 [build-dependencies]
 # The build script only needs the download helper. The local case links by hand.
-tdlib-rs = { workspace = true, features = ["download-tdlib"] }
+tdlib-rs = { workspace = true, features = ["download-tdlib", "static"] }
 
 [features]
 # Use the TDLib in `LOCAL_TDLIB_PATH` instead of the prebuilt download (Meson `-Dtdlib=local`).

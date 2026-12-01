@@ -21,7 +21,7 @@ tracing.workspace = true
 
 [build-dependencies]
 # The build script only needs the download helper. The local case links by hand.
-tdlib-rs = { workspace = true, features = ["download-tdlib"] }
+tdlib-rs = { workspace = true, features = ["download-tdlib", "static"] }
 
 [dev-dependencies]
 tracing-subscriber.workspace = true
