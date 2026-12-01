@@ -10,6 +10,7 @@ use gtk::{gio, glib};
 mod application;
 #[expect(dead_code, reason = "later tasks use the remaining constants")]
 mod config;
+mod logging;
 mod ui;
 
 use application::TelegraphApplication;
@@ -18,6 +19,7 @@ use application::TelegraphApplication;
 const RESOURCES_FILE_ENV: &str = "TELEGRAPH_RESOURCES_FILE";
 
 fn main() -> glib::ExitCode {
+    logging::init();
     init_gettext();
     register_resources();
     TelegraphApplication::new().run()
@@ -32,7 +34,7 @@ fn init_gettext() {
         .and_then(|_| gettextrs::bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8"))
         .and_then(|_| gettextrs::textdomain(config::GETTEXT_PACKAGE));
     if let Err(error) = result {
-        glib::g_warning!("telegraph", "cannot initialize gettext: {error}");
+        tracing::warn!("cannot initialize gettext: {error}");
     }
 }
 

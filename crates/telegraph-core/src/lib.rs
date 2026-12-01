@@ -4,6 +4,8 @@
 
 #![warn(missing_docs)]
 
+pub mod log;
+
 /// Error type for all fallible operations of this crate.
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
