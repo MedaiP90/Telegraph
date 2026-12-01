@@ -5,6 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# No line wrapping: the wrap algorithm differs between gettext versions and CI must give no diff.
 pot=po/telegraph.pot
 
 # Rust files use the C parser. Data and UI files use the built-in ITS rules.
@@ -25,7 +26,7 @@ if [[ -s "$tmp/rust.txt" ]]; then
     --files-from="$tmp/rust.txt" --output="$tmp/rust.pot"
   parts=("$tmp/rust.pot" "${parts[@]}")
 fi
-msgcat --use-first --sort-by-file --output-file="$pot" "${parts[@]}"
+msgcat --no-wrap --use-first --sort-by-file --output-file="$pot" "${parts[@]}"
 
 # Fixed creation date: a second run must give no diff.
 sed -i -e 's/^"POT-Creation-Date:.*/"POT-Creation-Date: 2026-12-01 00:00+0000\\n"/' \
@@ -33,8 +34,8 @@ sed -i -e 's/^"POT-Creation-Date:.*/"POT-Creation-Date: 2026-12-01 00:00+0000\\n
 
 while read -r lang; do
   if [[ -f "po/$lang.po" ]]; then
-    msgmerge --update --backup=none --quiet "po/$lang.po" "$pot"
+    msgmerge --no-wrap --update --backup=none --quiet "po/$lang.po" "$pot"
   else
-    msginit --no-translator --locale="$lang" --input="$pot" --output-file="po/$lang.po"
+    msginit --no-wrap --no-translator --locale="$lang" --input="$pot" --output-file="po/$lang.po"
   fi
 done < po/LINGUAS

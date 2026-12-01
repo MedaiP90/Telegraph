@@ -60,21 +60,15 @@ msgid "Account IDs"
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.gschema.xml.in:23
-msgid ""
-"Indexes of the known accounts. Each index names the data directory of one "
-"account."
+msgid "Indexes of the known accounts. Each index names the data directory of one account."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
-msgid ""
-"Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram "
-"API and is part of the Telegram ecosystem. It works on desktop screens and "
-"on mobile screens."
+msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:15
-msgid ""
-"Telegraph is an independent project. Telegram does not make or approve it."
+msgid "Telegraph is an independent project. Telegram does not make or approve it."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
@@ -98,15 +92,11 @@ msgid "The application is available in German, Spanish, French, and Italian."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
-msgid ""
-"The application starts the Telegram client and keeps its data in a private "
-"folder."
+msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
-msgid ""
-"The application description says that Telegraph is an unofficial app that "
-"uses the Telegram API."
+msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr ""
 
 #: data/resources/ui/window.ui:7

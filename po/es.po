@@ -60,28 +60,16 @@ msgid "Account IDs"
 msgstr "ID de cuentas"
 
 #: data/io.github.MedaiP90.Telegraph.gschema.xml.in:23
-msgid ""
-"Indexes of the known accounts. Each index names the data directory of one "
-"account."
-msgstr ""
-"Índices de las cuentas conocidas. Cada índice da nombre a la carpeta de "
-"datos de una cuenta."
+msgid "Indexes of the known accounts. Each index names the data directory of one account."
+msgstr "Índices de las cuentas conocidas. Cada índice da nombre a la carpeta de datos de una cuenta."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
-msgid ""
-"Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram "
-"API and is part of the Telegram ecosystem. It works on desktop screens and "
-"on mobile screens."
-msgstr ""
-"Telegraph es un cliente no oficial de Telegram para GNOME. Usa la API de "
-"Telegram y forma parte del ecosistema de Telegram. Funciona en pantallas de "
-"escritorio y en pantallas móviles."
+msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
+msgstr "Telegraph es un cliente no oficial de Telegram para GNOME. Usa la API de Telegram y forma parte del ecosistema de Telegram. Funciona en pantallas de escritorio y en pantallas móviles."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:15
-msgid ""
-"Telegraph is an independent project. Telegram does not make or approve it."
-msgstr ""
-"Telegraph es un proyecto independiente. Telegram no lo crea ni lo aprueba."
+msgid "Telegraph is an independent project. Telegram does not make or approve it."
+msgstr "Telegraph es un proyecto independiente. Telegram no lo crea ni lo aprueba."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
 msgid "First development build."
@@ -104,20 +92,12 @@ msgid "The application is available in German, Spanish, French, and Italian."
 msgstr "La aplicación está disponible en alemán, español, francés e italiano."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
-msgid ""
-"The application starts the Telegram client and keeps its data in a private "
-"folder."
-msgstr ""
-"La aplicación inicia el cliente de Telegram y guarda sus datos en una "
-"carpeta privada."
+msgid "The application starts the Telegram client and keeps its data in a private folder."
+msgstr "La aplicación inicia el cliente de Telegram y guarda sus datos en una carpeta privada."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
-msgid ""
-"The application description says that Telegraph is an unofficial app that "
-"uses the Telegram API."
-msgstr ""
-"La descripción de la aplicación indica que Telegraph es una aplicación no "
-"oficial que usa la API de Telegram."
+msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
+msgstr "La descripción de la aplicación indica que Telegraph es una aplicación no oficial que usa la API de Telegram."
 
 #: data/resources/ui/window.ui:7
 msgid "_About Telegraph"
