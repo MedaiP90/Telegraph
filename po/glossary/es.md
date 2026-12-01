@@ -1,0 +1,22 @@
+# Spanish glossary
+
+Form of address: informal "tú" (D-025). Never use "usted".
+
+## Telegram terms (follow the official Telegram apps)
+
+| English | Spanish |
+|---|---|
+| Telegram | Telegram |
+| chat | chat |
+| contact | contacto |
+| message | mensaje |
+
+## GNOME desktop terms (follow the GNOME translation team)
+
+| English | Spanish |
+|---|---|
+| window | ventana |
+| main menu | menú principal |
+| About | Acerca de |
+| Quit | Salir |
+| maximized | maximizada |

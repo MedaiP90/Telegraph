@@ -46,6 +46,7 @@
           <li>The application opens an empty window.</li>
           <li>The window size and the maximized state are saved.</li>
           <li>The main menu has the About dialog and Quit.</li>
+          <li>The application is available in German, Spanish, French, and Italian.</li>
         </ul>
       </description>
     </release>

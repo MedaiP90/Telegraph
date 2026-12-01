@@ -13,7 +13,8 @@ resources_xml = configure_file(
 gnome.compile_resources(
   'telegraph',
   resources_xml,
-  source_dir: meson.current_source_dir(),
+  source_dir: [meson.current_source_dir(), meson.project_build_root() / 'data'],
+  dependencies: metainfo_file,
   gresource_bundle: true,
   build_by_default: true,
   install: true,

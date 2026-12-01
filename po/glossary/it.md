@@ -1,0 +1,22 @@
+# Italian glossary
+
+Form of address: informal "tu" (D-025). Never use "Lei".
+
+## Telegram terms (follow the official Telegram apps)
+
+| English | Italian |
+|---|---|
+| Telegram | Telegram |
+| chat | chat |
+| contact | contatto |
+| message | messaggio |
+
+## GNOME desktop terms (follow the GNOME translation team)
+
+| English | Italian |
+|---|---|
+| window | finestra |
+| main menu | menu principale |
+| About | Informazioni |
+| Quit | Esci |
+| maximized | massimizzata |

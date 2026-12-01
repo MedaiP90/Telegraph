@@ -18,9 +18,22 @@ use application::TelegraphApplication;
 const RESOURCES_FILE_ENV: &str = "TELEGRAPH_RESOURCES_FILE";
 
 fn main() -> glib::ExitCode {
-    // TODO(M0-05): initialize gettext here.
+    init_gettext();
     register_resources();
     TelegraphApplication::new().run()
+}
+
+/// Binds the translation domain. A failure leaves the app in English, so it only logs a warning.
+///
+/// `setlocale` is `unsafe` in `gettext-rs` and the crate forbids `unsafe`. GTK calls
+/// `setlocale(LC_ALL, "")` when it initializes, which happens before the first `gettext` call.
+fn init_gettext() {
+    let result = gettextrs::bindtextdomain(config::GETTEXT_PACKAGE, config::LOCALEDIR)
+        .and_then(|_| gettextrs::bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8"))
+        .and_then(|_| gettextrs::textdomain(config::GETTEXT_PACKAGE));
+    if let Err(error) = result {
+        glib::g_warning!("telegraph", "cannot initialize gettext: {error}");
+    }
 }
 
 /// Loads the compiled `GResource` bundle. It is a build error for the app to run without it.

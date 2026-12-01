@@ -2,8 +2,6 @@
 
 i18n = import('i18n')
 
-subdir('resources')
-
 # Source files use the base ID. The development profile renames it in the installed copies.
 desktop_conf = configuration_data()
 desktop_conf.set('APP_ID', application_id)
@@ -36,6 +34,9 @@ metainfo_file = i18n.merge_file(
   install: true,
   install_dir: datadir / 'metainfo',
 )
+
+# The bundle holds the merged metainfo file, so the About dialog reads the translations.
+subdir('resources')
 
 # Icons keep their source names. Installation renames them to the profile ID.
 install_data(
