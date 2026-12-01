@@ -31,7 +31,7 @@ unsafe_code = "forbid"
 # ponytail: deps are declared now and used by later tasks.
 [workspace.lints.cargo]
 unused_workspace_dependencies = "allow"
-# The app uses `telegraph-core` from M0-08. The `tdlib-rs` build dependency is idle with `local-tdlib`.
+# The app uses `telegraph-core` from M0-08. The `tdlib-rs` build dependency is idle when `LOCAL_TDLIB_PATH` is set.
 unused_dependencies = "allow"
 
 [workspace.lints.clippy]
@@ -61,10 +61,6 @@ tracing-subscriber.workspace = true
 [build-dependencies]
 # The build script only needs the download helper. The local case links by hand.
 tdlib-rs = { workspace = true, features = ["download-tdlib", "static"] }
-
-[features]
-# Use the TDLib in `LOCAL_TDLIB_PATH` instead of the prebuilt download (Meson `-Dtdlib=local`).
-local-tdlib = ["telegraph-core/local-tdlib"]
 
 [lints]
 workspace = true

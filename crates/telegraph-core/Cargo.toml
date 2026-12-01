@@ -8,10 +8,6 @@ license.workspace = true
 repository.workspace = true
 build = "build.rs"
 
-[features]
-# Link the TDLib in `LOCAL_TDLIB_PATH` instead of the prebuilt download.
-local-tdlib = []
-
 [dependencies]
 async-channel.workspace = true
 tdlib-rs.workspace = true

@@ -7,6 +7,7 @@
 # Environment:
 #   TELEGRAPH_RESOURCES_FILE  GResource bundle to mount (needed for the GUI run)
 #   TELEGRAPH_SCHEMA_DIR      folder with the compiled gschemas.compiled (needed for the GUI run)
+#   IMAGES                    replace the default image list
 #   EXTRA_IMAGES              space separated images to test in addition to the default list
 #   WITH_LIBCXX               set to 1 to also install the libc++ runtime packages
 #   CONTAINER_ENGINE          podman or docker (default: first one found)
@@ -17,9 +18,10 @@ resources=${TELEGRAPH_RESOURCES_FILE:-}
 schema_dir=${TELEGRAPH_SCHEMA_DIR:-}
 engine=${CONTAINER_ENGINE:-$(command -v podman || command -v docker)}
 
-# Targets of the plan, plus newer tags that exist on the registry.
-images="debian:testing ubuntu:25.10 ubuntu:26.04 fedora:43 fedora:44 fedora:45
-opensuse/tumbleweed opensuse/leap:16.0 archlinux:latest ${EXTRA_IMAGES:-}"
+# Targets of the plan (Ubuntu 25.10 is end of life), plus newer tags that exist on the registry.
+images="debian:testing ubuntu:26.04 fedora:43 fedora:44 fedora:45
+opensuse/tumbleweed opensuse/leap:16.0 opensuse/leap:16.1 archlinux:latest ${EXTRA_IMAGES:-}"
+images=${IMAGES:-$images}
 
 # Installs the GTK 4, libadwaita and Xvfb runtime packages for the distribution of the image.
 install_script='
@@ -51,7 +53,7 @@ missing=$(ldd /telegraph | grep "not found" || true)
 # `timeout` exits with 124 when the app still runs after 5 s. That means success.
 status=0
 G_DEBUG=fatal-criticals GSK_RENDERER=cairo GDK_DEBUG=gl-disable GSETTINGS_SCHEMA_DIR=/schemas TELEGRAPH_RESOURCES_FILE=/telegraph.gresource \
-    timeout 5 xvfb-run -a /telegraph || status=$?
+    timeout 5 xvfb-run -a -s "-screen 0 1280x1024x24" /telegraph || status=$?
 [ "$status" -eq 124 ] || { echo "FAIL: GUI run exited with status $status"; exit 1; }
 '
 

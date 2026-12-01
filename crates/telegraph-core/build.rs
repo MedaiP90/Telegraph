@@ -45,27 +45,16 @@ fn fail(detail: &str) -> ! {
     process::exit(1);
 }
 
-/// Stops the build for a problem that is not about the credentials.
-#[cfg(feature = "local-tdlib")]
-fn fail_other(detail: &str) -> ! {
-    eprintln!("error: {detail}");
-    process::exit(1);
-}
-
-/// Links the prebuilt `TDLib` that `tdlib-rs` downloads.
-#[cfg(not(feature = "local-tdlib"))]
-fn link_tdlib() {
-    tdlib_rs::build::build(None);
-}
-
-/// Links the `TDLib` in `LOCAL_TDLIB_PATH` (the folder with `lib/` and `include/`).
-#[cfg(feature = "local-tdlib")]
+/// Links the `TDLib` in `LOCAL_TDLIB_PATH` (the folder with `lib/` and `include/`) when the
+/// variable is set. Otherwise links the prebuilt `TDLib` that `tdlib-rs` downloads.
 fn link_tdlib() {
     println!("cargo:rerun-if-env-changed=LOCAL_TDLIB_PATH");
-    let path = env::var("LOCAL_TDLIB_PATH").unwrap_or_else(|_| {
-        fail_other("LOCAL_TDLIB_PATH must be set with the local-tdlib feature")
-    });
-    println!("cargo:rustc-link-search=native={path}/lib");
-    println!("cargo:rustc-link-lib=dylib=tdjson");
-    println!("cargo:rustc-link-arg=-Wl,-rpath,{path}/lib");
+    match env::var("LOCAL_TDLIB_PATH") {
+        Ok(path) if !path.is_empty() => {
+            println!("cargo:rustc-link-search=native={path}/lib");
+            println!("cargo:rustc-link-lib=dylib=tdjson");
+            println!("cargo:rustc-link-arg=-Wl,-rpath,{path}/lib");
+        }
+        _ => tdlib_rs::build::build(None),
+    }
 }
