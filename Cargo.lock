@@ -1720,11 +1720,13 @@ checksum = "3d792369bc9984e0a469c0acff4dea61f3bc63c4a6a4a70005e109ba899d7762"
 name = "telegraph"
 version = "0.0.0"
 dependencies = [
+ "async-channel",
  "gettext-rs",
  "gio",
  "glib",
  "gtk4",
  "libadwaita",
+ "tdlib-rs",
  "telegraph-core",
  "tracing",
  "tracing-subscriber",

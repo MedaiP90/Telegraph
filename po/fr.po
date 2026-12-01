@@ -55,6 +55,16 @@ msgstr "Fenêtre maximisée"
 msgid "Whether the main window is maximized."
 msgstr "Indique si la fenêtre principale est maximisée."
 
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:22
+msgid "Account IDs"
+msgstr "Identifiants des comptes"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:23
+msgid ""
+"Indexes of the known accounts. Each index names the data directory of one "
+"account."
+msgstr "Indices des comptes connus. Chaque indice nomme le dossier de données d’un compte."
+
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid ""
 "Telegraph is a Telegram client for GNOME. It works on desktop screens and on "
@@ -88,7 +98,15 @@ msgstr "Le menu principal contient la boîte « À propos » et « Quitter »."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
 msgid "The application is available in German, Spanish, French, and Italian."
-msgstr "L’application est disponible en allemand, en espagnol, en français et en italien."
+msgstr ""
+"L’application est disponible en allemand, en espagnol, en français et en "
+"italien."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
+msgid ""
+"The application starts the Telegram client and keeps its data in a private "
+"folder."
+msgstr "L’application démarre le client Telegram et garde ses données dans un dossier privé."
 
 #: data/resources/ui/window.ui:7
 msgid "_About Telegraph"

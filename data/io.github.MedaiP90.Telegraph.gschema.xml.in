@@ -17,5 +17,10 @@
       <summary>Window maximized</summary>
       <description>Whether the main window is maximized.</description>
     </key>
+    <key name="account-ids" type="as">
+      <default>[]</default>
+      <summary>Account IDs</summary>
+      <description>Indexes of the known accounts. Each index names the data directory of one account.</description>
+    </key>
   </schema>
 </schemalist>

@@ -2,12 +2,15 @@
 
 //! Private implementation of `TelegraphApplication`.
 
+use std::cell::OnceCell;
+
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{gio, glib};
 
 use super::TelegraphApplication as Application;
 use crate::config;
+use crate::session::SessionManager;
 use crate::ui::window::TelegraphWindow;
 
 /// Path of the metainfo file inside the `GResource` bundle.
@@ -15,7 +18,9 @@ const METAINFO_PATH: &str =
     "/io/github/MedaiP90/Telegraph/io.github.MedaiP90.Telegraph.metainfo.xml";
 
 #[derive(Debug, Default)]
-pub struct TelegraphApplication;
+pub struct TelegraphApplication {
+    pub session_manager: OnceCell<SessionManager>,
+}
 
 #[glib::object_subclass]
 impl ObjectSubclass for TelegraphApplication {
@@ -33,14 +38,32 @@ impl ApplicationImpl for TelegraphApplication {
         app.register_actions();
         app.set_accels_for_action("app.quit", &["<Ctrl>q"]);
         app.set_accels_for_action("win.close", &["<Ctrl>w"]);
+
+        let session_manager = SessionManager::new();
+        session_manager.load(&gio::Settings::new(config::APP_ID));
+        self.session_manager
+            .set(session_manager)
+            .expect("startup runs once per process");
+    }
+
+    fn shutdown(&self) {
+        // The window is closed. The loop runs until TDLib reports that each client is closed.
+        if let Some(session_manager) = self.session_manager.get() {
+            glib::MainContext::default().block_on(session_manager.close_all());
+        }
+        self.parent_shutdown();
     }
 
     fn activate(&self) {
         self.parent_activate();
         let app = self.obj();
-        let window = app
-            .active_window()
-            .unwrap_or_else(|| TelegraphWindow::new(&app).upcast());
+        let window = app.active_window().unwrap_or_else(|| {
+            let window = TelegraphWindow::new(&app);
+            if let Some(session) = app.session_manager().active_session() {
+                window.bind_session(&session);
+            }
+            window.upcast()
+        });
         window.present();
     }
 }

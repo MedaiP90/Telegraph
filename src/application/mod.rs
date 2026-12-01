@@ -4,9 +4,11 @@
 
 mod imp;
 
+use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
 
 use crate::config;
+use crate::session::SessionManager;
 
 glib::wrapper! {
     /// The Telegraph application. It owns the app-wide actions.
@@ -25,6 +27,15 @@ impl TelegraphApplication {
             .property("application-id", config::APP_ID)
             .property("resource-base-path", Self::RESOURCE_BASE_PATH)
             .build()
+    }
+
+    /// Returns the accounts of the application. Valid after `startup`.
+    pub fn session_manager(&self) -> SessionManager {
+        self.imp()
+            .session_manager
+            .get()
+            .expect("internal error: startup creates the session manager")
+            .clone()
     }
 }
 

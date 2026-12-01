@@ -47,6 +47,7 @@
           <li>The window size and the maximized state are saved.</li>
           <li>The main menu has the About dialog and Quit.</li>
           <li>The application is available in German, Spanish, French, and Italian.</li>
+          <li>The application starts the Telegram client and keeps its data in a private folder.</li>
         </ul>
       </description>
     </release>

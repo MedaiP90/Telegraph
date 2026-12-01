@@ -11,6 +11,7 @@ mod application;
 #[expect(dead_code, reason = "later tasks use the remaining constants")]
 mod config;
 mod logging;
+mod session;
 mod ui;
 
 use application::TelegraphApplication;

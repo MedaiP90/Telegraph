@@ -5,6 +5,7 @@
 #![warn(missing_docs)]
 #![cfg_attr(test, expect(clippy::unwrap_used, reason = "tests may unwrap"))]
 
+pub mod authorization;
 pub mod client;
 pub mod error;
 pub mod log;
@@ -16,6 +17,7 @@ mod router;
 #[cfg(test)]
 mod credentials;
 
+pub use authorization::{AuthorizationStateKind, map_authorization_state};
 pub use client::Client;
 pub use error::{Error, Result};
 pub use parameters::TdlibParameters;

@@ -4,7 +4,11 @@
 
 mod imp;
 
+use adw::prelude::*;
+use adw::subclass::prelude::*;
 use gtk::{gio, glib};
+
+use crate::session::{AuthorizationState, Session};
 
 glib::wrapper! {
     /// The main application window. It restores and saves its size.
@@ -18,5 +22,20 @@ impl TelegraphWindow {
     /// Creates a window for the application.
     pub fn new(app: &crate::application::TelegraphApplication) -> Self {
         glib::Object::builder().property("application", app).build()
+    }
+
+    /// Shows the authorization state of the session.
+    ///
+    /// Debug label: the login screens of M1 replace it. It is not translated.
+    pub fn bind_session(&self, session: &Session) {
+        session
+            .bind_property(
+                "authorization-state",
+                &*self.imp().status_page,
+                "description",
+            )
+            .transform_to(|_, state: AuthorizationState| Some(format!("{state:?}")))
+            .sync_create()
+            .build();
     }
 }
