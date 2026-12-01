@@ -3,13 +3,26 @@
 //! GTK-free core of Telegraph: `TDLib` client, runtime, and pure logic.
 
 #![warn(missing_docs)]
+#![cfg_attr(test, expect(clippy::unwrap_used, reason = "tests may unwrap"))]
 
+pub mod client;
+pub mod error;
 pub mod log;
+pub mod parameters;
+pub mod runtime;
 
-/// Error type for all fallible operations of this crate.
-#[derive(Debug, thiserror::Error)]
-#[non_exhaustive]
-pub enum Error {}
+mod router;
 
-/// Result type of this crate. The error defaults to [`Error`].
-pub type Result<T, E = Error> = std::result::Result<T, E>;
+#[cfg(test)]
+mod credentials;
+
+pub use client::Client;
+pub use error::{Error, Result};
+pub use parameters::TdlibParameters;
+pub use runtime::Runtime;
+
+/// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.
+pub mod tdlib {
+    pub use tdlib_rs::enums::{self, Update};
+    pub use tdlib_rs::types;
+}

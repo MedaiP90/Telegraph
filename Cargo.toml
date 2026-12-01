@@ -18,7 +18,8 @@ gio = "0.22"
 glib = "0.22"
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
 # Pinned: TDLib 1.8.61 with prebuilt Linux x86_64 and aarch64 assets (D-026).
-tdlib-rs = "=1.4.0"
+tdlib-rs = { version = "=1.4.0", default-features = false }
+telegraph-core = { path = "crates/telegraph-core" }
 thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
 tracing = "0.1"
@@ -30,6 +31,8 @@ unsafe_code = "forbid"
 # ponytail: deps are declared now and used by later tasks.
 [workspace.lints.cargo]
 unused_workspace_dependencies = "allow"
+# The app uses `telegraph-core` from M0-08. The `tdlib-rs` build dependency is idle with `local-tdlib`.
+unused_dependencies = "allow"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
@@ -50,8 +53,13 @@ gettext-rs.workspace = true
 gio.workspace = true
 glib.workspace = true
 gtk.workspace = true
+telegraph-core.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+
+[features]
+# Use the TDLib in `LOCAL_TDLIB_PATH` instead of the prebuilt download (Meson `-Dtdlib=local`).
+local-tdlib = ["telegraph-core/local-tdlib"]
 
 [lints]
 workspace = true

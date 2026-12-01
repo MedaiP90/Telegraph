@@ -6,10 +6,25 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+build = "build.rs"
+
+[features]
+# Link the TDLib in `LOCAL_TDLIB_PATH` instead of the prebuilt download.
+local-tdlib = []
 
 [dependencies]
+async-channel.workspace = true
+tdlib-rs.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 tracing.workspace = true
+
+[build-dependencies]
+# The build script only needs the download helper. The local case links by hand.
+tdlib-rs = { workspace = true, features = ["download-tdlib"] }
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
