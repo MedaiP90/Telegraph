@@ -1,7 +1,53 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Task 04 adds the desktop file, the metainfo rules, and the validators.
+i18n = import('i18n')
+
 subdir('resources')
+
+# Source files use the base ID. The development profile renames it in the installed copies.
+desktop_conf = configuration_data()
+desktop_conf.set('APP_ID', application_id)
+desktop_in = configure_file(
+  input: base_id + '.desktop.in',
+  output: application_id + '.desktop.in',
+  configuration: desktop_conf,
+)
+desktop_file = i18n.merge_file(
+  input: desktop_in,
+  output: application_id + '.desktop',
+  type: 'desktop',
+  po_dir: meson.project_source_root() / 'po',
+  install: true,
+  install_dir: datadir / 'applications',
+)
+
+# The metainfo file holds the base ID. `sed` renames it (the dots match any character, which is safe here).
+metainfo_in = configure_file(
+  input: base_id + '.metainfo.xml',
+  output: application_id + '.metainfo.xml.in',
+  command: [find_program('sed'), 's/' + base_id + '/' + application_id + '/g', '@INPUT@'],
+  capture: true,
+)
+metainfo_file = i18n.merge_file(
+  input: metainfo_in,
+  output: application_id + '.metainfo.xml',
+  type: 'xml',
+  po_dir: meson.project_source_root() / 'po',
+  install: true,
+  install_dir: datadir / 'metainfo',
+)
+
+# Icons keep their source names. Installation renames them to the profile ID.
+install_data(
+  'icons/hicolor/scalable/apps' / base_id + '.svg',
+  install_dir: datadir / 'icons/hicolor/scalable/apps',
+  rename: application_id + '.svg',
+)
+install_data(
+  'icons/hicolor/symbolic/apps' / base_id + '-symbolic.svg',
+  install_dir: datadir / 'icons/hicolor/symbolic/apps',
+  rename: application_id + '-symbolic.svg',
+)
 
 # GSettings schema. The schema ID is the application ID.
 schema_conf = configuration_data()
@@ -20,4 +66,21 @@ custom_target(
   output: 'gschemas.compiled',
   command: [find_program('glib-compile-schemas'), '--strict', meson.current_build_dir()],
   build_by_default: true,
+)
+
+# Validators. The metainfo and desktop tests check the generated, merged files.
+desktop_validate = find_program('desktop-file-validate', required: false)
+if desktop_validate.found()
+  test('validate-desktop', desktop_validate, args: [desktop_file])
+endif
+
+appstreamcli = find_program('appstreamcli', required: false)
+if appstreamcli.found()
+  test('validate-metainfo', appstreamcli, args: ['validate', '--no-net', metainfo_file])
+endif
+
+test(
+  'validate-schema',
+  find_program('glib-compile-schemas'),
+  args: ['--strict', '--dry-run', meson.current_build_dir()],
 )

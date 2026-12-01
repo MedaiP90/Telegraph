@@ -1,21 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Minimal file for the About dialog. Task M0-04 completes it. -->
 <component type="desktop-application">
   <id>io.github.MedaiP90.Telegraph</id>
+  <launchable type="desktop-id">io.github.MedaiP90.Telegraph.desktop</launchable>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Telegraph</name>
-  <summary>Telegram client for GNOME</summary>
-  <developer id="io.github.MedaiP90">
+  <summary>Chat with your contacts on Telegram</summary>
+  <developer id="io.github.medaip90">
     <name>MedaiP90</name>
   </developer>
   <description>
-    <p>Telegraph is a Telegram client for GNOME. It works on desktop and on mobile screens.</p>
+    <p>Telegraph is a Telegram client for GNOME. It works on desktop screens and on mobile screens.</p>
+    <p>Telegraph is an independent project. Telegram does not make or approve it.</p>
   </description>
   <url type="homepage">https://github.com/MedaiP90/Telegraph</url>
   <url type="bugtracker">https://github.com/MedaiP90/Telegraph/issues</url>
   <url type="vcs-browser">https://github.com/MedaiP90/Telegraph</url>
+  <url type="contribute">https://github.com/MedaiP90/Telegraph</url>
+  <categories>
+    <category>Network</category>
+    <category>Chat</category>
+    <category>InstantMessaging</category>
+  </categories>
+  <icon type="stock">io.github.MedaiP90.Telegraph</icon>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+    <content_attribute id="social-contacts">intense</content_attribute>
+    <content_attribute id="social-info">moderate</content_attribute>
+  </content_rating>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
   <releases>
     <release version="0.1.0-alpha.1" date="2026-12-01" type="development">
       <description>
