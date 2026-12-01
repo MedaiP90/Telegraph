@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Private implementation of `TelegraphWindow`.
+
+use std::cell::OnceCell;
+
+use adw::subclass::prelude::*;
+use gtk::prelude::*;
+use gtk::{CompositeTemplate, gio, glib};
+
+use crate::config;
+
+#[derive(CompositeTemplate, Debug, Default)]
+#[template(resource = "/io/github/MedaiP90/Telegraph/ui/window.ui")]
+pub struct TelegraphWindow {
+    #[template_child]
+    pub status_page: TemplateChild<adw::StatusPage>,
+    pub settings: OnceCell<gio::Settings>,
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for TelegraphWindow {
+    const NAME: &'static str = "TelegraphWindow";
+    type Type = super::TelegraphWindow;
+    type ParentType = adw::ApplicationWindow;
+
+    fn class_init(klass: &mut Self::Class) {
+        klass.bind_template();
+    }
+
+    fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
+        obj.init_template();
+    }
+}
+
+impl ObjectImpl for TelegraphWindow {
+    fn constructed(&self) {
+        self.parent_constructed();
+        let window = self.obj();
+
+        let close = gio::ActionEntry::builder("close")
+            .activate(|window: &super::TelegraphWindow, _, _| window.close())
+            .build();
+        window.add_action_entries([close]);
+
+        window.set_icon_name(Some(config::APP_ID));
+        self.status_page.set_icon_name(Some(config::APP_ID));
+        if config::PROFILE == "development" {
+            window.add_css_class("devel");
+        }
+
+        let settings = gio::Settings::new(config::APP_ID);
+        window.set_default_size(settings.int("window-width"), settings.int("window-height"));
+        if settings.boolean("is-maximized") {
+            window.maximize();
+        }
+        self.settings
+            .set(settings)
+            .expect("constructed runs once per window");
+    }
+}
+
+impl WidgetImpl for TelegraphWindow {}
+
+impl WindowImpl for TelegraphWindow {
+    fn close_request(&self) -> glib::Propagation {
+        if let Err(error) = self.save_window_state() {
+            // TODO(M0-06): use tracing when logging exists.
+            glib::g_warning!("telegraph", "cannot save window state: {error}");
+        }
+        self.parent_close_request()
+    }
+}
+
+impl ApplicationWindowImpl for TelegraphWindow {}
+impl AdwApplicationWindowImpl for TelegraphWindow {}
+
+impl TelegraphWindow {
+    /// Saves size and maximized state. The size is kept while maximized.
+    fn save_window_state(&self) -> Result<(), glib::BoolError> {
+        let settings = self
+            .settings
+            .get()
+            .expect("settings are set in constructed");
+        let window = self.obj();
+        settings.set_boolean("is-maximized", window.is_maximized())?;
+        if !window.is_maximized() {
+            let (width, height) = window.default_size();
+            settings.set_int("window-width", width)?;
+            settings.set_int("window-height", height)?;
+        }
+        Ok(())
+    }
+}

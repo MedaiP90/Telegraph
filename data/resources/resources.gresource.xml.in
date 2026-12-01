@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<gresources>
+  <gresource prefix="/io/github/MedaiP90/Telegraph">
+    <file preprocess="xml-stripblanks">ui/window.ui</file>
+    <file>style.css</file>
+    <file alias="io.github.MedaiP90.Telegraph.metainfo.xml">../io.github.MedaiP90.Telegraph.metainfo.xml</file>
+    <file alias="icons/scalable/apps/@APP_ID@.svg">../icons/hicolor/scalable/apps/io.github.MedaiP90.Telegraph.svg</file>
+    <file alias="icons/symbolic/apps/@APP_ID@-symbolic.svg">../icons/hicolor/symbolic/apps/io.github.MedaiP90.Telegraph-symbolic.svg</file>
+  </gresource>
+</gresources>

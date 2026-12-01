@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Minimal file for the About dialog. Task M0-04 completes it. -->
+<component type="desktop-application">
+  <id>io.github.MedaiP90.Telegraph</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Telegraph</name>
+  <summary>Telegram client for GNOME</summary>
+  <developer id="io.github.MedaiP90">
+    <name>MedaiP90</name>
+  </developer>
+  <description>
+    <p>Telegraph is a Telegram client for GNOME. It works on desktop and on mobile screens.</p>
+  </description>
+  <url type="homepage">https://github.com/MedaiP90/Telegraph</url>
+  <url type="bugtracker">https://github.com/MedaiP90/Telegraph/issues</url>
+  <url type="vcs-browser">https://github.com/MedaiP90/Telegraph</url>
+  <releases>
+    <release version="0.1.0-alpha.1" date="2026-12-01" type="development">
+      <description>
+        <p>First development build.</p>
+        <ul>
+          <li>The application opens an empty window.</li>
+          <li>The window size and the maximized state are saved.</li>
+          <li>The main menu has the About dialog and Quit.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
