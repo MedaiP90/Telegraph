@@ -99,6 +99,10 @@ msgstr "Die Anwendung startet den Telegram-Client und speichert seine Daten in e
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr "Die Anwendungsbeschreibung gibt an, dass Telegraph eine inoffizielle App ist, die die Telegram-API nutzt."
 
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
+msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
+msgstr "Die Anwendung kann als AppImage und als Paket für Debian, Ubuntu, Fedora, openSUSE Tumbleweed und Arch Linux gebaut werden."
+
 #: data/resources/ui/window.ui:7
 msgid "_About Telegraph"
 msgstr "_Info zu Telegraph"

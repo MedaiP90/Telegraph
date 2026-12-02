@@ -18,6 +18,8 @@ use application::TelegraphApplication;
 
 /// Environment variable that overrides the `GResource` path (`meson devenv`).
 const RESOURCES_FILE_ENV: &str = "TELEGRAPH_RESOURCES_FILE";
+/// Environment variable that overrides the translations folder (`AppImage`).
+const LOCALEDIR_ENV: &str = "TELEGRAPH_LOCALEDIR";
 
 fn main() -> glib::ExitCode {
     // Print the version before GTK or logging start, so it works without a display.
@@ -39,7 +41,8 @@ fn main() -> glib::ExitCode {
 /// `setlocale` is `unsafe` in `gettext-rs` and the crate forbids `unsafe`. GTK calls
 /// `setlocale(LC_ALL, "")` when it initializes, which happens before the first `gettext` call.
 fn init_gettext() {
-    let result = gettextrs::bindtextdomain(config::GETTEXT_PACKAGE, config::LOCALEDIR)
+    let locale_dir = env::var_os(LOCALEDIR_ENV).unwrap_or_else(|| config::LOCALEDIR.into());
+    let result = gettextrs::bindtextdomain(config::GETTEXT_PACKAGE, locale_dir)
         .and_then(|_| gettextrs::bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8"))
         .and_then(|_| gettextrs::textdomain(config::GETTEXT_PACKAGE));
     if let Err(error) = result {

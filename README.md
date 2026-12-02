@@ -48,6 +48,16 @@ meson devenv -C _build telegraph
 
 The development profile uses the app ID `io.github.MedaiP90.Telegraph.Devel` and a separate data directory. Then it can run next to an installed Telegraph.
 
+### Packages
+
+Each script builds one format in a container (Docker or Podman) and writes the result to `dist/`. Set the API credentials first.
+
+```sh
+. scripts/dev-env.sh
+scripts/package/in-container.sh <appimage|deb|fedora|opensuse|arch> <version>
+scripts/package/smoke.sh dist/<package> <image>    # install and start in a clean container
+```
+
 ### Meson options
 
 | Option | Values | Meaning |

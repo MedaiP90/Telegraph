@@ -19,6 +19,17 @@ desktop_file = i18n.merge_file(
   install_dir: datadir / 'applications',
 )
 
+# D-Bus activation service for the desktop file.
+service_conf = configuration_data()
+service_conf.set('APP_ID', application_id)
+service_conf.set('BINDIR', prefix / get_option('bindir'))
+configure_file(
+  input: base_id + '.service.in',
+  output: application_id + '.service',
+  configuration: service_conf,
+  install_dir: datadir / 'dbus-1' / 'services',
+)
+
 # The metainfo file holds the base ID. `sed` renames it (the dots match any character, which is safe here).
 metainfo_in = configure_file(
   input: base_id + '.metainfo.xml',

@@ -1,0 +1,35 @@
+Source: telegraph
+Section: net
+Priority: optional
+Maintainer: MedaiP90 <MedaiP90@users.noreply.github.com>
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/MedaiP90/Telegraph
+Build-Depends:
+ appstream,
+ cargo,
+ debhelper-compat (= 13),
+ desktop-file-utils,
+ gettext,
+ libadwaita-1-dev (>= 1.8),
+ libc++-dev,
+ libc++abi-dev,
+ libglib2.0-dev,
+ libglib2.0-dev-bin,
+ libgtk-4-dev (>= 4.20),
+ meson,
+ pkgconf,
+
+Package: telegraph
+Architecture: amd64
+Depends:
+ libadwaita-1-0 (>= 1.8),
+ libc++1,
+ libgtk-4-1 (>= 4.20),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: Unofficial Telegram client for GNOME
+ Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram
+ API. It works on desktop screens and on mobile screens.
+ .
+ Telegraph is an independent project. Telegram does not make or approve it.

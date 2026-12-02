@@ -1,5 +1,6 @@
 /target
 /_build*
+/dist
 src/config.rs
 .env.local
 *.AppImage

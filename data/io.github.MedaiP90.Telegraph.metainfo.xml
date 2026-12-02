@@ -49,6 +49,7 @@
           <li>The application is available in German, Spanish, French, and Italian.</li>
           <li>The application starts the Telegram client and keeps its data in a private folder.</li>
           <li>The application description says that Telegraph is an unofficial app that uses the Telegram API.</li>
+          <li>The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux.</li>
         </ul>
       </description>
     </release>
