@@ -104,6 +104,10 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "Die Anwendung kann als AppImage und als Paket für Debian, Ubuntu, Fedora, openSUSE Tumbleweed und Arch Linux gebaut werden."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "The application has the internal functions for the login steps. The login screens are not available yet."
+msgstr "Die Anwendung hat die internen Funktionen für die Anmeldeschritte. Die Anmeldebildschirme sind noch nicht verfügbar."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Jede Veröffentlichung enthält den Quellcode und SHA-256-Prüfsummen aller Dateien."
 
@@ -118,6 +122,56 @@ msgstr "_Beenden"
 #: data/resources/ui/window.ui:31
 msgid "Main Menu"
 msgstr "Hauptmenü"
+
+#: src/session/error_message.rs:19
+msgid "The phone number is not valid."
+msgstr "Die Telefonnummer ist ungültig."
+
+#: src/session/error_message.rs:20
+msgid "Telegram has banned this phone number."
+msgstr "Telegram hat diese Telefonnummer gesperrt."
+
+#: src/session/error_message.rs:21
+msgid "The code is not correct."
+msgstr "Der Code ist nicht richtig."
+
+#: src/session/error_message.rs:22
+msgid "The code has expired. Request a new code."
+msgstr "Der Code ist abgelaufen. Fordere einen neuen Code an."
+
+#: src/session/error_message.rs:23
+msgid "The password is not correct."
+msgstr "Das Passwort ist nicht richtig."
+
+#: src/session/error_message.rs:24
+msgid "The email address is not valid."
+msgstr "Die E-Mail-Adresse ist ungültig."
+
+#: src/session/error_message.rs:26
+msgid "Network error. Check your connection and try again."
+msgstr "Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut."
+
+#: src/session/error_message.rs:27
+msgid "Something went wrong. Try again."
+msgstr "Etwas ist schiefgelaufen. Versuche es erneut."
+
+#: src/session/error_message.rs:42
+msgid "Too many attempts. Try again in {count} hour."
+msgid_plural "Too many attempts. Try again in {count} hours."
+msgstr[0] "Zu viele Versuche. Versuche es in {count} Stunde erneut."
+msgstr[1] "Zu viele Versuche. Versuche es in {count} Stunden erneut."
+
+#: src/session/error_message.rs:47
+msgid "Too many attempts. Try again in {count} minute."
+msgid_plural "Too many attempts. Try again in {count} minutes."
+msgstr[0] "Zu viele Versuche. Versuche es in {count} Minute erneut."
+msgstr[1] "Zu viele Versuche. Versuche es in {count} Minuten erneut."
+
+#: src/session/error_message.rs:52
+msgid "Too many attempts. Try again in {count} second."
+msgid_plural "Too many attempts. Try again in {count} seconds."
+msgstr[0] "Zu viele Versuche. Versuche es in {count} Sekunde erneut."
+msgstr[1] "Zu viele Versuche. Versuche es in {count} Sekunden erneut."
 
 #~ msgid "Chat with your contacts on Telegram"
 #~ msgstr "Chatte mit deinen Kontakten auf Telegram"

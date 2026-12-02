@@ -12,12 +12,15 @@ pub mod log;
 pub mod parameters;
 pub mod runtime;
 
+mod auth;
 mod router;
 
 #[cfg(test)]
 mod credentials;
 
-pub use authorization::{AuthorizationStateKind, map_authorization_state};
+pub use authorization::{
+    AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
+};
 pub use client::Client;
 pub use error::{Error, Result};
 pub use parameters::TdlibParameters;

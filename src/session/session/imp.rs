@@ -14,7 +14,8 @@ use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
-    AuthorizationStateKind, Client, Runtime, TdlibParameters, map_authorization_state,
+    AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, Runtime,
+    TdlibParameters,
 };
 
 use crate::config;
@@ -40,9 +41,9 @@ pub struct Session {
     client: OnceCell<Client>,
     updates: RefCell<Option<Receiver<Update>>>,
     update_task: RefCell<Option<glib::JoinHandle<()>>>,
-    /// The state as `TDLib` sent it, with its data (code info, password hint, link).
+    /// The state with its data (code info, password hint, link).
     /// M1 reads it through getters.
-    authorization_data: RefCell<Option<enums::AuthorizationState>>,
+    authorization_data: RefCell<Option<AuthorizationData>>,
 }
 
 #[glib::object_subclass]
@@ -110,14 +111,15 @@ impl Session {
     }
 
     fn set_authorization_state(&self, state: enums::AuthorizationState) {
-        let kind = map_authorization_state(&state);
+        let data = AuthorizationData::from(state);
+        let kind = data.kind();
         tracing::info!(
             account = self.index.get(),
-            state = variant_name(&state),
+            state = ?kind,
             "authorization state"
         );
         // The data goes first, so a handler of `notify` can read it.
-        self.authorization_data.replace(Some(state));
+        self.authorization_data.replace(Some(data));
         let state = AuthorizationState::from(kind);
         if self.authorization_state.replace(state) != state {
             self.obj().notify_authorization_state();

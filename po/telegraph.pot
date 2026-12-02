@@ -16,6 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:2
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:8
@@ -104,6 +105,10 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "The application has the internal functions for the login steps. The login screens are not available yet."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
@@ -118,3 +123,53 @@ msgstr ""
 #: data/resources/ui/window.ui:31
 msgid "Main Menu"
 msgstr ""
+
+#: src/session/error_message.rs:19
+msgid "The phone number is not valid."
+msgstr ""
+
+#: src/session/error_message.rs:20
+msgid "Telegram has banned this phone number."
+msgstr ""
+
+#: src/session/error_message.rs:21
+msgid "The code is not correct."
+msgstr ""
+
+#: src/session/error_message.rs:22
+msgid "The code has expired. Request a new code."
+msgstr ""
+
+#: src/session/error_message.rs:23
+msgid "The password is not correct."
+msgstr ""
+
+#: src/session/error_message.rs:24
+msgid "The email address is not valid."
+msgstr ""
+
+#: src/session/error_message.rs:26
+msgid "Network error. Check your connection and try again."
+msgstr ""
+
+#: src/session/error_message.rs:27
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#: src/session/error_message.rs:42
+msgid "Too many attempts. Try again in {count} hour."
+msgid_plural "Too many attempts. Try again in {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/session/error_message.rs:47
+msgid "Too many attempts. Try again in {count} minute."
+msgid_plural "Too many attempts. Try again in {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/session/error_message.rs:52
+msgid "Too many attempts. Try again in {count} second."
+msgid_plural "Too many attempts. Try again in {count} seconds."
+msgstr[0] ""
+msgstr[1] ""

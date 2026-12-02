@@ -10,6 +10,10 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | chat | chat |
 | contact | contatto |
 | message | messaggio |
+| phone number | numero di telefono |
+| code | codice |
+| password | password |
+| login | accesso |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

@@ -10,6 +10,10 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | chat | discussion (verb: discuter) |
 | contact | contact |
 | message | message |
+| phone number | numéro de téléphone |
+| code | code |
+| password | mot de passe |
+| login | connexion |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

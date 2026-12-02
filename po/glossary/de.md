@@ -10,6 +10,10 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | chat | Chat |
 | contact | Kontakt |
 | message | Nachricht |
+| phone number | Telefonnummer |
+| code | Code |
+| password | Passwort |
+| login | Anmeldung |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 
