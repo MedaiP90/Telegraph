@@ -43,14 +43,14 @@
       <description>
         <p>First development build.</p>
         <ul>
-          <li>The application opens an empty window.</li>
+          <li>The application opens a window with the login steps.</li>
           <li>The window size and the maximized state are saved.</li>
           <li>The main menu has the About dialog and Quit.</li>
           <li>The application is available in German, Spanish, French, and Italian.</li>
           <li>The application starts the Telegram client and keeps its data in a private folder.</li>
           <li>The application description says that Telegraph is an unofficial app that uses the Telegram API.</li>
           <li>The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux.</li>
-          <li>The application has the internal functions for the login steps. The login screens are not available yet.</li>
+          <li>You can log in with a phone number, a login code, and a password. These screens are temporary. The other login methods are not available yet.</li>
           <li>Each release includes the source code and SHA-256 checksums of all files.</li>
         </ul>
       </description>

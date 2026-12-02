@@ -76,8 +76,8 @@ msgid "First development build."
 msgstr "Première version de développement."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "The application opens an empty window."
-msgstr "L’application ouvre une fenêtre vide."
+msgid "The application opens a window with the login steps."
+msgstr "L’application ouvre une fenêtre avec les étapes de connexion."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
 msgid "The window size and the maximized state are saved."
@@ -104,24 +104,32 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "L’application peut être compilée en AppImage et en paquets pour Debian, Ubuntu, Fedora, openSUSE Tumbleweed et Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "The application has the internal functions for the login steps. The login screens are not available yet."
-msgstr "L’application dispose des fonctions internes pour les étapes de connexion. Les écrans de connexion ne sont pas encore disponibles."
+msgid "You can log in with a phone number, a login code, and a password. These screens are temporary. The other login methods are not available yet."
+msgstr "Tu peux te connecter avec un numéro de téléphone, un code et un mot de passe. Ces écrans sont provisoires. Les autres méthodes de connexion ne sont pas encore disponibles."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Chaque version inclut le code source et les sommes de contrôle SHA-256 de tous les fichiers."
 
-#: data/resources/ui/window.ui:7
+#: data/resources/ui/login/placeholder_page.ui:60
+msgid "_Next"
+msgstr "_Suivant"
+
+#: data/resources/ui/primary_menu_button.ui:7
 msgid "_About Telegraph"
 msgstr "À _propos de Telegraph"
 
-#: data/resources/ui/window.ui:11
+#: data/resources/ui/primary_menu_button.ui:11
 msgid "_Quit"
 msgstr "_Quitter"
 
-#: data/resources/ui/window.ui:31
+#: data/resources/ui/primary_menu_button.ui:22
 msgid "Main Menu"
 msgstr "Menu principal"
+
+#: data/resources/ui/window.ui:34
+msgid "Logged in"
+msgstr "Connecté"
 
 #: src/session/error_message.rs:19
 msgid "The phone number is not valid."
@@ -151,7 +159,7 @@ msgstr "L’adresse e-mail n’est pas valide."
 msgid "Network error. Check your connection and try again."
 msgstr "Erreur réseau. Vérifie ta connexion et réessaie."
 
-#: src/session/error_message.rs:27
+#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:59
 msgid "Something went wrong. Try again."
 msgstr "Un problème est survenu. Réessaie."
 
@@ -172,6 +180,49 @@ msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Trop de tentatives. Réessaie dans {count} seconde."
 msgstr[1] "Trop de tentatives. Réessaie dans {count} secondes."
+
+#: src/ui/login/placeholder_page/mod.rs:42
+msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."
+msgstr "Ce numéro de téléphone nécessite Telegram Premium pour se connecter. Utilise une application Telegram officielle."
+
+#: src/ui/login/routing.rs:42
+msgid "Loading"
+msgstr "Chargement"
+
+#: src/ui/login/routing.rs:43
+msgid "Phone Number"
+msgstr "Numéro de téléphone"
+
+#: src/ui/login/routing.rs:44
+msgid "Login Code"
+msgstr "Code de connexion"
+
+#: src/ui/login/routing.rs:45
+msgid "Email Address"
+msgstr "Adresse e-mail"
+
+#: src/ui/login/routing.rs:46
+msgid "Email Code"
+msgstr "Code reçu par e-mail"
+
+#: src/ui/login/routing.rs:47
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/ui/login/routing.rs:48
+msgid "Registration"
+msgstr "Inscription"
+
+#: src/ui/login/routing.rs:49
+msgid "Confirm on Another Device"
+msgstr "Confirmer sur un autre appareil"
+
+#: src/ui/login/routing.rs:50
+msgid "Telegram Premium Required"
+msgstr "Telegram Premium requis"
+
+#~ msgid "The application has the internal functions for the login steps. The login screens are not available yet."
+#~ msgstr "L’application dispose des fonctions internes pour les étapes de connexion. Les écrans de connexion ne sont pas encore disponibles."
 
 #~ msgid "Chat with your contacts on Telegram"
 #~ msgstr "Discute avec tes contacts sur Telegram"

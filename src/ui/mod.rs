@@ -2,4 +2,7 @@
 
 //! Widgets and templates.
 
+pub mod login;
 pub mod window;
+
+mod primary_menu_button;

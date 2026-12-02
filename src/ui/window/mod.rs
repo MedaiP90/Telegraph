@@ -24,18 +24,27 @@ impl TelegraphWindow {
         glib::Object::builder().property("application", app).build()
     }
 
-    /// Shows the authorization state of the session.
-    ///
-    /// Debug label: the login screens of M1 replace it. It is not translated.
+    /// Shows the login flow of the session, or the main view when it is logged in.
     pub fn bind_session(&self, session: &Session) {
+        let imp = self.imp();
+        imp.login_view.set_session(Some(session));
         session
             .bind_property(
                 "authorization-state",
-                &*self.imp().status_page,
-                "description",
+                &*imp.main_stack,
+                "visible-child-name",
             )
-            .transform_to(|_, state: AuthorizationState| Some(format!("{state:?}")))
+            .transform_to(|_, state: AuthorizationState| Some(stack_child(state).to_owned()))
             .sync_create()
             .build();
+    }
+}
+
+/// Returns the name of the window stack child that shows the state.
+fn stack_child(state: AuthorizationState) -> &'static str {
+    if state == AuthorizationState::Ready {
+        "main"
+    } else {
+        "login"
     }
 }

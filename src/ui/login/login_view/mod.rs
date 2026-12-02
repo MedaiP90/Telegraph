@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The `TelegraphLoginView` widget: navigation between the login pages.
+
+mod imp;
+
+use std::future::Future;
+
+use adw::prelude::*;
+use adw::subclass::prelude::*;
+use gettextrs::gettext;
+use gtk::glib;
+use telegraph_core::Runtime;
+
+use super::loading_page::TelegraphLoadingPage;
+use super::placeholder_page::TelegraphLoginPlaceholderPage;
+use super::routing::{LoginPage, page_for_state};
+use crate::session::user_message;
+
+/// A login page that can wait for a request.
+pub trait BusyPage: IsA<adw::NavigationPage> {
+    /// Blocks the inputs and shows progress while `busy` is true.
+    fn show_busy(&self, busy: bool);
+}
+
+glib::wrapper! {
+    /// The login flow. The state of its session selects the page.
+    pub struct TelegraphLoginView(ObjectSubclass<imp::TelegraphLoginView>)
+        @extends adw::Bin, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl TelegraphLoginView {
+    /// Runs a login request on the runtime. It is the only place that does this for the pages.
+    ///
+    /// `page` is busy while the request runs. An error shows as a toast.
+    pub fn run_request(
+        &self,
+        page: &impl BusyPage,
+        request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
+    ) {
+        page.show_busy(true);
+        // The task is not owned by the page, so a strong reference makes no cycle.
+        let page = page.clone();
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = view)]
+            self,
+            async move {
+                let result = Runtime::global().spawn(request).await;
+                page.show_busy(false);
+                match result {
+                    Ok(Ok(())) => {}
+                    Ok(Err(error)) => {
+                        tracing::warn!("login request failed: {error}");
+                        view.show_error(&user_message(&error));
+                    }
+                    Err(error) => {
+                        tracing::error!("login request task failed: {error}");
+                        view.show_error(&gettext("Something went wrong. Try again."));
+                    }
+                }
+            }
+        ));
+    }
+
+    /// Shows the error and goes back to the page of the state, if the user left it.
+    fn show_error(&self, message: &str) {
+        self.imp().toast_overlay.add_toast(adw::Toast::new(message));
+        self.route();
+    }
+
+    /// Shows the page of the current authorization state.
+    fn route(&self) {
+        let Some(session) = self.session() else {
+            return;
+        };
+        let page = page_for_state(session.authorization_state());
+        let navigation = &self.imp().navigation_view;
+        let visible_tag = navigation.visible_page().and_then(|visible| visible.tag());
+        let visible_tag = visible_tag.as_deref();
+        if visible_tag == Some(page.tag()) {
+            return;
+        }
+        match page {
+            LoginPage::Loading => navigation.replace(&[TelegraphLoadingPage::new().upcast()]),
+            LoginPage::Phone => navigation.replace(&[new_page(page)]),
+            _ if visible_tag == Some(LoginPage::Phone.tag()) => navigation.push(&new_page(page)),
+            // The previous step is not valid anymore. Back goes to the phone page.
+            _ => navigation.replace(&[new_page(LoginPage::Phone), new_page(page)]),
+        }
+    }
+
+    /// Restarts the login after the user went back. `TDLib` has no "go back" request (D-036).
+    fn restart_login(&self) {
+        // The pop leaves the phone page on top.
+        let phone_page = self
+            .imp()
+            .navigation_view
+            .visible_page()
+            .and_downcast::<TelegraphLoginPlaceholderPage>();
+        let (Some(session), Some(page)) = (self.session(), phone_page) else {
+            return;
+        };
+        let client = session.client();
+        self.run_request(&page, async move { client.log_out().await });
+    }
+}
+
+fn new_page(page: LoginPage) -> adw::NavigationPage {
+    TelegraphLoginPlaceholderPage::new(page).upcast()
+}

@@ -27,7 +27,7 @@ impl Session {
 
     /// Returns the `TDLib` client of the account. Clones share the same client.
     pub fn client(&self) -> Client {
-        self.imp().client().clone()
+        self.imp().client()
     }
 
     /// Starts the task that applies the updates of the client. A second call does nothing.
@@ -52,6 +52,7 @@ impl Session {
     ///
     /// The wait ends after `CLOSE_TIMEOUT`, so a broken client cannot block the exit.
     pub async fn close(&self) {
+        self.imp().set_closing();
         if self.authorization_state() == super::AuthorizationState::Closed {
             return;
         }

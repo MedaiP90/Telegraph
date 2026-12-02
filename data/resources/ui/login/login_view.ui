@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLoginView" parent="AdwBin">
+    <property name="child">
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwNavigationView" id="navigation_view">
+            <signal name="popped" handler="on_page_popped" swapped="true"/>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

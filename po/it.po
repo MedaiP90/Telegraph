@@ -76,8 +76,8 @@ msgid "First development build."
 msgstr "Prima versione di sviluppo."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "The application opens an empty window."
-msgstr "L’applicazione apre una finestra vuota."
+msgid "The application opens a window with the login steps."
+msgstr "L’applicazione apre una finestra con i passaggi per l’accesso."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
 msgid "The window size and the maximized state are saved."
@@ -104,24 +104,32 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "The application has the internal functions for the login steps. The login screens are not available yet."
-msgstr "L’applicazione ha le funzioni interne per i passaggi di accesso. Le schermate di accesso non sono ancora disponibili."
+msgid "You can log in with a phone number, a login code, and a password. These screens are temporary. The other login methods are not available yet."
+msgstr "Puoi accedere con numero di telefono, codice di accesso e password. Queste schermate sono provvisorie. Gli altri metodi di accesso non sono ancora disponibili."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
-#: data/resources/ui/window.ui:7
+#: data/resources/ui/login/placeholder_page.ui:60
+msgid "_Next"
+msgstr "_Avanti"
+
+#: data/resources/ui/primary_menu_button.ui:7
 msgid "_About Telegraph"
 msgstr "_Informazioni su Telegraph"
 
-#: data/resources/ui/window.ui:11
+#: data/resources/ui/primary_menu_button.ui:11
 msgid "_Quit"
 msgstr "_Esci"
 
-#: data/resources/ui/window.ui:31
+#: data/resources/ui/primary_menu_button.ui:22
 msgid "Main Menu"
 msgstr "Menu principale"
+
+#: data/resources/ui/window.ui:34
+msgid "Logged in"
+msgstr "Accesso effettuato"
 
 #: src/session/error_message.rs:19
 msgid "The phone number is not valid."
@@ -151,7 +159,7 @@ msgstr "L’indirizzo e-mail non è valido."
 msgid "Network error. Check your connection and try again."
 msgstr "Errore di rete. Controlla la connessione e riprova."
 
-#: src/session/error_message.rs:27
+#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:59
 msgid "Something went wrong. Try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
@@ -172,6 +180,49 @@ msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Troppi tentativi. Riprova tra {count} secondo."
 msgstr[1] "Troppi tentativi. Riprova tra {count} secondi."
+
+#: src/ui/login/placeholder_page/mod.rs:42
+msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."
+msgstr "Questo numero di telefono richiede Telegram Premium per l’accesso. Usa un’app ufficiale di Telegram."
+
+#: src/ui/login/routing.rs:42
+msgid "Loading"
+msgstr "Caricamento"
+
+#: src/ui/login/routing.rs:43
+msgid "Phone Number"
+msgstr "Numero di telefono"
+
+#: src/ui/login/routing.rs:44
+msgid "Login Code"
+msgstr "Codice di accesso"
+
+#: src/ui/login/routing.rs:45
+msgid "Email Address"
+msgstr "Indirizzo email"
+
+#: src/ui/login/routing.rs:46
+msgid "Email Code"
+msgstr "Codice via email"
+
+#: src/ui/login/routing.rs:47
+msgid "Password"
+msgstr "Password"
+
+#: src/ui/login/routing.rs:48
+msgid "Registration"
+msgstr "Registrazione"
+
+#: src/ui/login/routing.rs:49
+msgid "Confirm on Another Device"
+msgstr "Conferma su un altro dispositivo"
+
+#: src/ui/login/routing.rs:50
+msgid "Telegram Premium Required"
+msgstr "Serve Telegram Premium"
+
+#~ msgid "The application has the internal functions for the login steps. The login screens are not available yet."
+#~ msgstr "L’applicazione ha le funzioni interne per i passaggi di accesso. Le schermate di accesso non sono ancora disponibili."
 
 #~ msgid "Chat with your contacts on Telegram"
 #~ msgstr "Chatta con i tuoi contatti su Telegram"
