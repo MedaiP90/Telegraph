@@ -16,6 +16,8 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | login | connexion |
 | QR code | code QR |
 | scan | scanner |
+| sign up | s’inscrire |
+| Terms of Service | conditions d’utilisation |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

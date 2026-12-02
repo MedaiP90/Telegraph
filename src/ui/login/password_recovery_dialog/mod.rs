@@ -35,11 +35,7 @@ impl TelegraphPasswordRecoveryDialog {
     /// Creates the dialog. `TDLib` must already have sent the recovery code.
     pub fn new(session: &Session) -> Self {
         let dialog: Self = glib::Object::new();
-        dialog
-            .imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        dialog.imp().session.set(session);
         dialog.update_actions();
         dialog
     }
@@ -52,13 +48,6 @@ impl TelegraphPasswordRecoveryDialog {
             gettext("We sent a code to {pattern}.").replace("{pattern}", pattern)
         };
         self.imp().code_label.set_label(&text);
-    }
-
-    fn session(&self) -> &Session {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
     }
 
     fn new_password_check(&self) -> NewPassword {
@@ -78,7 +67,7 @@ impl TelegraphPasswordRecoveryDialog {
     }
 
     fn check_code(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         let code = self.imp().code_row.text();
         self.run(
             async move { client.check_password_recovery_code(&code).await },
@@ -94,7 +83,7 @@ impl TelegraphPasswordRecoveryDialog {
 
     /// Sends the new password. The entries do not keep it.
     fn recover(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         let imp = self.imp();
         let code = imp.code_row.text();
         let password = imp.password_row.text();

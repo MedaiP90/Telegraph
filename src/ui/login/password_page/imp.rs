@@ -2,16 +2,16 @@
 
 //! Private implementation of `TelegraphLoginPasswordPage`.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::Cell;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Session;
 use crate::ui::login::entry::ERROR_CLASS;
 use crate::ui::login::login_view::REFRESH_ACTION;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::login::password_recovery_dialog::TelegraphPasswordRecoveryDialog;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
@@ -26,7 +26,7 @@ pub struct TelegraphLoginPasswordPage {
     pub hint_label: TemplateChild<gtk::Label>,
     #[template_child]
     pub next_button: TemplateChild<TelegraphNextButton>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// A request of this page runs.
     pub busy: Cell<bool>,
     /// The open recovery dialog.

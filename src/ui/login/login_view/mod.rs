@@ -19,6 +19,7 @@ use super::password_page::TelegraphLoginPasswordPage;
 use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
 use super::qr_page::TelegraphLoginQrPage;
+use super::registration_page::TelegraphLoginRegistrationPage;
 use super::request::run_on_runtime;
 use super::routing::{LoginPage, page_for_state};
 use crate::session::Session;
@@ -163,6 +164,7 @@ fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
         LoginPage::EmailCode => TelegraphLoginEmailCodePage::new(session).upcast(),
         LoginPage::Password => TelegraphLoginPasswordPage::new(session).upcast(),
         LoginPage::OtherDevice => TelegraphLoginQrPage::new(session).upcast(),
+        LoginPage::Registration => TelegraphLoginRegistrationPage::new(session).upcast(),
         _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
     }
 }

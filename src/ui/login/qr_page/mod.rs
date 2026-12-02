@@ -26,10 +26,7 @@ impl TelegraphLoginQrPage {
             .property("tag", LoginPage::OtherDevice.tag())
             .property("title", LoginPage::OtherDevice.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.refresh();
         page
     }
@@ -37,11 +34,8 @@ impl TelegraphLoginQrPage {
     /// Draws the current link. `TDLib` replaces the link before it expires.
     fn refresh(&self) {
         // The state can already be a later one. Then the old code stays until the page changes.
-        let Some(AuthorizationData::WaitOtherDeviceConfirmation { link }) = self
-            .imp()
-            .session
-            .get()
-            .and_then(Session::authorization_data)
+        let Some(AuthorizationData::WaitOtherDeviceConfirmation { link }) =
+            self.imp().session.get().authorization_data()
         else {
             return;
         };

@@ -32,10 +32,7 @@ impl TelegraphLoginEmailCodePage {
             .property("tag", LoginPage::EmailCode.tag())
             .property("title", LoginPage::EmailCode.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.refresh();
         page
     }
@@ -46,7 +43,7 @@ impl TelegraphLoginEmailCodePage {
             pattern,
             code_length,
             reset,
-        }) = self.session().authorization_data()
+        }) = self.imp().session.get().authorization_data()
         else {
             return;
         };
@@ -72,13 +69,6 @@ impl TelegraphLoginEmailCodePage {
         imp.reset_label.set_label(&wait.unwrap_or_default());
     }
 
-    fn session(&self) -> &Session {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
-    }
-
     /// Cleans the typed text and sends the code when it has all its digits.
     fn check_input(&self) {
         let imp = self.imp();
@@ -102,13 +92,13 @@ impl TelegraphLoginEmailCodePage {
     }
 
     fn submit(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         let code = self.imp().code_row.text();
         self.run_login_request(async move { client.check_email_code(&code).await });
     }
 
     fn reset_email(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         self.run_login_request(async move { client.reset_email_address().await });
     }
 }

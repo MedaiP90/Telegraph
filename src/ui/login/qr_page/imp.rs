@@ -2,14 +2,12 @@
 
 //! Private implementation of `TelegraphLoginQrPage`.
 
-use std::cell::OnceCell;
-
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Session;
 use crate::ui::login::login_view::REFRESH_ACTION;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug, Default)]
@@ -17,7 +15,7 @@ use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 pub struct TelegraphLoginQrPage {
     #[template_child]
     pub picture: TemplateChild<gtk::Picture>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
 }
 
 #[glib::object_subclass]

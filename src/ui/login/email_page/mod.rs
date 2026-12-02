@@ -28,10 +28,7 @@ impl TelegraphLoginEmailPage {
             .property("tag", LoginPage::EmailAddress.tag())
             .property("title", LoginPage::EmailAddress.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.show_provider_note();
         page.update_actions();
         page
@@ -40,18 +37,11 @@ impl TelegraphLoginEmailPage {
     /// Tells the user to type an address when `TDLib` also permits a provider account.
     fn show_provider_note(&self) {
         let offers_provider = matches!(
-            self.session().authorization_data(),
+            self.imp().session.get().authorization_data(),
             Some(AuthorizationState::WaitEmailAddress { allow_apple, allow_google })
                 if allow_apple || allow_google
         );
         self.imp().provider_note.set_visible(offers_provider);
-    }
-
-    fn session(&self) -> &Session {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
     }
 
     fn email(&self) -> String {
@@ -65,7 +55,7 @@ impl TelegraphLoginEmailPage {
     }
 
     fn submit(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         let email = self.email();
         self.run_login_request(async move { client.set_email_address(&email).await });
     }

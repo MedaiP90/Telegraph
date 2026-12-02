@@ -2,15 +2,16 @@
 
 //! Private implementation of `TelegraphLoginPhonePage`.
 
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{Cell, RefCell};
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, gio, glib};
 
 use crate::config;
-use crate::session::{Country, Session};
+use crate::session::Country;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug)]
@@ -28,7 +29,7 @@ pub struct TelegraphLoginPhonePage {
     pub number_row: TemplateChild<adw::EntryRow>,
     #[template_child]
     pub next_button: TemplateChild<TelegraphNextButton>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// Visible countries, for the country dialog.
     pub countries: gio::ListStore,
     /// Calling code of the shown country, without `+`. Empty if there is none.
@@ -46,7 +47,7 @@ impl Default for TelegraphLoginPhonePage {
             calling_code_label: TemplateChild::default(),
             number_row: TemplateChild::default(),
             next_button: TemplateChild::default(),
-            session: OnceCell::new(),
+            session: PageSession::default(),
             countries: gio::ListStore::new::<Country>(),
             calling_code: RefCell::default(),
             busy: Cell::default(),

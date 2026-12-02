@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphLoginCodePage`.
 
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{Cell, RefCell};
 use std::time::Instant;
 
 use adw::prelude::*;
@@ -10,9 +10,9 @@ use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use super::text::CodeInput;
-use crate::session::Session;
 use crate::ui::login::login_view::REFRESH_ACTION;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug, Default)]
@@ -30,7 +30,7 @@ pub struct TelegraphLoginCodePage {
     pub next_button: TemplateChild<TelegraphNextButton>,
     #[template_child]
     pub resend_button: TemplateChild<gtk::Button>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// Input rules of the current code. `None` until the page shows a code.
     pub input: Cell<Option<CodeInput>>,
     /// Time when a resend becomes possible.

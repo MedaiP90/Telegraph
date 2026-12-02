@@ -16,6 +16,8 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | login | accesso |
 | QR code | codice QR |
 | scan | scansionare |
+| sign up | registrarsi |
+| Terms of Service | Termini di servizio |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

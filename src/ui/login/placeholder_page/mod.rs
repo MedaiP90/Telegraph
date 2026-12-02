@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Information page. Task M1-08 replaces its use for the registration.
+//! Information page for a step that the app cannot do (D-037).
 
 mod imp;
 
@@ -11,7 +11,7 @@ use gtk::glib;
 use super::routing::LoginPage;
 
 glib::wrapper! {
-    /// Placeholder for one step of the login flow. It has no inputs.
+    /// Page of one step of the login flow. It has no inputs.
     pub struct TelegraphLoginPlaceholderPage(ObjectSubclass<imp::TelegraphLoginPlaceholderPage>)
         @extends adw::NavigationPage, gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;

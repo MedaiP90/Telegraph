@@ -36,30 +36,20 @@ impl TelegraphLoginCodePage {
             .property("tag", LoginPage::Code.tag())
             .property("title", LoginPage::Code.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.refresh();
         page
     }
 
     /// Shows the current code of the session. Call it again when `TDLib` sends a new code.
     fn refresh(&self) {
-        if let Some(info) = self.session().code_info() {
+        if let Some(info) = self.imp().session.get().code_info() {
             self.show_code_info(&info);
         }
     }
 
-    fn session(&self) -> &Session {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
-    }
-
     fn client(&self) -> Client {
-        self.session().client()
+        self.imp().session.get().client()
     }
 
     fn show_code_info(&self, info: &CodeInfo) {
@@ -144,7 +134,12 @@ impl TelegraphLoginCodePage {
     /// Shows the time left on the resend button, or its normal label when the time is over.
     fn show_countdown(&self) {
         let seconds = self.seconds_to_resend();
-        let next_kind = self.session().code_info().and_then(|info| info.next_kind);
+        let next_kind = self
+            .imp()
+            .session
+            .get()
+            .code_info()
+            .and_then(|info| info.next_kind);
         let label = match next_kind {
             Some(_) if seconds > 0 => countdown_label(seconds),
             Some(kind) => resend_label(&kind),

@@ -2,16 +2,16 @@
 
 //! Private implementation of `TelegraphLoginEmailCodePage`.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::Cell;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Session;
 use crate::ui::login::code_page::CodeInput;
 use crate::ui::login::login_view::REFRESH_ACTION;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug)]
@@ -29,7 +29,7 @@ pub struct TelegraphLoginEmailCodePage {
     pub reset_box: TemplateChild<gtk::Box>,
     #[template_child]
     pub reset_label: TemplateChild<gtk::Label>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// Input rules of the current code.
     pub input: Cell<CodeInput>,
     /// A request of this page runs.
@@ -45,7 +45,7 @@ impl Default for TelegraphLoginEmailCodePage {
             next_button: TemplateChild::default(),
             reset_box: TemplateChild::default(),
             reset_label: TemplateChild::default(),
-            session: OnceCell::new(),
+            session: PageSession::default(),
             input: Cell::new(CodeInput::Digits(None)),
             busy: Cell::default(),
         }

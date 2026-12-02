@@ -34,21 +34,14 @@ impl TelegraphLoginPhonePage {
             .property("tag", LoginPage::Phone.tag())
             .property("title", LoginPage::Phone.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.update_actions();
         page.load_countries();
         page
     }
 
     fn client(&self) -> Client {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
-            .client()
+        self.imp().session.get().client()
     }
 
     /// Returns the number with its calling code, as `TDLib` needs it.

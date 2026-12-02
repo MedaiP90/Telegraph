@@ -18,7 +18,7 @@
           </object>
         </child>
         <child>
-          <object class="GtkLabel">
+          <object class="GtkLabel" id="caption">
             <property name="label" translatable="yes">_Next</property>
             <property name="use-underline">true</property>
           </object>

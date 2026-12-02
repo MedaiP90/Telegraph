@@ -2,15 +2,15 @@
 
 //! Private implementation of `TelegraphLoginEmailPage`.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::Cell;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Session;
 use crate::ui::login::entry::ERROR_CLASS;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug, Default)]
@@ -24,7 +24,7 @@ pub struct TelegraphLoginEmailPage {
     pub provider_note: TemplateChild<gtk::Label>,
     #[template_child]
     pub next_button: TemplateChild<TelegraphNextButton>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// A request of this page runs.
     pub busy: Cell<bool>,
 }

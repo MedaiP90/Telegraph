@@ -2,14 +2,14 @@
 
 //! Private implementation of `TelegraphPasswordRecoveryDialog`.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::Cell;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Session;
 use crate::ui::login::next_button::TelegraphNextButton;
+use crate::ui::login::page_session::PageSession;
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/login/password_recovery_dialog.ui")]
@@ -34,7 +34,7 @@ pub struct TelegraphPasswordRecoveryDialog {
     pub mismatch_label: TemplateChild<gtk::Label>,
     #[template_child]
     pub password_button: TemplateChild<TelegraphNextButton>,
-    pub session: OnceCell<Session>,
+    pub session: PageSession,
     /// A request of this dialog runs.
     pub busy: Cell<bool>,
 }

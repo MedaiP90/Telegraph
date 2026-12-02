@@ -12,6 +12,8 @@ data/resources/ui/login/email_code_page.ui
 data/resources/ui/login/password_page.ui
 data/resources/ui/login/password_recovery_dialog.ui
 data/resources/ui/login/qr_page.ui
+data/resources/ui/login/registration_page.ui
+data/resources/ui/login/terms_dialog.ui
 src/ui/login/code_page/text.rs
 src/ui/login/email_code_page/mod.rs
 src/ui/login/email_code_page/text.rs

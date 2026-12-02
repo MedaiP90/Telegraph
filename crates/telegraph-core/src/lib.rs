@@ -10,6 +10,7 @@ pub mod client;
 pub mod countries;
 pub mod error;
 pub mod log;
+pub mod markup;
 pub mod parameters;
 pub mod qr;
 pub mod runtime;
@@ -29,6 +30,7 @@ pub use countries::{
     locale_region, national_part, normalize_phone_number, typed_part,
 };
 pub use error::{Error, Result};
+pub use markup::pango_markup;
 pub use parameters::TdlibParameters;
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;

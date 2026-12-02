@@ -38,10 +38,7 @@ impl TelegraphLoginPasswordPage {
             .property("tag", LoginPage::Password.tag())
             .property("title", LoginPage::Password.title())
             .build();
-        page.imp()
-            .session
-            .set(session.clone())
-            .expect("internal error: the session is set one time");
+        page.imp().session.set(session);
         page.refresh();
         page.update_actions();
         page
@@ -60,7 +57,7 @@ impl TelegraphLoginPasswordPage {
     }
 
     fn password_data(&self) -> PasswordData {
-        match self.session().authorization_data() {
+        match self.imp().session.get().authorization_data() {
             Some(AuthorizationState::WaitPassword {
                 hint,
                 has_recovery_email,
@@ -74,13 +71,6 @@ impl TelegraphLoginPasswordPage {
         }
     }
 
-    fn session(&self) -> &Session {
-        self.imp()
-            .session
-            .get()
-            .expect("internal error: new sets the session")
-    }
-
     fn update_actions(&self) {
         let imp = self.imp();
         let idle = !imp.busy.get();
@@ -91,7 +81,7 @@ impl TelegraphLoginPasswordPage {
 
     /// Sends the password. The entry does not keep it.
     fn submit(&self) {
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         let row = &self.imp().password_row;
         let password = row.text();
         row.set_text("");
@@ -104,7 +94,7 @@ impl TelegraphLoginPasswordPage {
             self.explain_missing_recovery_email();
             return;
         }
-        let client = self.session().client();
+        let client = self.imp().session.get().client();
         self.run_login_request_then(
             async move { client.request_password_recovery().await },
             Self::open_recovery_dialog,
@@ -112,7 +102,7 @@ impl TelegraphLoginPasswordPage {
     }
 
     fn open_recovery_dialog(&self) {
-        let dialog = TelegraphPasswordRecoveryDialog::new(self.session());
+        let dialog = TelegraphPasswordRecoveryDialog::new(self.imp().session.get());
         dialog.show_pattern(&self.password_data().recovery_email_pattern);
         self.imp().recovery_dialog.set(Some(&dialog));
         dialog.present(Some(self));

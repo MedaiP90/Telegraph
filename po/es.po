@@ -104,30 +104,34 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "La aplicación se puede compilar como AppImage y como paquete para Debian, Ubuntu, Fedora, openSUSE Tumbleweed y Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The registration is not available yet."
-msgstr "Puedes iniciar sesión con un número de teléfono, un código de inicio de sesión y una contraseña. El registro aún no está disponible."
+msgid "You can log in with a phone number, a login code, and a password."
+msgstr "Puedes iniciar sesión con un número de teléfono, un código de inicio de sesión y una contraseña."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
+msgstr "Los usuarios nuevos pueden registrarse con su nombre. Las Condiciones del servicio de Telegram se muestran antes del registro."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr "También puedes iniciar sesión con un código QR que escaneas con Telegram en tu teléfono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "La pantalla del número de teléfono tiene una lista de países con búsqueda. Da formato al número y encuentra el país cuando escribes el prefijo."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr "La pantalla del código indica adónde ha enviado Telegram el código. Puede enviar un código nuevo tras una cuenta atrás y tiene un enlace para corregir el número de teléfono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr "Si Telegram pide una dirección de correo, puedes introducirla y después el código del correo. Cuando Telegram lo permite, puedes restablecer la dirección de correo."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr "La pantalla de contraseña muestra la pista de tu contraseña. Si olvidaste la contraseña, puedes crear una nueva con un código enviado a tu correo de recuperación."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Cada versión incluye el código fuente y las sumas de comprobación SHA-256 de todos los archivos."
 
@@ -244,6 +248,42 @@ msgstr "3. Escanea este código."
 #: data/resources/ui/login/qr_page.ui:63
 msgid "Log in with Phone Number"
 msgstr "Iniciar sesión con número de teléfono"
+
+#: data/resources/ui/login/registration_page.ui:17
+msgid "Your Name"
+msgstr "Tu nombre"
+
+#: data/resources/ui/login/registration_page.ui:18
+msgid "Enter your name and add a profile photo later."
+msgstr "Escribe tu nombre y añade una foto de perfil más tarde."
+
+#: data/resources/ui/login/registration_page.ui:34
+msgid "First Name"
+msgstr "Nombre"
+
+#: data/resources/ui/login/registration_page.ui:42
+msgid "Last Name"
+msgstr "Apellidos"
+
+#: data/resources/ui/login/registration_page.ui:51
+msgid "By signing up, you agree to the <a href=\"terms\">Terms of Service</a>."
+msgstr "Al registrarte, aceptas las <a href=\"terms\">Condiciones del servicio</a>."
+
+#: data/resources/ui/login/registration_page.ui:63
+msgid "_Sign Up"
+msgstr "_Registrarse"
+
+#: data/resources/ui/login/terms_dialog.ui:5
+msgid "Terms of Service"
+msgstr "Condiciones del servicio"
+
+#: data/resources/ui/login/terms_dialog.ui:40
+msgid "_Decline"
+msgstr "_Rechazar"
+
+#: data/resources/ui/login/terms_dialog.ui:49
+msgid "_Agree"
+msgstr "_Aceptar"
 
 #: data/resources/ui/primary_menu_button.ui:7
 msgid "_About Telegraph"
@@ -386,8 +426,8 @@ msgstr "Enviar un código nuevo"
 msgid "Resend in {time}"
 msgstr "Reenviar en {time}"
 
-#: src/ui/login/email_code_page/mod.rs:56
-#: src/ui/login/password_recovery_dialog/mod.rs:52
+#: src/ui/login/email_code_page/mod.rs:53
+#: src/ui/login/password_recovery_dialog/mod.rs:48
 msgid "We sent a code to {pattern}."
 msgstr "Hemos enviado un código a {pattern}."
 
@@ -427,27 +467,27 @@ msgid_plural "The email address resets in {count} minutes."
 msgstr[0] "La dirección de correo se restablece en {count} minuto."
 msgstr[1] "La dirección de correo se restablece en {count} minutos."
 
-#: src/ui/login/password_page/mod.rs:55
+#: src/ui/login/password_page/mod.rs:52
 msgid "Hint: {hint}"
 msgstr "Pista: {hint}"
 
-#: src/ui/login/password_page/mod.rs:123
+#: src/ui/login/password_page/mod.rs:113
 msgid "No Recovery Email"
 msgstr "Sin correo de recuperación"
 
-#: src/ui/login/password_page/mod.rs:125
+#: src/ui/login/password_page/mod.rs:115
 msgid "Without a recovery email, you can only reset your account from another device."
 msgstr "Sin un correo de recuperación, solo puedes restablecer tu cuenta desde otro dispositivo."
 
-#: src/ui/login/password_page/mod.rs:128
+#: src/ui/login/password_page/mod.rs:118
 msgid "_Close"
 msgstr "_Cerrar"
 
-#: src/ui/login/password_recovery_dialog/mod.rs:50
+#: src/ui/login/password_recovery_dialog/mod.rs:46
 msgid "We sent a code to your recovery email address."
 msgstr "Hemos enviado un código a tu correo de recuperación."
 
-#: src/ui/login/phone_page/mod.rs:138
+#: src/ui/login/phone_page/mod.rs:131
 msgid "Choose a Country"
 msgstr "Elige un país"
 
