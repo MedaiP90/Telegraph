@@ -9,10 +9,15 @@ data/resources/ui/login/country_dialog.ui
 data/resources/ui/login/code_page.ui
 data/resources/ui/login/email_page.ui
 data/resources/ui/login/email_code_page.ui
+data/resources/ui/login/password_page.ui
+data/resources/ui/login/password_recovery_dialog.ui
 src/ui/login/code_page/text.rs
 src/ui/login/email_code_page/mod.rs
 src/ui/login/email_code_page/text.rs
+src/ui/login/password_page/mod.rs
+src/ui/login/password_recovery_dialog/mod.rs
 src/ui/login/phone_page/mod.rs
+src/ui/login/request.rs
 src/session/error_message.rs
 src/ui/login/login_view/mod.rs
 src/ui/login/placeholder_page/mod.rs

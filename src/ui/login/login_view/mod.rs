@@ -8,18 +8,19 @@ use std::future::Future;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
-use gettextrs::gettext;
 use gtk::glib;
-use telegraph_core::{Error, Runtime};
+use telegraph_core::Error;
 
 use super::code_page::TelegraphLoginCodePage;
 use super::email_code_page::TelegraphLoginEmailCodePage;
 use super::email_page::TelegraphLoginEmailPage;
 use super::loading_page::TelegraphLoadingPage;
+use super::password_page::TelegraphLoginPasswordPage;
 use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
+use super::request::run_on_runtime;
 use super::routing::{LoginPage, page_for_state};
-use crate::session::{Session, user_message};
+use crate::session::Session;
 
 /// A login page that can wait for a request.
 pub trait BusyPage: IsA<adw::NavigationPage> {
@@ -35,12 +36,21 @@ pub trait BusyPage: IsA<adw::NavigationPage> {
         &self,
         request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
     ) {
+        self.run_login_request_then(request, |_| {});
+    }
+
+    /// Like [`Self::run_login_request`]. Calls `on_success` if the request succeeds.
+    fn run_login_request_then(
+        &self,
+        request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
+        on_success: impl FnOnce(&Self) + 'static,
+    ) {
         let view = self
             .upcast_ref::<adw::NavigationPage>()
             .ancestor(TelegraphLoginView::static_type())
             .and_downcast::<TelegraphLoginView>();
         if let Some(view) = view {
-            view.run_request(self, request);
+            view.run_request(self, request, on_success);
         }
     }
 }
@@ -53,13 +63,14 @@ glib::wrapper! {
 }
 
 impl TelegraphLoginView {
-    /// Runs a login request on the runtime. It is the only place that does this for the pages.
+    /// Runs a login request of a page.
     ///
     /// `page` is busy while the request runs. An error shows as a toast.
-    pub fn run_request(
+    pub fn run_request<P: BusyPage>(
         &self,
-        page: &impl BusyPage,
+        page: &P,
         request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
+        on_success: impl FnOnce(&P) + 'static,
     ) {
         page.show_busy(true);
         // The task is not owned by the page, so a strong reference makes no cycle.
@@ -68,18 +79,15 @@ impl TelegraphLoginView {
             #[weak(rename_to = view)]
             self,
             async move {
-                let result = Runtime::global().spawn(request).await;
+                let result = run_on_runtime(request).await;
                 page.show_busy(false);
                 match result {
-                    Ok(Ok(())) => {}
-                    Ok(Err(error)) => {
-                        tracing::warn!("login request failed: {error}");
-                        page.show_request_error(&error);
-                        view.show_error(&user_message(&error));
-                    }
-                    Err(error) => {
-                        tracing::error!("login request task failed: {error}");
-                        view.show_error(&gettext("Something went wrong. Try again."));
+                    Ok(()) => on_success(&page),
+                    Err(failure) => {
+                        if let Some(error) = &failure.error {
+                            page.show_request_error(error);
+                        }
+                        view.show_error(&failure.message);
                     }
                 }
             }
@@ -127,6 +135,8 @@ impl TelegraphLoginView {
             page.refresh();
         } else if let Some(page) = page.downcast_ref::<TelegraphLoginEmailCodePage>() {
             page.refresh();
+        } else if let Some(page) = page.downcast_ref::<TelegraphLoginPasswordPage>() {
+            page.refresh();
         }
     }
 
@@ -142,7 +152,7 @@ impl TelegraphLoginView {
             return;
         };
         let client = session.client();
-        self.run_request(&page, async move { client.log_out().await });
+        self.run_request(&page, async move { client.log_out().await }, |_| {});
     }
 }
 
@@ -152,6 +162,7 @@ fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
         LoginPage::Code => TelegraphLoginCodePage::new(session).upcast(),
         LoginPage::EmailAddress => TelegraphLoginEmailPage::new(session).upcast(),
         LoginPage::EmailCode => TelegraphLoginEmailCodePage::new(session).upcast(),
+        LoginPage::Password => TelegraphLoginPasswordPage::new(session).upcast(),
         _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
     }
 }

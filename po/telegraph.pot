@@ -105,7 +105,7 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The QR code login and the registration are not available yet."
+msgid "You can log in with a phone number, a login code, and a password. The QR code login and the registration are not available yet."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
@@ -121,11 +121,16 @@ msgid "If Telegram asks for an email address, you can enter it and then the code
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
 #: data/resources/ui/login/code_page.ui:33
 #: data/resources/ui/login/email_code_page.ui:33
+#: data/resources/ui/login/password_recovery_dialog.ui:48
 msgid "Code"
 msgstr ""
 
@@ -159,6 +164,42 @@ msgstr ""
 
 #: data/resources/ui/login/next_button.ui:22
 msgid "_Next"
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:17
+msgid "Enter Password"
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:18
+msgid "Your account has an additional password."
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:64
+msgid "Forgot Password?"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:5
+msgid "Password Recovery"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:73
+msgid "Set a new password."
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:86
+msgid "New Password"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:93
+msgid "Repeat Password"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:100
+msgid "Hint (Optional)"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:109
+msgid "The passwords do not match."
 msgstr ""
 
 #: data/resources/ui/login/phone_page.ui:17
@@ -225,7 +266,7 @@ msgstr ""
 msgid "Network error. Check your connection and try again."
 msgstr ""
 
-#: src/session/error_message.rs:26 src/ui/login/login_view/mod.rs:82
+#: src/session/error_message.rs:26 src/ui/login/request.rs:41
 msgid "Something went wrong. Try again."
 msgstr ""
 
@@ -323,6 +364,7 @@ msgid "Resend in {time}"
 msgstr ""
 
 #: src/ui/login/email_code_page/mod.rs:56
+#: src/ui/login/password_recovery_dialog/mod.rs:52
 msgid "We sent a code to {pattern}."
 msgstr ""
 
@@ -362,11 +404,31 @@ msgid_plural "The email address resets in {count} minutes."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/login/password_page/mod.rs:55
+msgid "Hint: {hint}"
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:123
+msgid "No Recovery Email"
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:125
+msgid "Without a recovery email, you can only reset your account from another device."
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:128
+msgid "_Close"
+msgstr ""
+
+#: src/ui/login/password_recovery_dialog/mod.rs:50
+msgid "We sent a code to your recovery email address."
+msgstr ""
+
 #: src/ui/login/phone_page/mod.rs:138
 msgid "Choose a Country"
 msgstr ""
 
-#: src/ui/login/placeholder_page/mod.rs:42
+#: src/ui/login/placeholder_page/mod.rs:31
 msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."
 msgstr ""
 

@@ -104,8 +104,8 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "La aplicación se puede compilar como AppImage y como paquete para Debian, Ubuntu, Fedora, openSUSE Tumbleweed y Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The QR code login and the registration are not available yet."
-msgstr "Puedes iniciar sesión con un número de teléfono, un código de inicio de sesión y una contraseña. La pantalla de la contraseña es provisional. El inicio de sesión con código QR y el registro aún no están disponibles."
+msgid "You can log in with a phone number, a login code, and a password. The QR code login and the registration are not available yet."
+msgstr "Puedes iniciar sesión con un número de teléfono, un código de inicio de sesión y una contraseña. El inicio de sesión con código QR y el registro aún no están disponibles."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
@@ -120,11 +120,16 @@ msgid "If Telegram asks for an email address, you can enter it and then the code
 msgstr "Si Telegram pide una dirección de correo, puedes introducirla y después el código del correo. Cuando Telegram lo permite, puedes restablecer la dirección de correo."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgstr "La pantalla de contraseña muestra la pista de tu contraseña. Si olvidaste la contraseña, puedes crear una nueva con un código enviado a tu correo de recuperación."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Cada versión incluye el código fuente y las sumas de comprobación SHA-256 de todos los archivos."
 
 #: data/resources/ui/login/code_page.ui:33
 #: data/resources/ui/login/email_code_page.ui:33
+#: data/resources/ui/login/password_recovery_dialog.ui:48
 msgid "Code"
 msgstr "Código"
 
@@ -159,6 +164,42 @@ msgstr "Telegraph no puede iniciar sesión con un ID de Apple ni con una cuenta 
 #: data/resources/ui/login/next_button.ui:22
 msgid "_Next"
 msgstr "_Siguiente"
+
+#: data/resources/ui/login/password_page.ui:17
+msgid "Enter Password"
+msgstr "Introduce la contraseña"
+
+#: data/resources/ui/login/password_page.ui:18
+msgid "Your account has an additional password."
+msgstr "Tu cuenta tiene una contraseña adicional."
+
+#: data/resources/ui/login/password_page.ui:64
+msgid "Forgot Password?"
+msgstr "¿Olvidaste la contraseña?"
+
+#: data/resources/ui/login/password_recovery_dialog.ui:5
+msgid "Password Recovery"
+msgstr "Recuperar contraseña"
+
+#: data/resources/ui/login/password_recovery_dialog.ui:73
+msgid "Set a new password."
+msgstr "Crea una contraseña nueva."
+
+#: data/resources/ui/login/password_recovery_dialog.ui:86
+msgid "New Password"
+msgstr "Contraseña nueva"
+
+#: data/resources/ui/login/password_recovery_dialog.ui:93
+msgid "Repeat Password"
+msgstr "Repetir contraseña"
+
+#: data/resources/ui/login/password_recovery_dialog.ui:100
+msgid "Hint (Optional)"
+msgstr "Pista (opcional)"
+
+#: data/resources/ui/login/password_recovery_dialog.ui:109
+msgid "The passwords do not match."
+msgstr "Las contraseñas no coinciden."
 
 #: data/resources/ui/login/phone_page.ui:17
 msgid "Your Phone Number"
@@ -224,7 +265,7 @@ msgstr "La dirección de correo no es válida."
 msgid "Network error. Check your connection and try again."
 msgstr "Error de red. Comprueba tu conexión e inténtalo de nuevo."
 
-#: src/session/error_message.rs:26 src/ui/login/login_view/mod.rs:82
+#: src/session/error_message.rs:26 src/ui/login/request.rs:41
 msgid "Something went wrong. Try again."
 msgstr "Algo ha salido mal. Inténtalo de nuevo."
 
@@ -322,6 +363,7 @@ msgid "Resend in {time}"
 msgstr "Reenviar en {time}"
 
 #: src/ui/login/email_code_page/mod.rs:56
+#: src/ui/login/password_recovery_dialog/mod.rs:52
 msgid "We sent a code to {pattern}."
 msgstr "Hemos enviado un código a {pattern}."
 
@@ -361,11 +403,31 @@ msgid_plural "The email address resets in {count} minutes."
 msgstr[0] "La dirección de correo se restablece en {count} minuto."
 msgstr[1] "La dirección de correo se restablece en {count} minutos."
 
+#: src/ui/login/password_page/mod.rs:55
+msgid "Hint: {hint}"
+msgstr "Pista: {hint}"
+
+#: src/ui/login/password_page/mod.rs:123
+msgid "No Recovery Email"
+msgstr "Sin correo de recuperación"
+
+#: src/ui/login/password_page/mod.rs:125
+msgid "Without a recovery email, you can only reset your account from another device."
+msgstr "Sin un correo de recuperación, solo puedes restablecer tu cuenta desde otro dispositivo."
+
+#: src/ui/login/password_page/mod.rs:128
+msgid "_Close"
+msgstr "_Cerrar"
+
+#: src/ui/login/password_recovery_dialog/mod.rs:50
+msgid "We sent a code to your recovery email address."
+msgstr "Hemos enviado un código a tu correo de recuperación."
+
 #: src/ui/login/phone_page/mod.rs:138
 msgid "Choose a Country"
 msgstr "Elige un país"
 
-#: src/ui/login/placeholder_page/mod.rs:42
+#: src/ui/login/placeholder_page/mod.rs:31
 msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."
 msgstr "Este número de teléfono necesita Telegram Premium para iniciar sesión. Usa una aplicación oficial de Telegram."
 
