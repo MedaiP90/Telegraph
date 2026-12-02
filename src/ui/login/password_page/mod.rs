@@ -48,7 +48,7 @@ impl TelegraphLoginPasswordPage {
     }
 
     /// Shows the current data of the session. The typed password stays.
-    pub fn refresh(&self) {
+    fn refresh(&self) {
         let data = self.password_data();
         let imp = self.imp();
         imp.hint_label.set_visible(!data.hint.is_empty());

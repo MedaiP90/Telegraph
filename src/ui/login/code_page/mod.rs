@@ -45,7 +45,7 @@ impl TelegraphLoginCodePage {
     }
 
     /// Shows the current code of the session. Call it again when `TDLib` sends a new code.
-    pub fn refresh(&self) {
+    fn refresh(&self) {
         if let Some(info) = self.session().code_info() {
             self.show_code_info(&info);
         }

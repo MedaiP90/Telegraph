@@ -14,6 +14,8 @@ Form of address: informal "tú" (D-025). Never use "usted".
 | code | código |
 | password | contraseña |
 | login | inicio de sesión |
+| QR code | código QR |
+| scan | escanear |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

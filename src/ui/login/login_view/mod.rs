@@ -18,9 +18,13 @@ use super::loading_page::TelegraphLoadingPage;
 use super::password_page::TelegraphLoginPasswordPage;
 use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
+use super::qr_page::TelegraphLoginQrPage;
 use super::request::run_on_runtime;
 use super::routing::{LoginPage, page_for_state};
 use crate::session::Session;
+
+/// Action of a page whose data can change while the step stays the same.
+pub const REFRESH_ACTION: &str = "login.refresh";
 
 /// A login page that can wait for a request.
 pub trait BusyPage: IsA<adw::NavigationPage> {
@@ -126,17 +130,12 @@ impl TelegraphLoginView {
         }
     }
 
-    /// Gives the new data of the same step to the visible page, for example after a resend.
+    /// Gives the new data of the same step to the visible page, for example after a resend
+    /// or a new QR code link.
     fn refresh_page(&self) {
-        let Some(page) = self.imp().navigation_view.visible_page() else {
-            return;
-        };
-        if let Some(page) = page.downcast_ref::<TelegraphLoginCodePage>() {
-            page.refresh();
-        } else if let Some(page) = page.downcast_ref::<TelegraphLoginEmailCodePage>() {
-            page.refresh();
-        } else if let Some(page) = page.downcast_ref::<TelegraphLoginPasswordPage>() {
-            page.refresh();
+        if let Some(page) = self.imp().navigation_view.visible_page() {
+            // A page without changing data has no such action. Then there is nothing to do.
+            let _ = page.activate_action(REFRESH_ACTION, None);
         }
     }
 
@@ -163,6 +162,7 @@ fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
         LoginPage::EmailAddress => TelegraphLoginEmailPage::new(session).upcast(),
         LoginPage::EmailCode => TelegraphLoginEmailCodePage::new(session).upcast(),
         LoginPage::Password => TelegraphLoginPasswordPage::new(session).upcast(),
+        LoginPage::OtherDevice => TelegraphLoginQrPage::new(session).upcast(),
         _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
     }
 }

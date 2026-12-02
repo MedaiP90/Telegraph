@@ -13,8 +13,9 @@ mod next_button;
 mod password_page;
 mod password_recovery_dialog;
 mod phone_page;
-// Temporary: tasks M1-07 and M1-08 replace it with the real pages.
+// Task M1-08 replaces it with the registration page. The Premium page stays (D-037).
 mod placeholder_page;
+mod qr_page;
 mod request;
 mod routing;
 

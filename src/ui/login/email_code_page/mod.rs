@@ -41,7 +41,7 @@ impl TelegraphLoginEmailCodePage {
     }
 
     /// Shows the current data of the session. Call it again when `TDLib` sends new data.
-    pub fn refresh(&self) {
+    fn refresh(&self) {
         let Some(AuthorizationState::WaitEmailCode {
             pattern,
             code_length,

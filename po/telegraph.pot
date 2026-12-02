@@ -105,26 +105,30 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The QR code login and the registration are not available yet."
+msgid "You can log in with a phone number, a login code, and a password. The registration is not available yet."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
-msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
+msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
-msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
-msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
-msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
@@ -220,6 +224,26 @@ msgstr ""
 
 #: data/resources/ui/login/phone_page.ui:101
 msgid "Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:30
+msgid "QR code for login"
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:40
+msgid "1. Open Telegram on your phone."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:47
+msgid "2. Go to Settings → Devices → Link Desktop Device."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:54
+msgid "3. Scan this code."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:63
+msgid "Log in with Phone Number"
 msgstr ""
 
 #: data/resources/ui/primary_menu_button.ui:7
@@ -461,7 +485,7 @@ msgid "Registration"
 msgstr ""
 
 #: src/ui/login/routing.rs:49
-msgid "Confirm on Another Device"
+msgid "Scan QR Code"
 msgstr ""
 
 #: src/ui/login/routing.rs:50

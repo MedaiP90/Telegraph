@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Temporary information page. Tasks M1-07 and M1-08 replace it.
+//! Information page. Task M1-08 replaces its use for the registration.
 
 mod imp;
 

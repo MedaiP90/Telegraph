@@ -15,6 +15,7 @@
     <file preprocess="xml-stripblanks">ui/login/email_code_page.ui</file>
     <file preprocess="xml-stripblanks">ui/login/password_page.ui</file>
     <file preprocess="xml-stripblanks">ui/login/password_recovery_dialog.ui</file>
+    <file preprocess="xml-stripblanks">ui/login/qr_page.ui</file>
     <file>style.css</file>
     <file alias="io.github.MedaiP90.Telegraph.metainfo.xml">@APP_ID@.metainfo.xml</file>
     <file alias="icons/scalable/apps/@APP_ID@.svg">../icons/hicolor/scalable/apps/io.github.MedaiP90.Telegraph.svg</file>

@@ -17,6 +17,8 @@ gettext-rs = { version = "0.9", features = ["gettext-system"] }
 gio = "0.22"
 glib = "0.22"
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
+# Only the encoder: no image or SVG output (D-039).
+qrcode = { version = "0.14", default-features = false }
 # Pinned: TDLib 1.8.61 with prebuilt Linux x86_64 and aarch64 assets (D-026).
 tdlib-rs = { version = "=1.4.0", default-features = false }
 telegraph-core = { path = "crates/telegraph-core" }

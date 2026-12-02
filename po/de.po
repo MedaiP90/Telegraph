@@ -104,26 +104,30 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "Die Anwendung kann als AppImage und als Paket für Debian, Ubuntu, Fedora, openSUSE Tumbleweed und Arch Linux gebaut werden."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The QR code login and the registration are not available yet."
-msgstr "Du kannst dich mit Telefonnummer, Anmeldecode und Passwort anmelden. Die Anmeldung per QR-Code und die Registrierung sind noch nicht verfügbar."
+msgid "You can log in with a phone number, a login code, and a password. The registration is not available yet."
+msgstr "Du kannst dich mit Telefonnummer, Anmeldecode und Passwort anmelden. Die Registrierung ist noch nicht verfügbar."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+msgid "You can also log in with a QR code that you scan with Telegram on your phone."
+msgstr "Du kannst dich auch mit einem QR-Code anmelden, den du mit Telegram auf deinem Handy scannst."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "Die Ansicht für die Telefonnummer hat eine Länderliste mit Suche. Sie formatiert die Nummer und findet das Land, wenn du die Ländervorwahl eingibst."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr "Der Code-Bildschirm sagt, wohin Telegram den Code gesendet hat. Er kann nach einem Countdown einen neuen Code senden und hat einen Link, um die Telefonnummer zu korrigieren."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr "Wenn Telegram eine E-Mail-Adresse verlangt, kannst du sie eingeben und danach den Code aus der E-Mail. Wenn Telegram es erlaubt, kannst du die E-Mail-Adresse zurücksetzen."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr "Der Passwort-Bildschirm zeigt deinen Passwort-Hinweis. Wenn du das Passwort vergessen hast, kannst du mit einem Code aus deiner Wiederherstellungs-E-Mail ein neues festlegen."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Jede Veröffentlichung enthält den Quellcode und SHA-256-Prüfsummen aller Dateien."
 
@@ -220,6 +224,26 @@ msgstr "Proxy-Einstellungen …"
 #: data/resources/ui/login/phone_page.ui:101
 msgid "Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram."
 msgstr "Telegraph ist eine inoffizielle App, die die Telegram-API nutzt. Sie stammt nicht von Telegram."
+
+#: data/resources/ui/login/qr_page.ui:30
+msgid "QR code for login"
+msgstr "QR-Code für die Anmeldung"
+
+#: data/resources/ui/login/qr_page.ui:40
+msgid "1. Open Telegram on your phone."
+msgstr "1. Öffne Telegram auf deinem Handy."
+
+#: data/resources/ui/login/qr_page.ui:47
+msgid "2. Go to Settings → Devices → Link Desktop Device."
+msgstr "2. Gehe zu Einstellungen → Geräte → Desktop-Gerät verbinden."
+
+#: data/resources/ui/login/qr_page.ui:54
+msgid "3. Scan this code."
+msgstr "3. Scanne diesen Code."
+
+#: data/resources/ui/login/qr_page.ui:63
+msgid "Log in with Phone Number"
+msgstr "Mit Telefonnummer anmelden"
 
 #: data/resources/ui/primary_menu_button.ui:7
 msgid "_About Telegraph"
@@ -460,12 +484,15 @@ msgid "Registration"
 msgstr "Registrierung"
 
 #: src/ui/login/routing.rs:49
-msgid "Confirm on Another Device"
-msgstr "Auf einem anderen Gerät bestätigen"
+msgid "Scan QR Code"
+msgstr "QR-Code scannen"
 
 #: src/ui/login/routing.rs:50
 msgid "Telegram Premium Required"
 msgstr "Telegram Premium erforderlich"
+
+#~ msgid "Confirm on Another Device"
+#~ msgstr "Auf einem anderen Gerät bestätigen"
 
 #~ msgid "Email Code"
 #~ msgstr "E-Mail-Code"

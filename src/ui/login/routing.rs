@@ -46,7 +46,7 @@ impl LoginPage {
             Self::EmailCode => gettext("Check Your Email"),
             Self::Password => gettext("Password"),
             Self::Registration => gettext("Registration"),
-            Self::OtherDevice => gettext("Confirm on Another Device"),
+            Self::OtherDevice => gettext("Scan QR Code"),
             Self::Premium => gettext("Telegram Premium Required"),
         }
     }

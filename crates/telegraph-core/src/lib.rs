@@ -11,6 +11,7 @@ pub mod countries;
 pub mod error;
 pub mod log;
 pub mod parameters;
+pub mod qr;
 pub mod runtime;
 
 mod auth;
@@ -29,6 +30,7 @@ pub use countries::{
 };
 pub use error::{Error, Result};
 pub use parameters::TdlibParameters;
+pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
 
 /// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.

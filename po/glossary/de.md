@@ -14,6 +14,8 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | code | Code |
 | password | Passwort |
 | login | Anmeldung |
+| QR code | QR-Code |
+| scan | scannen |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

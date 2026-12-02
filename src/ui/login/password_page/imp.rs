@@ -10,6 +10,7 @@ use gtk::{CompositeTemplate, glib};
 
 use crate::session::Session;
 use crate::ui::login::entry::ERROR_CLASS;
+use crate::ui::login::login_view::REFRESH_ACTION;
 use crate::ui::login::next_button::TelegraphNextButton;
 use crate::ui::login::password_recovery_dialog::TelegraphPasswordRecoveryDialog;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
@@ -47,6 +48,7 @@ impl ObjectSubclass for TelegraphLoginPasswordPage {
         klass.install_action("login.forgot-password", None, |page, _, _| {
             page.forgot_password();
         });
+        klass.install_action(REFRESH_ACTION, None, |page, _, _| page.refresh());
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {

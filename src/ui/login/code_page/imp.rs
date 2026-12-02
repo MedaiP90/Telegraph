@@ -11,6 +11,7 @@ use gtk::{CompositeTemplate, glib};
 
 use super::text::CodeInput;
 use crate::session::Session;
+use crate::ui::login::login_view::REFRESH_ACTION;
 use crate::ui::login::next_button::TelegraphNextButton;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
@@ -53,6 +54,7 @@ impl ObjectSubclass for TelegraphLoginCodePage {
         klass.bind_template_callbacks();
         klass.install_action("login.next", None, |page, _, _| page.submit());
         klass.install_action("login.resend", None, |page, _, _| page.resend());
+        klass.install_action(REFRESH_ACTION, None, |page, _, _| page.refresh());
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {

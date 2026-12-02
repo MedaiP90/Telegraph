@@ -10,6 +10,7 @@ build = "build.rs"
 
 [dependencies]
 async-channel.workspace = true
+qrcode.workspace = true
 tdlib-rs.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
