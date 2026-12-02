@@ -16,10 +16,16 @@ app_dir=$work_dir/AppDir
 tools_dir=$work_dir/tools
 update_information='gh-releases-zsync|MedaiP90|Telegraph|latest|Telegraph-*x86_64.AppImage.zsync'
 
-install_build_dependencies
+install_dependencies() {
+    install_build_dependencies
+    build_gtk_stack
+    install_rustup
+}
+
+# Meson of the GTK stack step.
+export PATH="$meson_dir/bin:$PATH"
+provision
 prepare_source
-build_gtk_stack
-install_rustup
 
 meson setup "$work_dir/build" "$source_dir" --prefix=/usr --buildtype=release -Dprofile=default
 meson compile -C "$work_dir/build"
@@ -62,7 +68,7 @@ cp -r /usr/share/icons/Adwaita "$app_dir/usr/share/icons/"
 
 license_dir=$app_dir/usr/share/licenses/telegraph
 cp /usr/share/doc/libc++1-18/copyright "$license_dir/LICENSE.libcxx"
-cp -r "$work_dir"/licenses/. "$license_dir/"
+cp -r "$stack_licenses_dir"/. "$license_dir/"
 
 output=Telegraph-$version-x86_64.AppImage
 cd "$work_dir"

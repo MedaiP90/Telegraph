@@ -3,7 +3,8 @@
 # Run a package script in a container of its target distribution.
 # Usage: scripts/package/in-container.sh <appimage|deb|fedora|opensuse|arch> <version> [image]
 # Environment: TELEGRAPH_API_ID, TELEGRAPH_API_HASH (required),
-#              CONTAINER_ENGINE (default: first of podman, docker)
+#              CONTAINER_ENGINE (default: first of podman, docker),
+#              CARGO_CACHE_DIR (optional: host folder that keeps the Cargo downloads)
 set -euo pipefail
 
 usage="usage: $0 <appimage|deb|fedora|opensuse|arch> <version> [image]"
@@ -27,17 +28,15 @@ repo_root=$(cd "$(dirname "$0")/../.." && pwd)
 engine=${CONTAINER_ENGINE:-$(command -v podman || command -v docker)}
 mkdir -p "$repo_root/dist"
 
-# The images have no git, which the script needs to copy the source tree.
-setup=':'
-case $image in
-opensuse/*) setup='zypper -q --non-interactive install git-core tar gzip' ;; # zypper writes errors to stdout
-fedora:*) setup='dnf install -y -q git-core tar >/dev/null' ;;
-debian:* | ubuntu:*) setup='apt-get update -qq && apt-get install -y -qq git >/dev/null' ;;
-archlinux:*) setup='pacman -Syu --noconfirm --quiet git >/dev/null' ;;
-esac
+cache=()
+if [[ -n ${CARGO_CACHE_DIR:-} ]]; then
+    mkdir -p "$CARGO_CACHE_DIR"
+    cache=(-v "$CARGO_CACHE_DIR:/cargo-home" -e CARGO_HOME=/cargo-home)
+fi
 
 # The credentials pass by name, so their values do not show in the process list.
 exec "$engine" run --rm \
-    -e TELEGRAPH_API_ID -e TELEGRAPH_API_HASH \
+    -e TELEGRAPH_API_ID -e TELEGRAPH_API_HASH "${cache[@]}" \
     -v "$repo_root:/src:ro" -v "$repo_root/dist:/src/dist" \
-    "$image" bash -c "$setup && exec /src/scripts/package/$format.sh \"\$1\"" bash "$version"
+    "$image" bash -c '/src/scripts/package/install-git.sh && exec "/src/scripts/package/$1.sh" "$2"' \
+    bash "$format" "$version"

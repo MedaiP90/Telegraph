@@ -5,6 +5,10 @@
 #
 # The libraries replace the distribution libraries in /usr. Use a disposable container only.
 
+# Outside the work folder, so that a builder image keeps them.
+meson_dir=/opt/telegraph-meson
+stack_licenses_dir=/usr/local/share/telegraph-builder/licenses
+
 install_build_dependencies() {
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
@@ -21,9 +25,8 @@ install_build_dependencies() {
         libxext-dev libxfixes-dev libxft-dev libxi-dev libxinerama-dev libxkbcommon-dev \
         libxml2-dev libxrandr-dev libxrender-dev wayland-protocols zlib1g-dev
 
-    python3 -m venv "$HOME/meson"
-    "$HOME/meson/bin/pip" install -q "meson==$meson_version" "packaging==$packaging_version"
-    export PATH="$HOME/meson/bin:$PATH"
+    python3 -m venv "$meson_dir"
+    "$meson_dir/bin/pip" install -q "meson==$meson_version" "packaging==$packaging_version"
 }
 
 # Usage: build_library <name> <url> <sha256> [meson options...]
@@ -34,9 +37,9 @@ build_library() {
     fetch "$url" "$sha256" "$dir.tar.xz"
     tar -C "$dir" --strip-components=1 -xf "$dir.tar.xz"
     # The AppImage ships the library, so it ships the license text too.
-    mkdir -p "$work_dir/licenses/$name"
+    mkdir -p "$stack_licenses_dir/$name"
     find "$dir" -maxdepth 1 \( -name 'COPYING*' -o -name 'LICENSE*' \) \
-        -exec cp -r {} "$work_dir/licenses/$name/" \;
+        -exec cp -r {} "$stack_licenses_dir/$name/" \;
     echo "== building $name"
     # The output is long. Show only the end of it, and only when the build fails.
     if ! { meson setup "$dir/_build" "$dir" --prefix=/usr --libdir=lib/x86_64-linux-gnu \

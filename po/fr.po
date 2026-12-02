@@ -103,6 +103,10 @@ msgstr "La description de l’application indique que Telegraph est une applicat
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr "L’application peut être compilée en AppImage et en paquets pour Debian, Ubuntu, Fedora, openSUSE Tumbleweed et Arch Linux."
 
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "Each release includes the source code and SHA-256 checksums of all files."
+msgstr "Chaque version inclut le code source et les sommes de contrôle SHA-256 de tous les fichiers."
+
 #: data/resources/ui/window.ui:7
 msgid "_About Telegraph"
 msgstr "À _propos de Telegraph"
