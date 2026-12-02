@@ -11,8 +11,13 @@ use tdlib_rs::types::{CountryInfo, OptionValueString, PhoneNumberInfo};
 use crate::client::Client;
 use crate::error::{Error, Result};
 
-/// `TDLib` option that selects the language of the texts from Telegram.
+/// `TDLib` options that select the language of the texts from Telegram. `TDLib` uses English
+/// until both have a value.
+const LANGUAGE_PACK_OPTION: &str = "localization_target";
 const LANGUAGE_OPTION: &str = "language_pack_id";
+
+/// Set of Telegram translations for desktop applications.
+const LANGUAGE_PACK: &str = "tdesktop";
 
 /// Lengths of a full phone number that can be valid, with the calling code (E.164).
 const PLAUSIBLE_DIGITS: std::ops::RangeInclusive<usize> = 7..=15;
@@ -30,10 +35,16 @@ impl Client {
     ///
     /// Returns an error if `TDLib` rejects the language.
     pub async fn set_language(&self, language_code: &str) -> Result<()> {
+        self.set_text_option(LANGUAGE_PACK_OPTION, LANGUAGE_PACK)
+            .await?;
+        self.set_text_option(LANGUAGE_OPTION, language_code).await
+    }
+
+    async fn set_text_option(&self, name: &str, value: &str) -> Result<()> {
         let value = OptionValue::String(OptionValueString {
-            value: language_code.to_owned(),
+            value: value.to_owned(),
         });
-        functions::set_option(LANGUAGE_OPTION.to_owned(), Some(value), self.id())
+        functions::set_option(name.to_owned(), Some(value), self.id())
             .await
             .map_err(Error::from)
     }
