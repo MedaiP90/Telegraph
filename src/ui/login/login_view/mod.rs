@@ -10,8 +10,9 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::glib;
-use telegraph_core::Runtime;
+use telegraph_core::{Error, Runtime};
 
+use super::code_page::TelegraphLoginCodePage;
 use super::loading_page::TelegraphLoadingPage;
 use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
@@ -22,6 +23,24 @@ use crate::session::{Session, user_message};
 pub trait BusyPage: IsA<adw::NavigationPage> {
     /// Blocks the inputs and shows progress while `busy` is true.
     fn show_busy(&self, busy: bool);
+
+    /// Marks the input that caused the error of a request. The view shows the message.
+    fn show_request_error(&self, _error: &Error) {}
+
+    /// Runs a login request in the login view that holds the page. See
+    /// [`TelegraphLoginView::run_request`].
+    fn run_login_request(
+        &self,
+        request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
+    ) {
+        let view = self
+            .upcast_ref::<adw::NavigationPage>()
+            .ancestor(TelegraphLoginView::static_type())
+            .and_downcast::<TelegraphLoginView>();
+        if let Some(view) = view {
+            view.run_request(self, request);
+        }
+    }
 }
 
 glib::wrapper! {
@@ -53,6 +72,7 @@ impl TelegraphLoginView {
                     Ok(Ok(())) => {}
                     Ok(Err(error)) => {
                         tracing::warn!("login request failed: {error}");
+                        page.show_request_error(&error);
                         view.show_error(&user_message(&error));
                     }
                     Err(error) => {
@@ -96,6 +116,18 @@ impl TelegraphLoginView {
         }
     }
 
+    /// Gives the new data of the same step to the visible page, for example after a resend.
+    fn refresh_page(&self) {
+        let page = self
+            .imp()
+            .navigation_view
+            .visible_page()
+            .and_downcast::<TelegraphLoginCodePage>();
+        if let Some(page) = page {
+            page.refresh();
+        }
+    }
+
     /// Restarts the login after the user went back. `TDLib` has no "go back" request (D-036).
     fn restart_login(&self) {
         // The pop leaves the phone page on top.
@@ -115,6 +147,7 @@ impl TelegraphLoginView {
 fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
     match page {
         LoginPage::Phone => TelegraphLoginPhonePage::new(session).upcast(),
+        LoginPage::Code => TelegraphLoginCodePage::new(session).upcast(),
         _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
     }
 }

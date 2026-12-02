@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Temporary login page with at most one entry. Tasks M1-04 to M1-08 replace it.
+//! Temporary login page with at most one entry. Tasks M1-05 to M1-08 replace it.
 
 mod imp;
 
@@ -46,7 +46,6 @@ impl TelegraphLoginPlaceholderPage {
         imp.form.set_visible(entry.is_some());
         if let Some(entry) = entry {
             entry.set_title(&page.title());
-            entry.set_visible(true);
         }
     }
 
@@ -58,38 +57,23 @@ impl TelegraphLoginPlaceholderPage {
     }
 
     /// Returns the entry of the page, if the page has one.
-    fn entry(&self) -> Option<adw::EntryRow> {
+    fn entry(&self) -> Option<adw::PasswordEntryRow> {
         let imp = self.imp();
-        match imp.page.get()? {
-            LoginPage::Code => Some(imp.entry_row.get()),
-            LoginPage::Password => Some(imp.password_row.get().upcast()),
-            _ => None,
-        }
+        (imp.page.get() == Some(&LoginPage::Password)).then(|| imp.password_row.get())
     }
 
-    /// Sends the text of the entry to `TDLib`.
+    /// Sends the password to `TDLib`.
     fn submit(&self) {
-        let (Some(&page), Some(entry), Some(view)) = (
-            self.imp().page.get(),
-            self.entry(),
-            self.ancestor(TelegraphLoginView::static_type())
-                .and_downcast::<TelegraphLoginView>(),
-        ) else {
-            return;
-        };
-        let Some(session) = view.session() else {
+        let session = self
+            .ancestor(TelegraphLoginView::static_type())
+            .and_downcast::<TelegraphLoginView>()
+            .and_then(|view| view.session());
+        let (Some(entry), Some(session)) = (self.entry(), session) else {
             return;
         };
         let client = session.client();
-        let text = entry.text();
-        view.run_request(self, async move {
-            match page {
-                LoginPage::Code => client.check_code(&text).await,
-                LoginPage::Password => client.check_password(&text).await,
-                // The other pages have no entry.
-                _ => Ok(()),
-            }
-        });
+        let password = entry.text();
+        self.run_login_request(async move { client.check_password(&password).await });
     }
 }
 

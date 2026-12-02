@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLoginCodePage" parent="AdwNavigationPage">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-title">false</property>
+            <child type="end">
+              <object class="TelegraphPrimaryMenuButton"/>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwStatusPage" id="status_page">
+            <property name="title" translatable="yes">Enter Code</property>
+            <property name="child">
+              <object class="AdwClamp">
+                <property name="maximum-size">360</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">24</property>
+                    <child>
+                      <object class="GtkListBox" id="form">
+                        <property name="selection-mode">none</property>
+                        <style>
+                          <class name="boxed-list"/>
+                        </style>
+                        <child>
+                          <object class="AdwEntryRow" id="code_row">
+                            <property name="title" translatable="yes">Code</property>
+                            <signal name="changed" handler="on_code_changed" swapped="true"/>
+                            <signal name="entry-activated" handler="on_code_activated" swapped="true"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLinkButton" id="fragment_button">
+                        <property name="visible">false</property>
+                        <property name="halign">center</property>
+                        <property name="label" translatable="yes">Open Fragment</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="TelegraphNextButton" id="next_button">
+                        <property name="action-name">login.next</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">6</property>
+                        <property name="halign">center</property>
+                        <child>
+                          <object class="GtkButton" id="resend_button">
+                            <property name="action-name">login.resend</property>
+                            <style>
+                              <class name="flat"/>
+                              <class name="numeric"/>
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="label" translatable="yes">Wrong number?</property>
+                            <property name="action-name">navigation.pop</property>
+                            <style>
+                              <class name="flat"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

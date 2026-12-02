@@ -105,7 +105,7 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The code and password screens are temporary. The other login methods are not available yet."
+msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The other login methods are not available yet."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
@@ -113,7 +113,23 @@ msgid "The phone number screen has a country list with search. It formats the nu
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
 msgid "Each release includes the source code and SHA-256 checksums of all files."
+msgstr ""
+
+#: data/resources/ui/login/code_page.ui:33
+msgid "Code"
+msgstr ""
+
+#: data/resources/ui/login/code_page.ui:44
+msgid "Open Fragment"
+msgstr ""
+
+#: data/resources/ui/login/code_page.ui:68
+msgid "Wrong number?"
 msgstr ""
 
 #: data/resources/ui/login/country_dialog.ui:16
@@ -188,7 +204,7 @@ msgstr ""
 msgid "Network error. Check your connection and try again."
 msgstr ""
 
-#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:60
+#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:80
 msgid "Something went wrong. Try again."
 msgstr ""
 
@@ -210,7 +226,82 @@ msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/login/phone_page/mod.rs:151
+#: src/ui/login/code_page/text.rs:62
+msgid "We sent the code to the Telegram app on your other device."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:65
+msgid "We sent an SMS with the code to {phone}."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:68
+msgid "Enter the word from the SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:71
+msgid "Enter the word from the SMS. It starts with “{letter}”."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:75
+msgid "Enter the phrase from the SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:78
+msgid "Enter the phrase from the SMS. It starts with “{word}”."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:82
+msgid "We are calling {phone}. Listen for the code."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:86
+msgid "Get the code in Fragment."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:88
+msgid "Telegraph cannot receive this code. Use a Telegram app on another device, or wait and then request an SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:95
+msgid "Enter the last digits of the number that calls you."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:97
+msgid "Enter the last digits of the number that calls you. The number looks like {pattern}."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:106
+msgid "Enter the last {count} digit of the number that calls you. The number starts with {prefix}."
+msgid_plural "Enter the last {count} digits of the number that calls you. The number starts with {prefix}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/code_page/text.rs:117
+msgid "Send Code via Telegram"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:119
+msgid "Send Code via SMS"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:122
+msgid "Send Code via Phone Call"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:124
+msgid "Send Code via Fragment"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:125
+msgid "Send New Code"
+msgstr ""
+
+#. Translators: {time} is a duration in minutes and seconds, for example 0:42.
+#: src/ui/login/code_page/text.rs:132
+msgid "Resend in {time}"
+msgstr ""
+
+#: src/ui/login/phone_page/mod.rs:137
 msgid "Choose a Country"
 msgstr ""
 
@@ -227,7 +318,7 @@ msgid "Phone Number"
 msgstr ""
 
 #: src/ui/login/routing.rs:44
-msgid "Login Code"
+msgid "Enter Code"
 msgstr ""
 
 #: src/ui/login/routing.rs:45

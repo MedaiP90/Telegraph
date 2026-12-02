@@ -104,16 +104,32 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The code and password screens are temporary. The other login methods are not available yet."
-msgstr "Puoi accedere con numero di telefono, codice di accesso e password. Le schermate del codice e della password sono provvisorie. Gli altri metodi di accesso non sono ancora disponibili."
+msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The other login methods are not available yet."
+msgstr "Puoi accedere con numero di telefono, codice di accesso e password. La schermata della password è provvisoria. Gli altri metodi di accesso non sono ancora disponibili."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "La schermata del numero di telefono ha un elenco dei paesi con ricerca. Formatta il numero e trova il paese quando digiti il prefisso."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgstr "La schermata del codice indica dove Telegram ha inviato il codice. Può inviare un nuovo codice dopo un conto alla rovescia e ha un collegamento per correggere il numero di telefono."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
+
+#: data/resources/ui/login/code_page.ui:33
+msgid "Code"
+msgstr "Codice"
+
+#: data/resources/ui/login/code_page.ui:44
+msgid "Open Fragment"
+msgstr "Apri Fragment"
+
+#: data/resources/ui/login/code_page.ui:68
+msgid "Wrong number?"
+msgstr "Numero sbagliato?"
 
 #: data/resources/ui/login/country_dialog.ui:16
 msgid "Name or code"
@@ -187,7 +203,7 @@ msgstr "L’indirizzo e-mail non è valido."
 msgid "Network error. Check your connection and try again."
 msgstr "Errore di rete. Controlla la connessione e riprova."
 
-#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:60
+#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:80
 msgid "Something went wrong. Try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
@@ -209,7 +225,82 @@ msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Troppi tentativi. Riprova tra {count} secondo."
 msgstr[1] "Troppi tentativi. Riprova tra {count} secondi."
 
-#: src/ui/login/phone_page/mod.rs:151
+#: src/ui/login/code_page/text.rs:62
+msgid "We sent the code to the Telegram app on your other device."
+msgstr "Abbiamo inviato il codice all’app Telegram sull’altro tuo dispositivo."
+
+#: src/ui/login/code_page/text.rs:65
+msgid "We sent an SMS with the code to {phone}."
+msgstr "Abbiamo inviato un SMS con il codice a {phone}."
+
+#: src/ui/login/code_page/text.rs:68
+msgid "Enter the word from the SMS."
+msgstr "Inserisci la parola dell’SMS."
+
+#: src/ui/login/code_page/text.rs:71
+msgid "Enter the word from the SMS. It starts with “{letter}”."
+msgstr "Inserisci la parola dell’SMS. Inizia con “{letter}”."
+
+#: src/ui/login/code_page/text.rs:75
+msgid "Enter the phrase from the SMS."
+msgstr "Inserisci la frase dell’SMS."
+
+#: src/ui/login/code_page/text.rs:78
+msgid "Enter the phrase from the SMS. It starts with “{word}”."
+msgstr "Inserisci la frase dell’SMS. Inizia con “{word}”."
+
+#: src/ui/login/code_page/text.rs:82
+msgid "We are calling {phone}. Listen for the code."
+msgstr "Stiamo chiamando {phone}. Ascolta il codice."
+
+#: src/ui/login/code_page/text.rs:86
+msgid "Get the code in Fragment."
+msgstr "Ottieni il codice su Fragment."
+
+#: src/ui/login/code_page/text.rs:88
+msgid "Telegraph cannot receive this code. Use a Telegram app on another device, or wait and then request an SMS."
+msgstr "Telegraph non può ricevere questo codice. Usa un’app Telegram su un altro dispositivo, oppure attendi e poi richiedi un SMS."
+
+#: src/ui/login/code_page/text.rs:95
+msgid "Enter the last digits of the number that calls you."
+msgstr "Inserisci le ultime cifre del numero che ti chiama."
+
+#: src/ui/login/code_page/text.rs:97
+msgid "Enter the last digits of the number that calls you. The number looks like {pattern}."
+msgstr "Inserisci le ultime cifre del numero che ti chiama. Il numero ha questa forma: {pattern}."
+
+#: src/ui/login/code_page/text.rs:106
+msgid "Enter the last {count} digit of the number that calls you. The number starts with {prefix}."
+msgid_plural "Enter the last {count} digits of the number that calls you. The number starts with {prefix}."
+msgstr[0] "Inserisci l’ultima {count} cifra del numero che ti chiama. Il numero inizia con {prefix}."
+msgstr[1] "Inserisci le ultime {count} cifre del numero che ti chiama. Il numero inizia con {prefix}."
+
+#: src/ui/login/code_page/text.rs:117
+msgid "Send Code via Telegram"
+msgstr "Invia codice tramite Telegram"
+
+#: src/ui/login/code_page/text.rs:119
+msgid "Send Code via SMS"
+msgstr "Invia codice tramite SMS"
+
+#: src/ui/login/code_page/text.rs:122
+msgid "Send Code via Phone Call"
+msgstr "Invia codice con una chiamata"
+
+#: src/ui/login/code_page/text.rs:124
+msgid "Send Code via Fragment"
+msgstr "Invia codice tramite Fragment"
+
+#: src/ui/login/code_page/text.rs:125
+msgid "Send New Code"
+msgstr "Invia un nuovo codice"
+
+#. Translators: {time} is a duration in minutes and seconds, for example 0:42.
+#: src/ui/login/code_page/text.rs:132
+msgid "Resend in {time}"
+msgstr "Invia di nuovo tra {time}"
+
+#: src/ui/login/phone_page/mod.rs:137
 msgid "Choose a Country"
 msgstr "Scegli un paese"
 
@@ -226,8 +317,8 @@ msgid "Phone Number"
 msgstr "Numero di telefono"
 
 #: src/ui/login/routing.rs:44
-msgid "Login Code"
-msgstr "Codice di accesso"
+msgid "Enter Code"
+msgstr "Inserisci il codice"
 
 #: src/ui/login/routing.rs:45
 msgid "Email Address"

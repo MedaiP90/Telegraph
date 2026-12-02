@@ -14,7 +14,7 @@ use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
-    AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, Runtime,
+    AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, CodeInfo, Runtime,
     TdlibParameters,
 };
 
@@ -45,7 +45,7 @@ pub struct Session {
     updates: RefCell<Option<Receiver<Update>>>,
     update_task: RefCell<Option<glib::JoinHandle<()>>>,
     /// The state with its data (code info, password hint, link).
-    /// M1 reads it through getters.
+    /// The login pages read it through getters.
     authorization_data: RefCell<Option<AuthorizationData>>,
 }
 
@@ -98,9 +98,16 @@ impl Session {
         self.obj().start();
     }
 
+    /// Notifies also when the step is the same: its data can change, for example after a resend.
     fn update_authorization_state(&self, state: AuthorizationState) {
-        if self.authorization_state.replace(state) != state {
-            self.obj().notify_authorization_state();
+        self.authorization_state.set(state);
+        self.obj().notify_authorization_state();
+    }
+
+    pub(super) fn code_info(&self) -> Option<CodeInfo> {
+        match &*self.authorization_data.borrow() {
+            Some(AuthorizationData::WaitCode { info }) => Some(info.clone()),
+            _ => None,
         }
     }
 

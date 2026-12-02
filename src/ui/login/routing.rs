@@ -41,7 +41,7 @@ impl LoginPage {
         match self {
             Self::Loading => gettext("Loading"),
             Self::Phone => gettext("Phone Number"),
-            Self::Code => gettext("Login Code"),
+            Self::Code => gettext("Enter Code"),
             Self::EmailAddress => gettext("Email Address"),
             Self::EmailCode => gettext("Email Code"),
             Self::Password => gettext("Password"),

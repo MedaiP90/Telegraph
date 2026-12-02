@@ -28,14 +28,7 @@
                           <class name="boxed-list"/>
                         </style>
                         <child>
-                          <object class="AdwEntryRow" id="entry_row">
-                            <property name="visible">false</property>
-                            <signal name="entry-activated" handler="on_submit" swapped="true"/>
-                          </object>
-                        </child>
-                        <child>
                           <object class="AdwPasswordEntryRow" id="password_row">
-                            <property name="visible">false</property>
                             <signal name="entry-activated" handler="on_submit" swapped="true"/>
                           </object>
                         </child>

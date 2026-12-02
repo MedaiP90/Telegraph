@@ -4,8 +4,6 @@
 
 mod imp;
 
-use std::future::Future;
-
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
@@ -17,7 +15,7 @@ use telegraph_core::{
 };
 
 use super::country_dialog::TelegraphCountryDialog;
-use super::login_view::{BusyPage, TelegraphLoginView};
+use super::login_view::BusyPage;
 use super::routing::LoginPage;
 use crate::session::{Country, Session, default_country, load_countries, look_up_number};
 
@@ -74,18 +72,6 @@ impl TelegraphLoginPhonePage {
     fn request_qr_code(&self) {
         let client = self.client();
         self.run_login_request(async move { client.request_qr_code_authentication().await });
-    }
-
-    fn run_login_request(
-        &self,
-        request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
-    ) {
-        let view = self
-            .ancestor(TelegraphLoginView::static_type())
-            .and_downcast::<TelegraphLoginView>();
-        if let Some(view) = view {
-            view.run_request(self, request);
-        }
     }
 
     /// Fills the country list and selects the country of the system locale.

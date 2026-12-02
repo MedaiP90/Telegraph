@@ -61,7 +61,10 @@ impl TelegraphLoginView {
             session.connect_authorization_state_notify(glib::clone!(
                 #[weak(rename_to = view)]
                 self.obj(),
-                move |_| view.route()
+                move |_| {
+                    view.route();
+                    view.refresh_page();
+                }
             ));
         }
         self.session.replace(session);

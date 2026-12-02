@@ -21,8 +21,6 @@ pub struct TelegraphLoginPlaceholderPage {
     #[template_child]
     pub form: TemplateChild<gtk::Box>,
     #[template_child]
-    pub entry_row: TemplateChild<adw::EntryRow>,
-    #[template_child]
     pub password_row: TemplateChild<adw::PasswordEntryRow>,
     #[template_child]
     pub next_button: TemplateChild<TelegraphNextButton>,
