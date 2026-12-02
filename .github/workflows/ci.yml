@@ -61,7 +61,7 @@ jobs:
       - run: git config --global --add safe.directory "$PWD"
       - run: scripts/ci/i18n.sh
 
-  # One job per script. Each uses its own Meson build directory (src/config.rs is shared).
+  # One job per script. `build` also runs the tests, to compile the dependencies one time.
   clippy:
     needs: gate
     runs-on: ubuntu-latest
@@ -80,24 +80,6 @@ jobs:
           restore-keys: cargo-fc44-${{ github.job }}-
       - run: scripts/ci/clippy.sh
 
-  test:
-    needs: gate
-    runs-on: ubuntu-latest
-    container: fedora:44
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: scripts/ci/deps.sh
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-            _build/target
-          key: cargo-fc44-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-fc44-${{ github.job }}-
-      - run: scripts/ci/test.sh
-
   build:
     needs: gate
     runs-on: ubuntu-latest
@@ -110,8 +92,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
             _build/target
-          key: cargo-fc44-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-fc44-${{ github.job }}-
+          key: cargo-fc44-2-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-fc44-2-${{ github.job }}-
       - run: scripts/ci/build.sh
