@@ -63,6 +63,14 @@ msgstr "ID degli account"
 msgid "Indexes of the known accounts. Each index names the data directory of one account."
 msgstr "Indici degli account noti. Ogni indice dà il nome alla cartella dei dati di un account."
 
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:27
+msgid "Collect debug logs"
+msgstr "Raccogli i log di debug"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:28
+msgid "Whether the application and TDLib write log files for bug reports."
+msgstr "Indica se l’applicazione e TDLib scrivono file di log per le segnalazioni di errori."
+
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
 msgstr "Telegraph è un client Telegram non ufficiale per GNOME. Usa l’API di Telegram e fa parte dell’ecosistema Telegram. Funziona su schermi desktop e su schermi mobili."
@@ -136,6 +144,14 @@ msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) b
 msgstr "Puoi aggiungere, modificare ed eliminare server proxy (SOCKS5, HTTP e MTProto) prima di accedere. Un banner indica quando l’applicazione è in attesa della rete o si sta connettendo."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+msgid "You can log out from the main menu."
+msgstr "Puoi uscire dall’account dal menu principale."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
+msgstr "La nuova finestra delle preferenze può raccogliere i log di debug e salvarli in una cartella per le segnalazioni di errori."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
@@ -289,15 +305,39 @@ msgstr "_Rifiuta"
 msgid "_Agree"
 msgstr "_Accetta"
 
+#: data/resources/ui/preferences_dialog.ui:9
+msgid "Troubleshooting"
+msgstr "Risoluzione dei problemi"
+
+#: data/resources/ui/preferences_dialog.ui:10
+msgid "Debug logs help to find the cause of a problem. They can contain chat names and IDs, but not message text."
+msgstr "I log di debug aiutano a trovare la causa di un problema. Possono contenere nomi e ID delle chat, ma non il testo dei messaggi."
+
+#: data/resources/ui/preferences_dialog.ui:13
+msgid "_Collect Debug Logs"
+msgstr "_Raccogli i log di debug"
+
+#: data/resources/ui/preferences_dialog.ui:19
+msgid "_Save Logs…"
+msgstr "_Salva i log…"
+
 #: data/resources/ui/primary_menu_button.ui:7
+msgid "_Preferences"
+msgstr "_Preferenze"
+
+#: data/resources/ui/primary_menu_button.ui:11
+msgid "Log _Out…"
+msgstr "_Esci dall’account…"
+
+#: data/resources/ui/primary_menu_button.ui:16
 msgid "_About Telegraph"
 msgstr "_Informazioni su Telegraph"
 
-#: data/resources/ui/primary_menu_button.ui:11
+#: data/resources/ui/primary_menu_button.ui:20
 msgid "_Quit"
 msgstr "_Esci"
 
-#: data/resources/ui/primary_menu_button.ui:22
+#: data/resources/ui/primary_menu_button.ui:31
 msgid "Main Menu"
 msgstr "Menu principale"
 
@@ -390,7 +430,8 @@ msgstr "L’indirizzo e-mail non è valido."
 msgid "Network error. Check your connection and try again."
 msgstr "Errore di rete. Controlla la connessione e riprova."
 
-#: src/session/error_message.rs:26 src/ui/request.rs:41
+#: src/session/error_message.rs:26 src/ui/preferences_dialog/mod.rs:56
+#: src/ui/request.rs:41
 msgid "Something went wrong. Try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
@@ -552,7 +593,7 @@ msgstr "Nessuna email di recupero"
 msgid "Without a recovery email, you can only reset your account from another device."
 msgstr "Senza un’email di recupero, puoi reimpostare il tuo account solo da un altro dispositivo."
 
-#: src/ui/login/password_page/mod.rs:118
+#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:92
 msgid "_Close"
 msgstr "_Chiudi"
 
@@ -604,6 +645,24 @@ msgstr "Scansiona il codice QR"
 msgid "Telegram Premium Required"
 msgstr "Serve Telegram Premium"
 
+#: src/ui/preferences_dialog/mod.rs:31
+msgid "Save Logs"
+msgstr "Salva i log"
+
+#: src/ui/preferences_dialog/mod.rs:44 src/ui/preferences_dialog/mod.rs:52
+msgid "Cannot save the logs in this folder"
+msgstr "Impossibile salvare i log in questa cartella"
+
+#: src/ui/preferences_dialog/mod.rs:48
+msgid "There are no logs yet"
+msgstr "Non ci sono ancora log"
+
+#: src/ui/preferences_dialog/mod.rs:78
+msgid "Saved {count} log file"
+msgid_plural "Saved {count} log files"
+msgstr[0] "Salvato {count} file di log"
+msgstr[1] "Salvati {count} file di log"
+
 #: src/ui/proxy_dialog/mod.rs:108
 msgid "Use This Proxy"
 msgstr "Usa questo proxy"
@@ -627,6 +686,22 @@ msgstr "Modifica proxy"
 #: src/ui/proxy_dialog/proxy_page/mod.rs:37
 msgid "Add Proxy"
 msgstr "Aggiungi proxy"
+
+#: src/ui/window/mod.rs:70
+msgid "Log out of Telegraph?"
+msgstr "Uscire dall’account di Telegraph?"
+
+#: src/ui/window/mod.rs:72
+msgid "Telegraph removes the data of this account from this device."
+msgstr "Telegraph rimuove da questo dispositivo i dati di questo account."
+
+#: src/ui/window/mod.rs:76
+msgid "_Cancel"
+msgstr "_Annulla"
+
+#: src/ui/window/mod.rs:77
+msgid "Log _Out"
+msgstr "_Esci"
 
 #~ msgid "Confirm on Another Device"
 #~ msgstr "Conferma su un altro dispositivo"

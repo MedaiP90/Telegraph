@@ -30,3 +30,7 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | About | Informazioni |
 | Quit | Esci |
 | maximized | massimizzata |
+| Preferences | Preferenze |
+| log out | uscire dall’account |
+| debug log | log di debug |
+| account | account |

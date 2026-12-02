@@ -15,7 +15,8 @@ anyhow = "1"
 async-channel = "2"
 gettext-rs = { version = "0.9", features = ["gettext-system"] }
 gio = "0.22"
-glib = "0.22"
+# `user_state_dir` needs GLib 2.72.
+glib = { version = "0.22", features = ["v2_72"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
 # Only the encoder: no image or SVG output (D-039).
 qrcode = { version = "0.14", default-features = false }
@@ -25,6 +26,7 @@ telegraph-core = { path = "crates/telegraph-core" }
 thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
 tracing = "0.1"
+tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [workspace.lints.rust]
@@ -58,6 +60,7 @@ glib.workspace = true
 gtk.workspace = true
 telegraph-core.workspace = true
 tracing.workspace = true
+tracing-appender.workspace = true
 tracing-subscriber.workspace = true
 
 [build-dependencies]

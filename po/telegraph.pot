@@ -64,6 +64,14 @@ msgstr ""
 msgid "Indexes of the known accounts. Each index names the data directory of one account."
 msgstr ""
 
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:27
+msgid "Collect debug logs"
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:28
+msgid "Whether the application and TDLib write log files for bug reports."
+msgstr ""
+
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
 msgstr ""
@@ -137,6 +145,14 @@ msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) b
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+msgid "You can log out from the main menu."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
@@ -290,15 +306,39 @@ msgstr ""
 msgid "_Agree"
 msgstr ""
 
+#: data/resources/ui/preferences_dialog.ui:9
+msgid "Troubleshooting"
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:10
+msgid "Debug logs help to find the cause of a problem. They can contain chat names and IDs, but not message text."
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:13
+msgid "_Collect Debug Logs"
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:19
+msgid "_Save Logs…"
+msgstr ""
+
 #: data/resources/ui/primary_menu_button.ui:7
-msgid "_About Telegraph"
+msgid "_Preferences"
 msgstr ""
 
 #: data/resources/ui/primary_menu_button.ui:11
+msgid "Log _Out…"
+msgstr ""
+
+#: data/resources/ui/primary_menu_button.ui:16
+msgid "_About Telegraph"
+msgstr ""
+
+#: data/resources/ui/primary_menu_button.ui:20
 msgid "_Quit"
 msgstr ""
 
-#: data/resources/ui/primary_menu_button.ui:22
+#: data/resources/ui/primary_menu_button.ui:31
 msgid "Main Menu"
 msgstr ""
 
@@ -391,7 +431,8 @@ msgstr ""
 msgid "Network error. Check your connection and try again."
 msgstr ""
 
-#: src/session/error_message.rs:26 src/ui/request.rs:41
+#: src/session/error_message.rs:26 src/ui/preferences_dialog/mod.rs:56
+#: src/ui/request.rs:41
 msgid "Something went wrong. Try again."
 msgstr ""
 
@@ -553,7 +594,7 @@ msgstr ""
 msgid "Without a recovery email, you can only reset your account from another device."
 msgstr ""
 
-#: src/ui/login/password_page/mod.rs:118
+#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:92
 msgid "_Close"
 msgstr ""
 
@@ -605,6 +646,24 @@ msgstr ""
 msgid "Telegram Premium Required"
 msgstr ""
 
+#: src/ui/preferences_dialog/mod.rs:31
+msgid "Save Logs"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:44 src/ui/preferences_dialog/mod.rs:52
+msgid "Cannot save the logs in this folder"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:48
+msgid "There are no logs yet"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:78
+msgid "Saved {count} log file"
+msgid_plural "Saved {count} log files"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ui/proxy_dialog/mod.rs:108
 msgid "Use This Proxy"
 msgstr ""
@@ -627,4 +686,20 @@ msgstr ""
 
 #: src/ui/proxy_dialog/proxy_page/mod.rs:37
 msgid "Add Proxy"
+msgstr ""
+
+#: src/ui/window/mod.rs:70
+msgid "Log out of Telegraph?"
+msgstr ""
+
+#: src/ui/window/mod.rs:72
+msgid "Telegraph removes the data of this account from this device."
+msgstr ""
+
+#: src/ui/window/mod.rs:76
+msgid "_Cancel"
+msgstr ""
+
+#: src/ui/window/mod.rs:77
+msgid "Log _Out"
 msgstr ""

@@ -30,3 +30,7 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | About | Info |
 | Quit | Beenden |
 | maximized | maximiert |
+| Preferences | Einstellungen |
+| log out | abmelden |
+| debug log | Fehlerprotokoll |
+| account | Konto |

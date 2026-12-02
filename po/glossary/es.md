@@ -30,3 +30,7 @@ Form of address: informal "tú" (D-025). Never use "usted".
 | About | Acerca de |
 | Quit | Salir |
 | maximized | maximizada |
+| Preferences | Preferencias |
+| log out | cerrar sesión |
+| debug log | registro de depuración |
+| account | cuenta |

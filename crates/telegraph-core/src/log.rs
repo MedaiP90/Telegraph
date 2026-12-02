@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Logging helpers: `TDLib` verbosity and a wrapper that hides secrets.
+//! Logging helpers: `TDLib` log settings and a wrapper that hides secrets.
 
 use std::env;
 use std::fmt::{self, Debug, Display, Formatter};
+use std::path::PathBuf;
+use std::sync::RwLock;
+
+use tdlib_rs::enums::LogStream;
+use tdlib_rs::functions;
+use tdlib_rs::types::LogStreamFile;
+
+use crate::error::{Error, Result};
 
 /// Environment variable that sets the `TDLib` log verbosity.
 pub const TDLIB_VERBOSITY_ENV: &str = "TELEGRAPH_TDLIB_VERBOSITY";
@@ -13,6 +21,59 @@ pub const DEFAULT_TDLIB_VERBOSITY: u8 = 1;
 
 /// Highest verbosity level that `TDLib` accepts for this setting.
 const MAX_TDLIB_VERBOSITY: u8 = 5;
+
+/// Verbosity of the debug log file: errors and warnings.
+///
+/// Do not raise it. From 3, `TDLib` writes its network queries, with phone numbers, codes,
+/// `api_hash`, and message text.
+const FILE_TDLIB_VERBOSITY: u8 = 2;
+
+/// Size at which `TDLib` renames its log file to `*.old` and starts a new one.
+const MAX_TDLIB_LOG_SIZE: i64 = 10 * 1024 * 1024;
+
+/// Debug log file of `TDLib`. `None` sends the `TDLib` log to stderr.
+static TDLIB_LOG_FILE: RwLock<Option<PathBuf>> = RwLock::new(None);
+
+/// Selects the debug log file of `TDLib`. `None` turns the file off.
+///
+/// New clients use the setting. For a running client, call
+/// [`Client::apply_log_settings`](crate::Client::apply_log_settings).
+///
+/// # Panics
+///
+/// Panics if a thread panicked while it held the setting.
+pub fn set_tdlib_log_file(path: Option<PathBuf>) {
+    *TDLIB_LOG_FILE
+        .write()
+        .expect("internal error: the log setting lock is not poisoned") = path;
+}
+
+/// Sends the log settings to `TDLib`. They are global: any client can send them.
+///
+/// The verbosity goes first, so the file never gets the messages of a higher level.
+pub(crate) async fn apply_tdlib_settings(client_id: i32) -> Result<()> {
+    let file = TDLIB_LOG_FILE
+        .read()
+        .expect("internal error: the log setting lock is not poisoned")
+        .clone();
+    let (verbosity, stream) = match file {
+        Some(path) => {
+            let stream = LogStream::File(LogStreamFile {
+                path: path.to_string_lossy().into_owned(),
+                max_file_size: MAX_TDLIB_LOG_SIZE,
+                redirect_stderr: false,
+            });
+            (FILE_TDLIB_VERBOSITY, stream)
+        }
+        None => (tdlib_verbosity(), LogStream::Default),
+    };
+    functions::set_log_verbosity_level(i32::from(verbosity), client_id)
+        .await
+        .map_err(Error::from)?;
+    functions::set_log_stream(stream, client_id)
+        .await
+        .map_err(Error::from)
+}
 
 /// Wrapper for secret values (phone numbers, codes, passwords, tokens).
 ///

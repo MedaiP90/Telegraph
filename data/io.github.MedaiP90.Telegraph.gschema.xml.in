@@ -22,5 +22,10 @@
       <summary>Account IDs</summary>
       <description>Indexes of the known accounts. Each index names the data directory of one account.</description>
     </key>
+    <key name="debug-logging" type="b">
+      <default>false</default>
+      <summary>Collect debug logs</summary>
+      <description>Whether the application and TDLib write log files for bug reports.</description>
+    </key>
   </schema>
 </schemalist>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphPreferencesDialog" parent="AdwPreferencesDialog">
+    <child>
+      <object class="AdwPreferencesPage">
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Troubleshooting</property>
+            <property name="description" translatable="yes">Debug logs help to find the cause of a problem. They can contain chat names and IDs, but not message text.</property>
+            <child>
+              <object class="AdwSwitchRow" id="debug_logging_row">
+                <property name="title" translatable="yes">_Collect Debug Logs</property>
+                <property name="use-underline">true</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwButtonRow">
+                <property name="title" translatable="yes">_Save Logs…</property>
+                <property name="use-underline">true</property>
+                <signal name="activated" handler="on_save_logs_activated" swapped="true"/>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

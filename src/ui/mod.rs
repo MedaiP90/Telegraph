@@ -3,6 +3,7 @@
 //! Widgets and templates.
 
 pub mod login;
+pub mod preferences_dialog;
 pub mod window;
 
 mod connection_banner;

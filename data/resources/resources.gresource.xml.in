@@ -4,6 +4,7 @@
   <gresource prefix="/io/github/MedaiP90/Telegraph">
     <file preprocess="xml-stripblanks">ui/window.ui</file>
     <file preprocess="xml-stripblanks">ui/primary_menu_button.ui</file>
+    <file preprocess="xml-stripblanks">ui/preferences_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/proxy_dialog/proxy_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/proxy_dialog/proxy_page.ui</file>
     <file preprocess="xml-stripblanks">ui/login/login_view.ui</file>

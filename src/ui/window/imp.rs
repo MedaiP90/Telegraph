@@ -52,7 +52,12 @@ impl ObjectImpl for TelegraphWindow {
         let proxy_settings = gio::ActionEntry::builder("proxy-settings")
             .activate(|window: &super::TelegraphWindow, _, _| window.show_proxy_settings())
             .build();
-        window.add_action_entries([close, proxy_settings]);
+        let log_out = gio::ActionEntry::builder("log-out")
+            .activate(|window: &super::TelegraphWindow, _, _| window.confirm_log_out())
+            .build();
+        window.add_action_entries([close, proxy_settings, log_out]);
+        // `bind_session` enables it while the account is logged in.
+        window.set_log_out_enabled(false);
 
         window.set_icon_name(Some(config::APP_ID));
         self.status_page.set_icon_name(Some(config::APP_ID));
