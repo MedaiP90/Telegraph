@@ -7,6 +7,7 @@
 
 pub mod authorization;
 pub mod client;
+pub mod countries;
 pub mod error;
 pub mod log;
 pub mod parameters;
@@ -22,6 +23,10 @@ pub use authorization::{
     AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
 };
 pub use client::Client;
+pub use countries::{
+    cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,
+    locale_region, national_part, normalize_phone_number, typed_part,
+};
 pub use error::{Error, Result};
 pub use parameters::TdlibParameters;
 pub use runtime::Runtime;

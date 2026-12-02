@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Temporary login page with at most one entry. Tasks M1-03 to M1-08 replace it.
+//! Temporary login page with at most one entry. Tasks M1-04 to M1-08 replace it.
 
 mod imp;
 
@@ -61,7 +61,7 @@ impl TelegraphLoginPlaceholderPage {
     fn entry(&self) -> Option<adw::EntryRow> {
         let imp = self.imp();
         match imp.page.get()? {
-            LoginPage::Phone | LoginPage::Code => Some(imp.entry_row.get()),
+            LoginPage::Code => Some(imp.entry_row.get()),
             LoginPage::Password => Some(imp.password_row.get().upcast()),
             _ => None,
         }
@@ -84,7 +84,6 @@ impl TelegraphLoginPlaceholderPage {
         let text = entry.text();
         view.run_request(self, async move {
             match page {
-                LoginPage::Phone => client.set_phone_number(&text).await,
                 LoginPage::Code => client.check_code(&text).await,
                 LoginPage::Password => client.check_password(&text).await,
                 // The other pages have no entry.

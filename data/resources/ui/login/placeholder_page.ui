@@ -42,28 +42,8 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkButton" id="next_button">
-                        <property name="halign">center</property>
+                      <object class="TelegraphNextButton" id="next_button">
                         <signal name="clicked" handler="on_submit" swapped="true"/>
-                        <style>
-                          <class name="suggested-action"/>
-                          <class name="pill"/>
-                        </style>
-                        <property name="child">
-                          <object class="GtkBox">
-                            <property name="spacing">6</property>
-                            <child>
-                              <object class="AdwSpinner" id="spinner"/>
-                            </child>
-                            <child>
-                              <object class="GtkLabel">
-                                <property name="label" translatable="yes">_Next</property>
-                                <property name="use-underline">true</property>
-                                <property name="mnemonic-widget">next_button</property>
-                              </object>
-                            </child>
-                          </object>
-                        </property>
                       </object>
                     </child>
                   </object>

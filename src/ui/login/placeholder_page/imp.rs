@@ -8,6 +8,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
+use crate::ui::login::next_button::TelegraphNextButton;
 use crate::ui::login::routing::LoginPage;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
@@ -24,7 +25,7 @@ pub struct TelegraphLoginPlaceholderPage {
     #[template_child]
     pub password_row: TemplateChild<adw::PasswordEntryRow>,
     #[template_child]
-    pub spinner: TemplateChild<adw::Spinner>,
+    pub next_button: TemplateChild<TelegraphNextButton>,
     pub page: OnceCell<LoginPage>,
     /// A request of this page runs.
     #[property(get, set)]
@@ -38,6 +39,7 @@ impl ObjectSubclass for TelegraphLoginPlaceholderPage {
     type ParentType = adw::NavigationPage;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphNextButton::ensure_type();
         TelegraphPrimaryMenuButton::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
@@ -65,7 +67,7 @@ impl ObjectImpl for TelegraphLoginPlaceholderPage {
             .invert_boolean()
             .sync_create()
             .build();
-        page.bind_property("busy", &*self.spinner, "visible")
+        page.bind_property("busy", &*self.next_button, "busy")
             .sync_create()
             .build();
         // An insensitive form loses the keyboard focus. Give it back after the request.

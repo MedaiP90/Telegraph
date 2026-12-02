@@ -13,9 +13,10 @@ use gtk::glib;
 use telegraph_core::Runtime;
 
 use super::loading_page::TelegraphLoadingPage;
+use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
 use super::routing::{LoginPage, page_for_state};
-use crate::session::user_message;
+use crate::session::{Session, user_message};
 
 /// A login page that can wait for a request.
 pub trait BusyPage: IsA<adw::NavigationPage> {
@@ -83,10 +84,15 @@ impl TelegraphLoginView {
         }
         match page {
             LoginPage::Loading => navigation.replace(&[TelegraphLoadingPage::new().upcast()]),
-            LoginPage::Phone => navigation.replace(&[new_page(page)]),
-            _ if visible_tag == Some(LoginPage::Phone.tag()) => navigation.push(&new_page(page)),
+            LoginPage::Phone => navigation.replace(&[new_page(page, &session)]),
+            _ if visible_tag == Some(LoginPage::Phone.tag()) => {
+                navigation.push(&new_page(page, &session));
+            }
             // The previous step is not valid anymore. Back goes to the phone page.
-            _ => navigation.replace(&[new_page(LoginPage::Phone), new_page(page)]),
+            _ => navigation.replace(&[
+                new_page(LoginPage::Phone, &session),
+                new_page(page, &session),
+            ]),
         }
     }
 
@@ -97,7 +103,7 @@ impl TelegraphLoginView {
             .imp()
             .navigation_view
             .visible_page()
-            .and_downcast::<TelegraphLoginPlaceholderPage>();
+            .and_downcast::<TelegraphLoginPhonePage>();
         let (Some(session), Some(page)) = (self.session(), phone_page) else {
             return;
         };
@@ -106,6 +112,9 @@ impl TelegraphLoginView {
     }
 }
 
-fn new_page(page: LoginPage) -> adw::NavigationPage {
-    TelegraphLoginPlaceholderPage::new(page).upcast()
+fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
+    match page {
+        LoginPage::Phone => TelegraphLoginPhonePage::new(session).upcast(),
+        _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
+    }
 }

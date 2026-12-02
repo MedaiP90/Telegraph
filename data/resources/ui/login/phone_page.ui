@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLoginPhonePage" parent="AdwNavigationPage">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-title">false</property>
+            <child type="end">
+              <object class="TelegraphPrimaryMenuButton"/>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwStatusPage" id="status_page">
+            <property name="title" translatable="yes">Your Phone Number</property>
+            <property name="description" translatable="yes">Check the country code and enter your phone number.</property>
+            <property name="child">
+              <object class="AdwClamp">
+                <property name="maximum-size">360</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">24</property>
+                    <child>
+                      <object class="GtkListBox" id="form">
+                        <property name="selection-mode">none</property>
+                        <style>
+                          <class name="boxed-list"/>
+                        </style>
+                        <child>
+                          <object class="AdwActionRow" id="country_row">
+                            <property name="activatable">true</property>
+                            <property name="use-markup">false</property>
+                            <property name="action-name">login.choose-country</property>
+                            <child type="suffix">
+                              <object class="GtkLabel" id="calling_code_label">
+                                <style>
+                                  <class name="dimmed"/>
+                                  <class name="numeric"/>
+                                </style>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkImage">
+                                <property name="icon-name">go-next-symbolic</property>
+                                <property name="accessible-role">presentation</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwEntryRow" id="number_row">
+                            <property name="title" translatable="yes">Phone Number</property>
+                            <property name="input-purpose">phone</property>
+                            <signal name="changed" handler="on_number_changed" swapped="true"/>
+                            <signal name="entry-activated" handler="on_number_activated" swapped="true"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="TelegraphNextButton" id="next_button">
+                        <property name="action-name">login.next</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">6</property>
+                        <property name="halign">center</property>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="label" translatable="yes">Log in with QR Code</property>
+                            <property name="action-name">login.qr-code</property>
+                            <style>
+                              <class name="flat"/>
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="label" translatable="yes">Proxy Settings…</property>
+                            <property name="action-name">login.proxy-settings</property>
+                            <style>
+                              <class name="flat"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+        <child type="bottom">
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram.</property>
+            <property name="wrap">true</property>
+            <property name="justify">center</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">12</property>
+            <style>
+              <class name="dimmed"/>
+              <class name="caption"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

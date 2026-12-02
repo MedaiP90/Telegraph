@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphCountryDialog" parent="AdwDialog">
+    <property name="title" translatable="yes">Choose a Country</property>
+    <property name="content-width">360</property>
+    <property name="content-height">560</property>
+    <property name="focus-widget">search_entry</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <child type="top">
+          <object class="GtkSearchEntry" id="search_entry">
+            <property name="placeholder-text" translatable="yes">Name or code</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">6</property>
+            <signal name="activate" handler="on_search_activated" swapped="true"/>
+            <signal name="stop-search" handler="on_search_stopped" swapped="true"/>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="GtkListView" id="list_view">
+                <property name="single-click-activate">true</property>
+                <property name="model">
+                  <object class="GtkSingleSelection">
+                    <property name="model">
+                      <object class="GtkFilterListModel" id="filter_model">
+                        <property name="filter">
+                          <object class="GtkStringFilter">
+                            <property name="expression">
+                              <lookup type="TelegraphCountry" name="search-text"/>
+                            </property>
+                            <binding name="search">
+                              <lookup name="text">search_entry</lookup>
+                            </binding>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

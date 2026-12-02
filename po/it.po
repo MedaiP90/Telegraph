@@ -104,16 +104,44 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. These screens are temporary. The other login methods are not available yet."
-msgstr "Puoi accedere con numero di telefono, codice di accesso e password. Queste schermate sono provvisorie. Gli altri metodi di accesso non sono ancora disponibili."
+msgid "You can log in with a phone number, a login code, and a password. The code and password screens are temporary. The other login methods are not available yet."
+msgstr "Puoi accedere con numero di telefono, codice di accesso e password. Le schermate del codice e della password sono provvisorie. Gli altri metodi di accesso non sono ancora disponibili."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
+msgstr "La schermata del numero di telefono ha un elenco dei paesi con ricerca. Formatta il numero e trova il paese quando digiti il prefisso."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
-#: data/resources/ui/login/placeholder_page.ui:60
+#: data/resources/ui/login/country_dialog.ui:16
+msgid "Name or code"
+msgstr "Nome o prefisso"
+
+#: data/resources/ui/login/next_button.ui:22
 msgid "_Next"
 msgstr "_Avanti"
+
+#: data/resources/ui/login/phone_page.ui:17
+msgid "Your Phone Number"
+msgstr "Il tuo numero di telefono"
+
+#: data/resources/ui/login/phone_page.ui:18
+msgid "Check the country code and enter your phone number."
+msgstr "Controlla il prefisso del paese e inserisci il tuo numero di telefono."
+
+#: data/resources/ui/login/phone_page.ui:75
+msgid "Log in with QR Code"
+msgstr "Accedi con codice QR"
+
+#: data/resources/ui/login/phone_page.ui:84
+msgid "Proxy Settings…"
+msgstr "Impostazioni proxy…"
+
+#: data/resources/ui/login/phone_page.ui:101
+msgid "Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram."
+msgstr "Telegraph è un’app non ufficiale che usa l’API di Telegram. Non è realizzata da Telegram."
 
 #: data/resources/ui/primary_menu_button.ui:7
 msgid "_About Telegraph"
@@ -159,7 +187,7 @@ msgstr "L’indirizzo e-mail non è valido."
 msgid "Network error. Check your connection and try again."
 msgstr "Errore di rete. Controlla la connessione e riprova."
 
-#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:59
+#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:60
 msgid "Something went wrong. Try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
@@ -180,6 +208,10 @@ msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Troppi tentativi. Riprova tra {count} secondo."
 msgstr[1] "Troppi tentativi. Riprova tra {count} secondi."
+
+#: src/ui/login/phone_page/mod.rs:151
+msgid "Choose a Country"
+msgstr "Scegli un paese"
 
 #: src/ui/login/placeholder_page/mod.rs:42
 msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."

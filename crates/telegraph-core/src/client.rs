@@ -87,14 +87,18 @@ impl Client {
             false,
             API_ID,
             API_HASH.to_owned(),
-            parameters.system_language_code,
+            parameters.system_language_code.clone(),
             parameters.device_model,
             String::new(),
             parameters.application_version,
             self.id(),
         )
-        .await
-        .map_err(Error::from)
+        .await?;
+        // The country names are English if this fails, so the login can continue.
+        if let Err(error) = self.set_language(&parameters.system_language_code).await {
+            tracing::warn!(client_id = self.id(), "cannot set the language: {error}");
+        }
+        Ok(())
     }
 
     /// Closes the client. The update channel closes after `authorizationStateClosed`.
