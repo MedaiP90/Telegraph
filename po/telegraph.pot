@@ -81,7 +81,7 @@ msgid "Telegraph is an independent project. Telegram does not make or approve it
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
-msgid "First development build."
+msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46

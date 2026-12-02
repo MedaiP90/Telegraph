@@ -80,8 +80,8 @@ msgid "Telegraph is an independent project. Telegram does not make or approve it
 msgstr "Telegraph è un progetto indipendente. Telegram non lo crea né lo approva."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
-msgid "First development build."
-msgstr "Prima versione di sviluppo."
+msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
+msgstr "Prima versione di sviluppo, solo per provare l’accesso. Non puoi ancora leggere o inviare messaggi, quindi conserva un’app ufficiale di Telegram."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
 msgid "The application opens a window with the login steps."
@@ -702,6 +702,9 @@ msgstr "_Annulla"
 #: src/ui/window/mod.rs:77
 msgid "Log _Out"
 msgstr "_Esci"
+
+#~ msgid "First development build."
+#~ msgstr "Prima versione di sviluppo."
 
 #~ msgid "Confirm on Another Device"
 #~ msgstr "Conferma su un altro dispositivo"
