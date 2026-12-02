@@ -11,7 +11,7 @@ use gtk::{CompositeTemplate, gio, glib};
 use crate::config;
 use crate::session::Country;
 use crate::ui::login::next_button::TelegraphNextButton;
-use crate::ui::login::page_session::PageSession;
+use crate::ui::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug)]
@@ -71,8 +71,6 @@ impl ObjectSubclass for TelegraphLoginPhonePage {
             page.choose_country();
         });
         klass.install_action("login.qr-code", None, |page, _, _| page.request_qr_code());
-        // Task M1-09 adds the dialog and enables the action.
-        klass.install_action("login.proxy-settings", None, |_, _, _| {});
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -100,7 +98,6 @@ impl ObjectImpl for TelegraphLoginPhonePage {
         self.parent_constructed();
         self.status_page.set_icon_name(Some(config::APP_ID));
         let page = self.obj();
-        page.action_set_enabled("login.proxy-settings", false);
         page.show_country(None, "");
     }
 }

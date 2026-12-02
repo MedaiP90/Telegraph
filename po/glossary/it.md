@@ -13,6 +13,8 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | phone number | numero di telefono |
 | code | codice |
 | password | password |
+| proxy | proxy |
+| secret (MTProto) | chiave segreta |
 | login | accesso |
 | QR code | codice QR |
 | scan | scansionare |

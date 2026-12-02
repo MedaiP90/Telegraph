@@ -13,6 +13,8 @@ Form of address: informal "tú" (D-025). Never use "usted".
 | phone number | número de teléfono |
 | code | código |
 | password | contraseña |
+| proxy | proxy |
+| secret (MTProto) | clave secreta |
 | login | inicio de sesión |
 | QR code | código QR |
 | scan | escanear |

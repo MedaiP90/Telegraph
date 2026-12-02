@@ -9,9 +9,10 @@ use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
 use async_channel::Receiver;
-use gtk::glib;
 use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
+use gtk::prelude::NetworkMonitorExt;
+use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
     AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, CodeInfo, Runtime,
@@ -19,7 +20,7 @@ use telegraph_core::{
 };
 
 use crate::config;
-use crate::session::AuthorizationState;
+use crate::session::{AuthorizationState, ConnectionState};
 
 /// Directory of all accounts, below the data directory of the application.
 const ACCOUNTS_DIR: &str = "accounts";
@@ -38,6 +39,9 @@ pub struct Session {
     index: Cell<u32>,
     #[property(get, builder(AuthorizationState::WaitParameters))]
     authorization_state: Cell<AuthorizationState>,
+    /// Connection of the client to Telegram.
+    #[property(get, builder(ConnectionState::default()))]
+    connection_state: Cell<ConnectionState>,
     /// Replaced after `TDLib` closes the client, for example on log out.
     client: RefCell<Option<Client>>,
     /// The application closes the client: do not start a new one.
@@ -60,6 +64,7 @@ impl ObjectImpl for Session {
     fn constructed(&self) {
         self.parent_constructed();
         self.start_client();
+        self.watch_network();
     }
 }
 
@@ -89,6 +94,27 @@ impl Session {
         let (client, updates) = Client::start(data_dir);
         self.client.replace(Some(client));
         self.updates.replace(Some(updates));
+        self.send_network_state(gio::NetworkMonitor::default().is_network_available());
+    }
+
+    /// Reports each network change to `TDLib` (D-041).
+    fn watch_network(&self) {
+        // The monitor lives as long as the process, so the handler holds a weak reference.
+        gio::NetworkMonitor::default().connect_network_changed(glib::clone!(
+            #[weak(rename_to = session)]
+            self.obj(),
+            move |_, available| session.imp().send_network_state(available)
+        ));
+    }
+
+    fn send_network_state(&self, available: bool) {
+        let client = self.client();
+        let account = self.index.get();
+        Runtime::global().spawn(async move {
+            if let Err(error) = client.set_network_available(available).await {
+                tracing::warn!(account, "cannot set the network type: {error}");
+            }
+        });
     }
 
     /// Replaces the closed client. A closed `TDLib` client accepts no more requests.
@@ -132,6 +158,11 @@ impl Session {
         match update {
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
+            }
+            Update::ConnectionState(change) => {
+                self.connection_state
+                    .set(ConnectionState::from(change.state));
+                self.obj().notify_connection_state();
             }
             other => {
                 // Only the name is logged: the update can hold messages or user data.

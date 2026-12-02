@@ -9,11 +9,14 @@ use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use crate::session::Session;
+use crate::ui::connection_banner::bind_connection_banner;
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::TelegraphLoginView)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/login/login_view.ui")]
 pub struct TelegraphLoginView {
+    #[template_child]
+    pub connection_banner: TemplateChild<adw::Banner>,
     #[template_child]
     pub toast_overlay: TemplateChild<adw::ToastOverlay>,
     #[template_child]
@@ -58,6 +61,7 @@ impl TelegraphLoginView {
     // ponytail: the handler of an old session stays. M10 (account switcher) must disconnect it.
     fn set_session(&self, session: Option<Session>) {
         if let Some(session) = &session {
+            bind_connection_banner(&self.connection_banner, session);
             session.connect_authorization_state_notify(glib::clone!(
                 #[weak(rename_to = view)]
                 self.obj(),

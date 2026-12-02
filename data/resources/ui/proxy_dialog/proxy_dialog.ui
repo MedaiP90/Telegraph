@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphProxyDialog" parent="AdwDialog">
+    <property name="title" translatable="yes">Proxy Settings</property>
+    <property name="content-width">420</property>
+    <property name="content-height">560</property>
+    <property name="child">
+      <object class="AdwNavigationView" id="navigation_view">
+        <signal name="popped" handler="on_page_popped" swapped="true"/>
+        <child>
+          <object class="AdwNavigationPage">
+            <property name="title" translatable="yes">Proxy Settings</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar"/>
+                </child>
+                <property name="content">
+                  <object class="AdwToastOverlay" id="toast_overlay">
+                    <property name="child">
+                      <object class="AdwPreferencesPage">
+                        <child>
+                          <object class="AdwPreferencesGroup" id="proxy_group">
+                            <property name="title" translatable="yes">Proxies</property>
+                            <property name="description" translatable="yes">Select a proxy to connect through it. With no selection, Telegraph connects directly.</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwPreferencesGroup">
+                            <child>
+                              <object class="AdwButtonRow">
+                                <property name="title" translatable="yes">_Add Proxy</property>
+                                <property name="use-underline">true</property>
+                                <property name="start-icon-name">list-add-symbolic</property>
+                                <property name="action-name">proxy.add</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

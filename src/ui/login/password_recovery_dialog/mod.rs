@@ -15,8 +15,8 @@ use telegraph_core::Error;
 
 use self::validation::{NewPassword, check_new_password};
 use super::entry::{ERROR_CLASS, reject_code};
-use super::request::run_on_runtime;
 use crate::session::Session;
+use crate::ui::request::run_on_runtime;
 
 /// Name of the stack child that takes the code.
 const CODE_STEP: &str = "code";

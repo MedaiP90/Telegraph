@@ -5,4 +5,8 @@
 pub mod login;
 pub mod window;
 
+mod connection_banner;
+mod page_session;
 mod primary_menu_button;
+mod proxy_dialog;
+mod request;

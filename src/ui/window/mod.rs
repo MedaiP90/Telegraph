@@ -9,6 +9,7 @@ use adw::subclass::prelude::*;
 use gtk::{gio, glib};
 
 use crate::session::{AuthorizationState, Session};
+use crate::ui::proxy_dialog::TelegraphProxyDialog;
 
 glib::wrapper! {
     /// The main application window. It restores and saves its size.
@@ -37,6 +38,13 @@ impl TelegraphWindow {
             .transform_to(|_, state: AuthorizationState| Some(stack_child(state).to_owned()))
             .sync_create()
             .build();
+    }
+
+    /// Opens the proxy dialog for the account of the login view.
+    fn show_proxy_settings(&self) {
+        if let Some(session) = self.imp().login_view.session() {
+            TelegraphProxyDialog::new(&session).present(Some(self));
+        }
     }
 }
 

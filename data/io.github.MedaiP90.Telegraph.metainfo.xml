@@ -57,6 +57,7 @@
           <li>The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number.</li>
           <li>If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address.</li>
           <li>The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email.</li>
+          <li>You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects.</li>
           <li>Each release includes the source code and SHA-256 checksums of all files.</li>
         </ul>
       </description>

@@ -49,7 +49,10 @@ impl ObjectImpl for TelegraphWindow {
         let close = gio::ActionEntry::builder("close")
             .activate(|window: &super::TelegraphWindow, _, _| window.close())
             .build();
-        window.add_action_entries([close]);
+        let proxy_settings = gio::ActionEntry::builder("proxy-settings")
+            .activate(|window: &super::TelegraphWindow, _, _| window.show_proxy_settings())
+            .build();
+        window.add_action_entries([close, proxy_settings]);
 
         window.set_icon_name(Some(config::APP_ID));
         self.status_page.set_icon_name(Some(config::APP_ID));

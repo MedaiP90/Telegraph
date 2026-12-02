@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_channel::Receiver;
-use tdlib_rs::enums::Update;
+use tdlib_rs::enums::{NetworkType, Update};
 use tdlib_rs::functions;
 
 use crate::error::{Error, Result};
@@ -99,6 +99,23 @@ impl Client {
             tracing::warn!(client_id = self.id(), "cannot set the language: {error}");
         }
         Ok(())
+    }
+
+    /// Tells `TDLib` if the system has a network. `TDLib` cannot see this on a desktop.
+    /// Each call also makes `TDLib` open its connections again.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects the request.
+    pub async fn set_network_available(&self, available: bool) -> Result<()> {
+        let network = if available {
+            NetworkType::Other
+        } else {
+            NetworkType::None
+        };
+        functions::set_network_type(Some(network), self.id())
+            .await
+            .map_err(Error::from)
     }
 
     /// Closes the client. The update channel closes after `authorizationStateClosed`.

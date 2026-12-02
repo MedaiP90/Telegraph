@@ -20,9 +20,9 @@ use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
 use super::qr_page::TelegraphLoginQrPage;
 use super::registration_page::TelegraphLoginRegistrationPage;
-use super::request::run_on_runtime;
 use super::routing::{LoginPage, page_for_state};
 use crate::session::Session;
+use crate::ui::request::run_on_runtime;
 
 /// Action of a page whose data can change while the step stays the same.
 pub const REFRESH_ACTION: &str = "login.refresh";

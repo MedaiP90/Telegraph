@@ -13,6 +13,8 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | phone number | Telefonnummer |
 | code | Code |
 | password | Passwort |
+| proxy | Proxy |
+| secret (MTProto) | Geheimschlüssel |
 | login | Anmeldung |
 | QR code | QR-Code |
 | scan | scannen |

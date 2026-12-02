@@ -7,7 +7,7 @@ use adw::subclass::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use crate::ui::login::login_view::REFRESH_ACTION;
-use crate::ui::login::page_session::PageSession;
+use crate::ui::page_session::PageSession;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug, Default)]

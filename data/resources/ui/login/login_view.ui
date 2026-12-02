@@ -3,12 +3,21 @@
 <interface>
   <template class="TelegraphLoginView" parent="AdwBin">
     <property name="child">
-      <object class="AdwToastOverlay" id="toast_overlay">
-        <property name="child">
-          <object class="AdwNavigationView" id="navigation_view">
-            <signal name="popped" handler="on_page_popped" swapped="true"/>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="AdwBanner" id="connection_banner"/>
+        </child>
+        <child>
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="vexpand">true</property>
+            <property name="child">
+              <object class="AdwNavigationView" id="navigation_view">
+                <signal name="popped" handler="on_page_popped" swapped="true"/>
+              </object>
+            </property>
           </object>
-        </property>
+        </child>
       </object>
     </property>
   </template>

@@ -132,6 +132,10 @@ msgid "The password screen shows your password hint. If you forgot the password,
 msgstr "L’écran du mot de passe affiche l’indice de ton mot de passe. Si tu as oublié le mot de passe, tu peux en définir un nouveau avec un code reçu à ton adresse e-mail de récupération."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
+msgstr "Tu peux ajouter, modifier et supprimer des serveurs proxy (SOCKS5, HTTP et MTProto) avant de te connecter. Une bannière indique quand l’application attend le réseau ou se connecte."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Chaque version inclut le code source et les sommes de contrôle SHA-256 de tous les fichiers."
 
@@ -217,15 +221,15 @@ msgstr "Ton numéro de téléphone"
 msgid "Check the country code and enter your phone number."
 msgstr "Vérifie l’indicatif du pays et saisis ton numéro de téléphone."
 
-#: data/resources/ui/login/phone_page.ui:75
+#: data/resources/ui/login/phone_page.ui:85
 msgid "Log in with QR Code"
 msgstr "Se connecter avec un code QR"
 
-#: data/resources/ui/login/phone_page.ui:84
+#: data/resources/ui/login/phone_page.ui:94
 msgid "Proxy Settings…"
 msgstr "Paramètres du proxy…"
 
-#: data/resources/ui/login/phone_page.ui:101
+#: data/resources/ui/login/phone_page.ui:109
 msgid "Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram."
 msgstr "Telegraph est une application non officielle qui utilise l’API Telegram. Elle n’est pas créée par Telegram."
 
@@ -297,6 +301,63 @@ msgstr "_Quitter"
 msgid "Main Menu"
 msgstr "Menu principal"
 
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:5
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:13
+msgid "Proxy Settings"
+msgstr "Paramètres du proxy"
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:25
+msgid "Proxies"
+msgstr "Proxys"
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:26
+msgid "Select a proxy to connect through it. With no selection, Telegraph connects directly."
+msgstr "Sélectionne un proxy pour te connecter par son intermédiaire. Sans sélection, Telegraph se connecte directement."
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:33
+msgid "_Add Proxy"
+msgstr "_Ajouter un proxy"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:24
+msgid "Type"
+msgstr "Type"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:40
+msgid "Server"
+msgstr "Serveur"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:48
+msgid "Port"
+msgstr "Port"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:59
+msgid "Username (optional)"
+msgstr "Nom d’utilisateur (facultatif)"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:65
+msgid "Password (optional)"
+msgstr "Mot de passe (facultatif)"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:71
+msgid "HTTP Requests Only"
+msgstr "Requêtes HTTP uniquement"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:72
+msgid "For a proxy that does not support HTTP CONNECT"
+msgstr "Pour un proxy qui ne prend pas en charge HTTP CONNECT"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:81
+msgid "Secret"
+msgstr "Clé secrète"
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:88
+msgid "The secret must be hexadecimal or base64 text."
+msgstr "La clé secrète doit être un texte hexadécimal ou base64."
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:105
+msgid "_Save"
+msgstr "_Enregistrer"
+
 #: data/resources/ui/window.ui:34
 msgid "Logged in"
 msgstr "Connecté"
@@ -329,7 +390,7 @@ msgstr "L’adresse e-mail n’est pas valide."
 msgid "Network error. Check your connection and try again."
 msgstr "Erreur réseau. Vérifie ta connexion et réessaie."
 
-#: src/session/error_message.rs:26 src/ui/login/request.rs:41
+#: src/session/error_message.rs:26 src/ui/request.rs:41
 msgid "Something went wrong. Try again."
 msgstr "Un problème est survenu. Réessaie."
 
@@ -350,6 +411,18 @@ msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Trop de tentatives. Réessaie dans {count} seconde."
 msgstr[1] "Trop de tentatives. Réessaie dans {count} secondes."
+
+#: src/ui/connection_banner.rs:34
+msgid "Waiting for network…"
+msgstr "En attente du réseau…"
+
+#: src/ui/connection_banner.rs:35
+msgid "Connecting to proxy…"
+msgstr "Connexion au proxy…"
+
+#: src/ui/connection_banner.rs:36
+msgid "Connecting…"
+msgstr "Connexion…"
 
 #: src/ui/login/code_page/text.rs:62
 msgid "We sent the code to the Telegram app on your other device."
@@ -530,6 +603,30 @@ msgstr "Scanner le code QR"
 #: src/ui/login/routing.rs:50
 msgid "Telegram Premium Required"
 msgstr "Telegram Premium requis"
+
+#: src/ui/proxy_dialog/mod.rs:108
+msgid "Use This Proxy"
+msgstr "Utiliser ce proxy"
+
+#: src/ui/proxy_dialog/mod.rs:158
+msgid "_Edit"
+msgstr "_Modifier"
+
+#: src/ui/proxy_dialog/mod.rs:159
+msgid "_Delete"
+msgstr "_Supprimer"
+
+#: src/ui/proxy_dialog/mod.rs:169
+msgid "Proxy Options"
+msgstr "Options du proxy"
+
+#: src/ui/proxy_dialog/proxy_page/mod.rs:35
+msgid "Edit Proxy"
+msgstr "Modifier le proxy"
+
+#: src/ui/proxy_dialog/proxy_page/mod.rs:37
+msgid "Add Proxy"
+msgstr "Ajouter un proxy"
 
 #~ msgid "Confirm on Another Device"
 #~ msgstr "Confirmer sur un autre appareil"
