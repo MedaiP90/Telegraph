@@ -2,56 +2,70 @@
 name: CI
 
 on:
+  # Branches only: a tag push runs no CI (D-035).
   push:
-    # Tags are not here: the release workflows call this workflow.
     branches: ['**']
   pull_request:
-  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   # Dummy values (D-012). CI has no secrets, so CI builds cannot log in.
   TELEGRAPH_API_ID: "1"
   TELEGRAPH_API_HASH: "00000000000000000000000000000000"
+  # Smaller and faster builds. CI does not need debug information or incremental files.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
 
 jobs:
+  # A pull request from this repository already ran on push. Only forks need a run.
+  gate:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
+
   fmt:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/ci/fmt.sh
 
   version:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/ci/version.sh
 
   deny:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   i18n:
+    needs: gate
     runs-on: ubuntu-latest
-    container: fedora:43
+    container: fedora:44
     steps:
       - run: dnf install -y -q git gettext appstream  # appstream ships the ITS rules for release notes
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: git config --global --add safe.directory "$PWD"
       - run: scripts/ci/i18n.sh
 
-  # One job per script. Each uses its own Meson build directory (src/config.rs is shared).
+  # One job per script. `build` also runs the tests, to compile the dependencies one time.
   clippy:
+    needs: gate
     runs-on: ubuntu-latest
-    container: fedora:43
+    container: fedora:44
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/ci/deps.sh
@@ -62,30 +76,14 @@ jobs:
             ~/.cargo/git
             target
             _build/target
-          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ github.job }}-
+          key: cargo-fc44-${{ github.job }}-${{ hashFiles('Cargo.lock', 'scripts/ci/deps.sh', 'scripts/package/common.sh') }}
+          restore-keys: cargo-fc44-${{ github.job }}-
       - run: scripts/ci/clippy.sh
 
-  test:
-    runs-on: ubuntu-latest
-    container: fedora:43
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: scripts/ci/deps.sh
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-            _build/target
-          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ github.job }}-
-      - run: scripts/ci/test.sh
-
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    container: fedora:43
+    container: fedora:44
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/ci/deps.sh
@@ -94,8 +92,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
             _build/target
-          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ github.job }}-
+          key: cargo-fc44-2-${{ github.job }}-${{ hashFiles('Cargo.lock', 'scripts/ci/deps.sh', 'scripts/package/common.sh') }}
+          restore-keys: cargo-fc44-2-${{ github.job }}-
       - run: scripts/ci/build.sh

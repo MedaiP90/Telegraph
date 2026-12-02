@@ -10,6 +10,16 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | chat | discussion (verb: discuter) |
 | contact | contact |
 | message | message |
+| phone number | numéro de téléphone |
+| code | code |
+| password | mot de passe |
+| proxy | proxy |
+| secret (MTProto) | clé secrète |
+| login | connexion |
+| QR code | code QR |
+| scan | scanner |
+| sign up | s’inscrire |
+| Terms of Service | conditions d’utilisation |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 
@@ -20,3 +30,7 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | About | À propos |
 | Quit | Quitter |
 | maximized | maximisée |
+| Preferences | Préférences |
+| log out | se déconnecter |
+| debug log | journal de débogage |
+| account | compte |

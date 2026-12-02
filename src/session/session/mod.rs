@@ -9,7 +9,7 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use telegraph_core::{Client, Runtime};
+use telegraph_core::{AuthorizationState as AuthorizationData, Client, CodeInfo, Runtime};
 
 /// Time that `close` waits for `TDLib` to report that the client is closed.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -27,7 +27,17 @@ impl Session {
 
     /// Returns the `TDLib` client of the account. Clones share the same client.
     pub fn client(&self) -> Client {
-        self.imp().client().clone()
+        self.imp().client()
+    }
+
+    /// Returns how Telegram sent the login code, while the account waits for it.
+    pub fn code_info(&self) -> Option<CodeInfo> {
+        self.imp().code_info()
+    }
+
+    /// Returns the current state with its data. `None` until `TDLib` sends the first state.
+    pub fn authorization_data(&self) -> Option<AuthorizationData> {
+        self.imp().authorization_data()
     }
 
     /// Starts the task that applies the updates of the client. A second call does nothing.
@@ -52,6 +62,7 @@ impl Session {
     ///
     /// The wait ends after `CLOSE_TIMEOUT`, so a broken client cannot block the exit.
     pub async fn close(&self) {
+        self.imp().set_closing();
         if self.authorization_state() == super::AuthorizationState::Closed {
             return;
         }

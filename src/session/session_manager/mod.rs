@@ -8,6 +8,7 @@ use gtk::glib::GStringPtr;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
+use telegraph_core::Runtime;
 
 use super::Session;
 
@@ -57,6 +58,19 @@ impl SessionManager {
         }
         self.imp()
             .set_active_session(sessions.item(0).and_downcast());
+    }
+
+    /// Applies the current `TDLib` log settings. They are global: one client is enough.
+    pub fn apply_log_settings(&self) {
+        let Some(session) = self.active_session() else {
+            return;
+        };
+        let client = session.client();
+        Runtime::global().spawn(async move {
+            if let Err(error) = client.apply_log_settings().await {
+                tracing::warn!("cannot set the TDLib log: {error}");
+            }
+        });
     }
 
     /// Closes all sessions and waits for them.

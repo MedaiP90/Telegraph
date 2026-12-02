@@ -10,6 +10,7 @@ use gtk::{gio, glib};
 mod application;
 #[expect(dead_code, reason = "later tasks use the remaining constants")]
 mod config;
+mod duration;
 mod logging;
 mod session;
 mod ui;

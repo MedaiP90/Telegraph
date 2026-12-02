@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_channel::Receiver;
-use tdlib_rs::enums::Update;
+use tdlib_rs::enums::{NetworkType, Update};
 use tdlib_rs::functions;
 
 use crate::error::{Error, Result};
@@ -33,21 +33,17 @@ struct Inner {
 impl Client {
     /// Creates a `TDLib` client and returns it with its update channel.
     ///
-    /// The first request sets the `TDLib` log verbosity. It also makes `TDLib`
+    /// The first request sets the `TDLib` log settings. It also makes `TDLib`
     /// start the client, so the first update is `authorizationStateWaitTdlibParameters`.
     /// The channel closes when the client reaches `authorizationStateClosed`.
     #[must_use]
     pub fn start(data_dir: PathBuf) -> (Self, Receiver<Update>) {
         let id = tdlib_rs::create_client();
         let updates = Router::global().register(id);
-        // `tdlib-rs` has no synchronous call, so the verbosity goes in the first request.
+        // `tdlib-rs` has no synchronous call, so the log settings go in the first request.
         Runtime::global().spawn(async move {
-            let verbosity = i32::from(log::tdlib_verbosity());
-            if let Err(error) = functions::set_log_verbosity_level(verbosity, id).await {
-                tracing::warn!(
-                    client_id = id,
-                    "cannot set the TDLib log verbosity: {error:?}"
-                );
+            if let Err(error) = log::apply_tdlib_settings(id).await {
+                tracing::warn!(client_id = id, "cannot set the TDLib log: {error}");
             }
         });
         let client = Self {
@@ -87,14 +83,44 @@ impl Client {
             false,
             API_ID,
             API_HASH.to_owned(),
-            parameters.system_language_code,
+            parameters.system_language_code.clone(),
             parameters.device_model,
             String::new(),
             parameters.application_version,
             self.id(),
         )
-        .await
-        .map_err(Error::from)
+        .await?;
+        // The country names are English if this fails, so the login can continue.
+        if let Err(error) = self.set_language(&parameters.system_language_code).await {
+            tracing::warn!(client_id = self.id(), "cannot set the language: {error}");
+        }
+        Ok(())
+    }
+
+    /// Tells `TDLib` if the system has a network. `TDLib` cannot see this on a desktop.
+    /// Each call also makes `TDLib` open its connections again.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects the request.
+    pub async fn set_network_available(&self, available: bool) -> Result<()> {
+        let network = if available {
+            NetworkType::Other
+        } else {
+            NetworkType::None
+        };
+        functions::set_network_type(Some(network), self.id())
+            .await
+            .map_err(Error::from)
+    }
+
+    /// Applies the current `TDLib` log settings. See [`log::set_tdlib_log_file`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects a request, for example for a file it cannot open.
+    pub async fn apply_log_settings(&self) -> Result<()> {
+        log::apply_tdlib_settings(self.id()).await
     }
 
     /// Closes the client. The update channel closes after `authorizationStateClosed`.
@@ -136,5 +162,84 @@ mod tests {
             path_to_string(path),
             Err(Error::Tdlib { code: 400, .. })
         ));
+    }
+}
+
+#[cfg(test)]
+mod debug_log_tests {
+    use std::fs;
+
+    use tdlib_rs::enums::AuthorizationState;
+
+    use super::*;
+
+    const FAKE_PHONE_NUMBER: &str = "9996612345";
+    const FAKE_PASSWORD: &str = "fake-password-marker";
+
+    /// Waits for a login state, so that the next request arrives in the right step.
+    async fn wait_for(updates: &Receiver<Update>, wanted: fn(&AuthorizationState) -> bool) {
+        while let Ok(update) = updates.recv().await {
+            if matches!(&update, Update::AuthorizationState(change)
+                if wanted(&change.authorization_state))
+            {
+                return;
+            }
+        }
+    }
+
+    #[test]
+    fn debug_log_file_has_no_secrets() {
+        let root = std::env::temp_dir().join(format!("telegraph-tdlog-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let log_file = root.join("tdlib.log");
+        log::set_tdlib_log_file(Some(log_file.clone()));
+
+        Runtime::global().handle().block_on(async {
+            let (client, updates) = Client::start(root.join("account"));
+            wait_for(&updates, |state| {
+                matches!(state, AuthorizationState::WaitTdlibParameters)
+            })
+            .await;
+            client.apply_log_settings().await.unwrap();
+            // No network: the test stays on this computer. `TDLib` answers after the parameters.
+            let offline = client.clone();
+            let offline =
+                Runtime::global().spawn(async move { offline.set_network_available(false).await });
+            let mut parameters = TdlibParameters::new(client.data_dir(), "en", "test");
+            parameters.use_test_dc = true;
+            client.set_tdlib_parameters(parameters).await.unwrap();
+            offline.await.unwrap().unwrap();
+            wait_for(&updates, |state| {
+                matches!(state, AuthorizationState::WaitPhoneNumber)
+            })
+            .await;
+            // Both fail or stay pending. Only the log of the requests matters.
+            let _ = functions::check_authentication_password(FAKE_PASSWORD.to_owned(), client.id())
+                .await;
+            let pending = functions::set_authentication_phone_number(
+                FAKE_PHONE_NUMBER.to_owned(),
+                None,
+                client.id(),
+            );
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(1), pending).await;
+            client.close().await.unwrap();
+            wait_for(&updates, |state| {
+                matches!(state, AuthorizationState::Closed)
+            })
+            .await;
+        });
+
+        log::set_tdlib_log_file(None);
+        let text = fs::read_to_string(&log_file).unwrap();
+        fs::remove_dir_all(&root).unwrap();
+
+        // Booleans only: a failure message must not print the file or the hash.
+        assert!(!text.is_empty(), "TDLib wrote no log");
+        assert!(
+            !text.contains(FAKE_PHONE_NUMBER),
+            "the log has the phone number"
+        );
+        assert!(!text.contains(FAKE_PASSWORD), "the log has the password");
+        assert!(!text.contains(API_HASH), "the log has the api_hash");
     }
 }

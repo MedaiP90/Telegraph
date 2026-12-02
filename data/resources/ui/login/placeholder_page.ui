@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLoginPlaceholderPage" parent="AdwNavigationPage">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-title">false</property>
+            <child type="end">
+              <object class="TelegraphPrimaryMenuButton"/>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwStatusPage" id="status_page"/>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

@@ -91,9 +91,9 @@ Rules for translators:
 - Use the informal form of address: German "du", Spanish "tú", French "tu", Italian "tu".
 - Follow the glossary of your language in `po/glossary/<lang>.md`.
 - Keep placeholders (`{name}`), mnemonics (`_`), and Pango markup exactly. Give all plural forms.
-- Do not change a translation that a person made on Weblate, unless the source string changed.
+- Do not change a translation that a person made, unless the source string changed.
 
-Weblate hosting for native speakers follows in a later release. This file will get the link.
+To correct a translation, change the `.po` file and open a pull request to `develop`.
 
 ## Security
 

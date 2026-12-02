@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <object class="GtkAdjustment" id="port_adjustment">
+    <property name="lower">1</property>
+    <property name="upper">65535</property>
+    <property name="step-increment">1</property>
+    <property name="value">1080</property>
+  </object>
+  <template class="TelegraphProxyPage" parent="AdwNavigationPage">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="AdwPreferencesPage" id="form">
+                <child>
+                  <object class="AdwPreferencesGroup">
+                    <child>
+                      <object class="AdwComboRow" id="type_row">
+                        <property name="title" translatable="yes">Type</property>
+                        <!-- Protocol names, in the order of `ProxyType`. -->
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item>SOCKS5</item>
+                              <item>HTTP</item>
+                              <item>MTProto</item>
+                            </items>
+                          </object>
+                        </property>
+                        <signal name="notify::selected" handler="on_type_changed" swapped="true"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwEntryRow" id="server_row">
+                        <property name="title" translatable="yes">Server</property>
+                        <property name="input-purpose">url</property>
+                        <signal name="changed" handler="on_input_changed" swapped="true"/>
+                        <signal name="entry-activated" handler="on_entry_activated" swapped="true"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwSpinRow" id="port_row">
+                        <property name="title" translatable="yes">Port</property>
+                        <property name="adjustment">port_adjustment</property>
+                        <property name="numeric">true</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPreferencesGroup" id="login_group">
+                    <child>
+                      <object class="AdwEntryRow" id="username_row">
+                        <property name="title" translatable="yes">Username (optional)</property>
+                        <signal name="entry-activated" handler="on_entry_activated" swapped="true"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPasswordEntryRow" id="password_row">
+                        <property name="title" translatable="yes">Password (optional)</property>
+                        <signal name="entry-activated" handler="on_entry_activated" swapped="true"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwSwitchRow" id="http_only_row">
+                        <property name="title" translatable="yes">HTTP Requests Only</property>
+                        <property name="subtitle" translatable="yes">For a proxy that does not support HTTP CONNECT</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPreferencesGroup" id="secret_group">
+                    <child>
+                      <object class="AdwPasswordEntryRow" id="secret_row">
+                        <property name="title" translatable="yes">Secret</property>
+                        <signal name="changed" handler="on_input_changed" swapped="true"/>
+                        <signal name="entry-activated" handler="on_entry_activated" swapped="true"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="secret_error_label">
+                        <property name="label" translatable="yes">The secret must be hexadecimal or base64 text.</property>
+                        <property name="wrap">true</property>
+                        <property name="xalign">0</property>
+                        <property name="margin-top">6</property>
+                        <property name="visible">false</property>
+                        <style>
+                          <class name="error"/>
+                          <class name="caption"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPreferencesGroup">
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">_Save</property>
+                        <property name="use-underline">true</property>
+                        <property name="halign">center</property>
+                        <property name="action-name">proxy-page.save</property>
+                        <style>
+                          <class name="suggested-action"/>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

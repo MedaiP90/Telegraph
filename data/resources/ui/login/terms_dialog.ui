@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphTermsDialog" parent="AdwDialog">
+    <property name="title" translatable="yes">Terms of Service</property>
+    <property name="content-width">360</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">true</property>
+            <property name="child">
+              <object class="GtkLabel" id="text_label">
+                <property name="wrap">true</property>
+                <property name="wrap-mode">word-char</property>
+                <property name="xalign">0</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">24</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+              </object>
+            </property>
+          </object>
+        </property>
+        <child type="bottom">
+          <object class="GtkBox" id="consent_buttons">
+            <property name="visible">false</property>
+            <property name="homogeneous">true</property>
+            <property name="spacing">12</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <child>
+              <object class="GtkButton" id="decline_button">
+                <property name="label" translatable="yes">_Decline</property>
+                <property name="use-underline">true</property>
+                <style>
+                  <class name="pill"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="agree_button">
+                <property name="label" translatable="yes">_Agree</property>
+                <property name="use-underline">true</property>
+                <style>
+                  <class name="suggested-action"/>
+                  <class name="pill"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

@@ -6,9 +6,16 @@ mod imp;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use gettextrs::gettext;
 use gtk::{gio, glib};
 
 use crate::session::{AuthorizationState, Session};
+use crate::ui::proxy_dialog::TelegraphProxyDialog;
+use crate::ui::request::run_on_runtime;
+
+/// Response IDs of the log out dialog.
+const CANCEL_RESPONSE: &str = "cancel";
+const LOG_OUT_RESPONSE: &str = "log-out";
 
 glib::wrapper! {
     /// The main application window. It restores and saves its size.
@@ -24,18 +31,88 @@ impl TelegraphWindow {
         glib::Object::builder().property("application", app).build()
     }
 
-    /// Shows the authorization state of the session.
-    ///
-    /// Debug label: the login screens of M1 replace it. It is not translated.
+    /// Shows the login flow of the session, or the main view when it is logged in.
     pub fn bind_session(&self, session: &Session) {
+        let imp = self.imp();
+        imp.login_view.set_session(Some(session));
         session
             .bind_property(
                 "authorization-state",
-                &*self.imp().status_page,
-                "description",
+                &*imp.main_stack,
+                "visible-child-name",
             )
-            .transform_to(|_, state: AuthorizationState| Some(format!("{state:?}")))
+            .transform_to(|_, state: AuthorizationState| Some(stack_child(state).to_owned()))
             .sync_create()
             .build();
+        session.connect_authorization_state_notify(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |session| window.set_log_out_enabled(is_logged_in(session))
+        ));
+        self.set_log_out_enabled(is_logged_in(session));
+    }
+
+    fn set_log_out_enabled(&self, enabled: bool) {
+        if let Some(action) = self
+            .lookup_action("log-out")
+            .and_downcast::<gio::SimpleAction>()
+        {
+            action.set_enabled(enabled);
+        }
+    }
+
+    /// Asks the user, then logs out. The session starts a new client after `TDLib` closes.
+    fn confirm_log_out(&self) {
+        let Some(session) = self.imp().login_view.session() else {
+            return;
+        };
+        let dialog = adw::AlertDialog::new(
+            Some(&gettext("Log out of Telegraph?")),
+            Some(&gettext(
+                "Telegraph removes the data of this account from this device.",
+            )),
+        );
+        dialog.add_responses(&[
+            (CANCEL_RESPONSE, &gettext("_Cancel")),
+            (LOG_OUT_RESPONSE, &gettext("Log _Out")),
+        ]);
+        dialog.set_response_appearance(LOG_OUT_RESPONSE, adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some(CANCEL_RESPONSE));
+        dialog.set_close_response(CANCEL_RESPONSE);
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            async move {
+                if dialog.choose_future(Some(&window)).await != LOG_OUT_RESPONSE {
+                    return;
+                }
+                let client = session.client();
+                if let Err(failure) = run_on_runtime(async move { client.log_out().await }).await {
+                    let error = adw::AlertDialog::new(None, Some(&failure.message));
+                    error.add_response(CANCEL_RESPONSE, &gettext("_Close"));
+                    error.present(Some(&window));
+                }
+            }
+        ));
+    }
+
+    /// Opens the proxy dialog for the account of the login view.
+    fn show_proxy_settings(&self) {
+        if let Some(session) = self.imp().login_view.session() {
+            TelegraphProxyDialog::new(&session).present(Some(self));
+        }
+    }
+}
+
+fn is_logged_in(session: &Session) -> bool {
+    session.authorization_state() == AuthorizationState::Ready
+}
+
+/// Returns the name of the window stack child that shows the state.
+fn stack_child(state: AuthorizationState) -> &'static str {
+    if state == AuthorizationState::Ready {
+        "main"
+    } else {
+        "login"
     }
 }

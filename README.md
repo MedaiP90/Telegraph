@@ -10,7 +10,7 @@ Telegraph is an independent project. Telegram does not make or approve it. It us
 
 ## Status
 
-**Pre-alpha.** The application opens an empty window and starts the Telegram client. You cannot log in or read chats yet. See the [feature matrix](docs/feature-matrix.md) for the plan.
+**Pre-alpha.** You can log in and log out. You cannot read or send messages yet. See the [feature matrix](docs/feature-matrix.md) for the plan.
 
 ## Screenshots
 

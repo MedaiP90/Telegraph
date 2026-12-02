@@ -25,6 +25,24 @@ pub enum Error {
         /// `TDLib` error message.
         message: String,
     },
+    /// The phone number is not valid.
+    #[error("invalid phone number")]
+    InvalidPhoneNumber,
+    /// Telegram does not permit this phone number.
+    #[error("phone number is banned")]
+    PhoneNumberBanned,
+    /// The login, email, or recovery code is wrong.
+    #[error("invalid code")]
+    InvalidCode,
+    /// The code is too old.
+    #[error("code expired")]
+    CodeExpired,
+    /// The two-step verification password is wrong.
+    #[error("invalid password")]
+    InvalidPassword,
+    /// The email address is not valid or not permitted.
+    #[error("invalid email address")]
+    InvalidEmail,
     /// Telegram asks the client to wait before it sends more requests.
     #[error("too many requests: retry after {seconds} s")]
     FloodWait {
@@ -47,6 +65,9 @@ impl From<TdlibError> for Error {
         if let Some(seconds) = parse_flood_wait(&error.message) {
             return Self::FloodWait { seconds };
         }
+        if let Some(known) = known_error(&error.message) {
+            return known;
+        }
         if error.code == CODE_INTERNAL {
             let message = error.message.to_ascii_lowercase();
             if message == "request aborted" {
@@ -60,6 +81,21 @@ impl From<TdlibError> for Error {
             code: error.code,
             message: error.message,
         }
+    }
+}
+
+/// Table of the `TDLib` error messages that have their own variant.
+fn known_error(message: &str) -> Option<Error> {
+    match message {
+        "PHONE_NUMBER_INVALID" => Some(Error::InvalidPhoneNumber),
+        "PHONE_NUMBER_BANNED" => Some(Error::PhoneNumberBanned),
+        "PHONE_CODE_INVALID" | "PHONE_CODE_EMPTY" | "EMAIL_CODE_INVALID" | "CODE_INVALID" => {
+            Some(Error::InvalidCode)
+        }
+        "PHONE_CODE_EXPIRED" | "EMAIL_VERIFY_EXPIRED" => Some(Error::CodeExpired),
+        "PASSWORD_HASH_INVALID" => Some(Error::InvalidPassword),
+        "EMAIL_INVALID" | "EMAIL_NOT_ALLOWED" => Some(Error::InvalidEmail),
+        _ => None,
     }
 }
 
@@ -142,13 +178,37 @@ mod tests {
     }
 
     #[test]
+    fn from_maps_known_messages() {
+        let cases = [
+            ("PHONE_NUMBER_INVALID", Error::InvalidPhoneNumber),
+            ("PHONE_NUMBER_BANNED", Error::PhoneNumberBanned),
+            ("PHONE_CODE_INVALID", Error::InvalidCode),
+            ("PHONE_CODE_EMPTY", Error::InvalidCode),
+            ("EMAIL_CODE_INVALID", Error::InvalidCode),
+            ("CODE_INVALID", Error::InvalidCode),
+            ("PHONE_CODE_EXPIRED", Error::CodeExpired),
+            ("EMAIL_VERIFY_EXPIRED", Error::CodeExpired),
+            ("PASSWORD_HASH_INVALID", Error::InvalidPassword),
+            ("EMAIL_INVALID", Error::InvalidEmail),
+            ("EMAIL_NOT_ALLOWED", Error::InvalidEmail),
+        ];
+        for (message, expected) in cases {
+            assert_eq!(
+                Error::from(tdlib_error(400, message)),
+                expected,
+                "{message}"
+            );
+        }
+    }
+
+    #[test]
     fn from_keeps_unknown_errors() {
-        let error = Error::from(tdlib_error(400, "PHONE_NUMBER_INVALID"));
+        let error = Error::from(tdlib_error(400, "SOMETHING_ELSE"));
         assert_eq!(
             error,
             Error::Tdlib {
                 code: 400,
-                message: "PHONE_NUMBER_INVALID".to_owned()
+                message: "SOMETHING_ELSE".to_owned()
             }
         );
     }

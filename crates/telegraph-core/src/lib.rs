@@ -7,20 +7,34 @@
 
 pub mod authorization;
 pub mod client;
+pub mod countries;
 pub mod error;
 pub mod log;
+pub mod markup;
 pub mod parameters;
+pub mod proxy;
+pub mod qr;
 pub mod runtime;
 
+mod auth;
 mod router;
 
 #[cfg(test)]
 mod credentials;
 
-pub use authorization::{AuthorizationStateKind, map_authorization_state};
+pub use authorization::{
+    AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
+};
 pub use client::Client;
+pub use countries::{
+    cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,
+    locale_region, national_part, normalize_phone_number, typed_part,
+};
 pub use error::{Error, Result};
+pub use markup::pango_markup;
 pub use parameters::TdlibParameters;
+pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
+pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
 
 /// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.

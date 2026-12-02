@@ -16,6 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: data/io.github.MedaiP90.Telegraph.desktop.in:2
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:8
@@ -63,6 +64,14 @@ msgstr ""
 msgid "Indexes of the known accounts. Each index names the data directory of one account."
 msgstr ""
 
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:27
+msgid "Collect debug logs"
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:28
+msgid "Whether the application and TDLib write log files for bug reports."
+msgstr ""
+
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
 msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
 msgstr ""
@@ -72,11 +81,11 @@ msgid "Telegraph is an independent project. Telegram does not make or approve it
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
-msgid "First development build."
+msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "The application opens an empty window."
+msgid "The application opens a window with the login steps."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
@@ -104,17 +113,593 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "You can log in with a phone number, a login code, and a password."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+msgid "You can also log in with a QR code that you scan with Telegram on your phone."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+msgid "You can log out from the main menu."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
-#: data/resources/ui/window.ui:7
+#: data/resources/ui/login/code_page.ui:33
+#: data/resources/ui/login/email_code_page.ui:33
+#: data/resources/ui/login/password_recovery_dialog.ui:48
+msgid "Code"
+msgstr ""
+
+#: data/resources/ui/login/code_page.ui:44
+msgid "Open Fragment"
+msgstr ""
+
+#: data/resources/ui/login/code_page.ui:68
+msgid "Wrong number?"
+msgstr ""
+
+#: data/resources/ui/login/country_dialog.ui:16
+msgid "Name or code"
+msgstr ""
+
+#: data/resources/ui/login/email_code_page.ui:52
+msgid "Reset Email"
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:18
+msgid "Telegram needs an email address to send login codes."
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:34
+msgid "Email Address"
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:45
+msgid "Telegraph cannot log in with an Apple ID or a Google Account. Use an email address."
+msgstr ""
+
+#: data/resources/ui/login/next_button.ui:22
+msgid "_Next"
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:17
+msgid "Enter Password"
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:18
+msgid "Your account has an additional password."
+msgstr ""
+
+#: data/resources/ui/login/password_page.ui:64
+msgid "Forgot Password?"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:5
+msgid "Password Recovery"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:73
+msgid "Set a new password."
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:86
+msgid "New Password"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:93
+msgid "Repeat Password"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:100
+msgid "Hint (Optional)"
+msgstr ""
+
+#: data/resources/ui/login/password_recovery_dialog.ui:109
+msgid "The passwords do not match."
+msgstr ""
+
+#: data/resources/ui/login/phone_page.ui:17
+msgid "Your Phone Number"
+msgstr ""
+
+#: data/resources/ui/login/phone_page.ui:18
+msgid "Check the country code and enter your phone number."
+msgstr ""
+
+#: data/resources/ui/login/phone_page.ui:85
+msgid "Log in with QR Code"
+msgstr ""
+
+#: data/resources/ui/login/phone_page.ui:94
+msgid "Proxy Settings…"
+msgstr ""
+
+#: data/resources/ui/login/phone_page.ui:109
+msgid "Telegraph is an unofficial app that uses the Telegram API. It is not made by Telegram."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:30
+msgid "QR code for login"
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:40
+msgid "1. Open Telegram on your phone."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:47
+msgid "2. Go to Settings → Devices → Link Desktop Device."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:54
+msgid "3. Scan this code."
+msgstr ""
+
+#: data/resources/ui/login/qr_page.ui:63
+msgid "Log in with Phone Number"
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:17
+msgid "Your Name"
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:18
+msgid "Enter your name and add a profile photo later."
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:34
+msgid "First Name"
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:42
+msgid "Last Name"
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:51
+msgid "By signing up, you agree to the <a href=\"terms\">Terms of Service</a>."
+msgstr ""
+
+#: data/resources/ui/login/registration_page.ui:63
+msgid "_Sign Up"
+msgstr ""
+
+#: data/resources/ui/login/terms_dialog.ui:5
+msgid "Terms of Service"
+msgstr ""
+
+#: data/resources/ui/login/terms_dialog.ui:40
+msgid "_Decline"
+msgstr ""
+
+#: data/resources/ui/login/terms_dialog.ui:49
+msgid "_Agree"
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:9
+msgid "Troubleshooting"
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:10
+msgid "Debug logs help to find the cause of a problem. They can contain chat names and IDs, but not message text."
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:13
+msgid "_Collect Debug Logs"
+msgstr ""
+
+#: data/resources/ui/preferences_dialog.ui:19
+msgid "_Save Logs…"
+msgstr ""
+
+#: data/resources/ui/primary_menu_button.ui:7
+msgid "_Preferences"
+msgstr ""
+
+#: data/resources/ui/primary_menu_button.ui:11
+msgid "Log _Out…"
+msgstr ""
+
+#: data/resources/ui/primary_menu_button.ui:16
 msgid "_About Telegraph"
 msgstr ""
 
-#: data/resources/ui/window.ui:11
+#: data/resources/ui/primary_menu_button.ui:20
 msgid "_Quit"
 msgstr ""
 
-#: data/resources/ui/window.ui:31
+#: data/resources/ui/primary_menu_button.ui:31
 msgid "Main Menu"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:5
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:13
+msgid "Proxy Settings"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:25
+msgid "Proxies"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:26
+msgid "Select a proxy to connect through it. With no selection, Telegraph connects directly."
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_dialog.ui:33
+msgid "_Add Proxy"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:24
+msgid "Type"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:40
+msgid "Server"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:48
+msgid "Port"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:59
+msgid "Username (optional)"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:65
+msgid "Password (optional)"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:71
+msgid "HTTP Requests Only"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:72
+msgid "For a proxy that does not support HTTP CONNECT"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:81
+msgid "Secret"
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:88
+msgid "The secret must be hexadecimal or base64 text."
+msgstr ""
+
+#: data/resources/ui/proxy_dialog/proxy_page.ui:105
+msgid "_Save"
+msgstr ""
+
+#: data/resources/ui/window.ui:34
+msgid "Logged in"
+msgstr ""
+
+#: src/session/error_message.rs:18
+msgid "The phone number is not valid."
+msgstr ""
+
+#: src/session/error_message.rs:19
+msgid "Telegram has banned this phone number."
+msgstr ""
+
+#: src/session/error_message.rs:20
+msgid "The code is not correct."
+msgstr ""
+
+#: src/session/error_message.rs:21
+msgid "The code has expired. Request a new code."
+msgstr ""
+
+#: src/session/error_message.rs:22
+msgid "The password is not correct."
+msgstr ""
+
+#: src/session/error_message.rs:23
+msgid "The email address is not valid."
+msgstr ""
+
+#: src/session/error_message.rs:25
+msgid "Network error. Check your connection and try again."
+msgstr ""
+
+#: src/session/error_message.rs:26 src/ui/preferences_dialog/mod.rs:56
+#: src/ui/request.rs:41
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#: src/session/error_message.rs:36
+msgid "Too many attempts. Try again in {count} hour."
+msgid_plural "Too many attempts. Try again in {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/session/error_message.rs:41
+msgid "Too many attempts. Try again in {count} minute."
+msgid_plural "Too many attempts. Try again in {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/session/error_message.rs:46
+msgid "Too many attempts. Try again in {count} second."
+msgid_plural "Too many attempts. Try again in {count} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/connection_banner.rs:34
+msgid "Waiting for network…"
+msgstr ""
+
+#: src/ui/connection_banner.rs:35
+msgid "Connecting to proxy…"
+msgstr ""
+
+#: src/ui/connection_banner.rs:36
+msgid "Connecting…"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:62
+msgid "We sent the code to the Telegram app on your other device."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:65
+msgid "We sent an SMS with the code to {phone}."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:68
+msgid "Enter the word from the SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:71
+msgid "Enter the word from the SMS. It starts with “{letter}”."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:75
+msgid "Enter the phrase from the SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:78
+msgid "Enter the phrase from the SMS. It starts with “{word}”."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:82
+msgid "We are calling {phone}. Listen for the code."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:86
+msgid "Get the code in Fragment."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:88
+msgid "Telegraph cannot receive this code. Use a Telegram app on another device, or wait and then request an SMS."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:95
+msgid "Enter the last digits of the number that calls you."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:97
+msgid "Enter the last digits of the number that calls you. The number looks like {pattern}."
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:106
+msgid "Enter the last {count} digit of the number that calls you. The number starts with {prefix}."
+msgid_plural "Enter the last {count} digits of the number that calls you. The number starts with {prefix}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/code_page/text.rs:117
+msgid "Send Code via Telegram"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:119
+msgid "Send Code via SMS"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:122
+msgid "Send Code via Phone Call"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:124
+msgid "Send Code via Fragment"
+msgstr ""
+
+#: src/ui/login/code_page/text.rs:125
+msgid "Send New Code"
+msgstr ""
+
+#. Translators: {time} is a duration in minutes and seconds, for example 0:42.
+#: src/ui/login/code_page/text.rs:132
+msgid "Resend in {time}"
+msgstr ""
+
+#: src/ui/login/email_code_page/mod.rs:53
+#: src/ui/login/password_recovery_dialog/mod.rs:48
+msgid "We sent a code to {pattern}."
+msgstr ""
+
+#: src/ui/login/email_code_page/text.rs:23
+msgid "The reset takes {count} day."
+msgid_plural "The reset takes {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:28
+msgid "The reset takes {count} hour."
+msgid_plural "The reset takes {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:33
+msgid "The reset takes {count} minute."
+msgid_plural "The reset takes {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:38
+msgid "The email address resets in {count} day."
+msgid_plural "The email address resets in {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:43
+msgid "The email address resets in {count} hour."
+msgid_plural "The email address resets in {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:48
+msgid "The email address resets in {count} minute."
+msgid_plural "The email address resets in {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/password_page/mod.rs:52
+msgid "Hint: {hint}"
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:113
+msgid "No Recovery Email"
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:115
+msgid "Without a recovery email, you can only reset your account from another device."
+msgstr ""
+
+#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:92
+msgid "_Close"
+msgstr ""
+
+#: src/ui/login/password_recovery_dialog/mod.rs:46
+msgid "We sent a code to your recovery email address."
+msgstr ""
+
+#: src/ui/login/phone_page/mod.rs:131
+msgid "Choose a Country"
+msgstr ""
+
+#: src/ui/login/placeholder_page/mod.rs:31
+msgid "This phone number needs Telegram Premium to log in. Use an official Telegram app."
+msgstr ""
+
+#: src/ui/login/routing.rs:42
+msgid "Loading"
+msgstr ""
+
+#: src/ui/login/routing.rs:43
+msgid "Phone Number"
+msgstr ""
+
+#: src/ui/login/routing.rs:44
+msgid "Enter Code"
+msgstr ""
+
+#: src/ui/login/routing.rs:45
+msgid "Your Email"
+msgstr ""
+
+#: src/ui/login/routing.rs:46
+msgid "Check Your Email"
+msgstr ""
+
+#: src/ui/login/routing.rs:47
+msgid "Password"
+msgstr ""
+
+#: src/ui/login/routing.rs:48
+msgid "Registration"
+msgstr ""
+
+#: src/ui/login/routing.rs:49
+msgid "Scan QR Code"
+msgstr ""
+
+#: src/ui/login/routing.rs:50
+msgid "Telegram Premium Required"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:31
+msgid "Save Logs"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:44 src/ui/preferences_dialog/mod.rs:52
+msgid "Cannot save the logs in this folder"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:48
+msgid "There are no logs yet"
+msgstr ""
+
+#: src/ui/preferences_dialog/mod.rs:78
+msgid "Saved {count} log file"
+msgid_plural "Saved {count} log files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/proxy_dialog/mod.rs:108
+msgid "Use This Proxy"
+msgstr ""
+
+#: src/ui/proxy_dialog/mod.rs:158
+msgid "_Edit"
+msgstr ""
+
+#: src/ui/proxy_dialog/mod.rs:159
+msgid "_Delete"
+msgstr ""
+
+#: src/ui/proxy_dialog/mod.rs:169
+msgid "Proxy Options"
+msgstr ""
+
+#: src/ui/proxy_dialog/proxy_page/mod.rs:35
+msgid "Edit Proxy"
+msgstr ""
+
+#: src/ui/proxy_dialog/proxy_page/mod.rs:37
+msgid "Add Proxy"
+msgstr ""
+
+#: src/ui/window/mod.rs:70
+msgid "Log out of Telegraph?"
+msgstr ""
+
+#: src/ui/window/mod.rs:72
+msgid "Telegraph removes the data of this account from this device."
+msgstr ""
+
+#: src/ui/window/mod.rs:76
+msgid "_Cancel"
+msgstr ""
+
+#: src/ui/window/mod.rs:77
+msgid "Log _Out"
 msgstr ""

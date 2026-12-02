@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <interface>
-  <menu id="primary_menu">
-    <section>
-      <item>
-        <attribute name="label" translatable="yes">_About Telegraph</attribute>
-        <attribute name="action">app.about</attribute>
-      </item>
-      <item>
-        <attribute name="label" translatable="yes">_Quit</attribute>
-        <attribute name="action">app.quit</attribute>
-      </item>
-    </section>
-  </menu>
   <template class="TelegraphWindow" parent="AdwApplicationWindow">
     <property name="title">Telegraph</property>
     <property name="width-request">360</property>
@@ -20,24 +8,36 @@
     <property name="default-width">1000</property>
     <property name="default-height">700</property>
     <property name="content">
-      <object class="AdwToolbarView">
-        <child type="top">
-          <object class="AdwHeaderBar">
-            <child type="end">
-              <object class="GtkMenuButton">
-                <property name="icon-name">open-menu-symbolic</property>
-                <property name="menu-model">primary_menu</property>
-                <property name="primary">true</property>
-                <property name="tooltip-text" translatable="yes">Main Menu</property>
-              </object>
-            </child>
+      <object class="GtkStack" id="main_stack">
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">login</property>
+            <property name="child">
+              <object class="TelegraphLoginView" id="login_view"/>
+            </property>
           </object>
         </child>
-        <property name="content">
-          <object class="AdwStatusPage" id="status_page">
-            <property name="title">Telegraph</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">main</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar">
+                    <child type="end">
+                      <object class="TelegraphPrimaryMenuButton"/>
+                    </child>
+                  </object>
+                </child>
+                <property name="content">
+                  <object class="AdwStatusPage" id="status_page">
+                    <property name="title" translatable="yes">Logged in</property>
+                  </object>
+                </property>
+              </object>
+            </property>
           </object>
-        </property>
+        </child>
       </object>
     </property>
   </template>

@@ -2,23 +2,25 @@
 
 //! Private implementation of `Session`.
 
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{Cell, RefCell};
 use std::fmt::Debug;
 use std::fs::DirBuilder;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
 use async_channel::Receiver;
-use gtk::glib;
 use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
+use gtk::prelude::NetworkMonitorExt;
+use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
-    AuthorizationStateKind, Client, Runtime, TdlibParameters, map_authorization_state,
+    AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, CodeInfo, Runtime,
+    TdlibParameters,
 };
 
 use crate::config;
-use crate::session::AuthorizationState;
+use crate::session::{AuthorizationState, ConnectionState};
 
 /// Directory of all accounts, below the data directory of the application.
 const ACCOUNTS_DIR: &str = "accounts";
@@ -37,12 +39,18 @@ pub struct Session {
     index: Cell<u32>,
     #[property(get, builder(AuthorizationState::WaitParameters))]
     authorization_state: Cell<AuthorizationState>,
-    client: OnceCell<Client>,
+    /// Connection of the client to Telegram.
+    #[property(get, builder(ConnectionState::default()))]
+    connection_state: Cell<ConnectionState>,
+    /// Replaced after `TDLib` closes the client, for example on log out.
+    client: RefCell<Option<Client>>,
+    /// The application closes the client: do not start a new one.
+    is_closing: Cell<bool>,
     updates: RefCell<Option<Receiver<Update>>>,
     update_task: RefCell<Option<glib::JoinHandle<()>>>,
-    /// The state as `TDLib` sent it, with its data (code info, password hint, link).
-    /// M1 reads it through getters.
-    authorization_data: RefCell<Option<enums::AuthorizationState>>,
+    /// The state with its data (code info, password hint, link).
+    /// The login pages read it through getters.
+    authorization_data: RefCell<Option<AuthorizationData>>,
 }
 
 #[glib::object_subclass]
@@ -55,6 +63,26 @@ impl ObjectSubclass for Session {
 impl ObjectImpl for Session {
     fn constructed(&self) {
         self.parent_constructed();
+        self.start_client();
+        self.watch_network();
+    }
+}
+
+impl Session {
+    pub(super) fn client(&self) -> Client {
+        self.client
+            .borrow()
+            .clone()
+            .expect("internal error: constructed creates the client")
+    }
+
+    /// Prevents a new client after the next `authorizationStateClosed`.
+    pub(super) fn set_closing(&self) {
+        self.is_closing.set(true);
+    }
+
+    /// Creates the account directory and a `TDLib` client that uses it.
+    fn start_client(&self) {
         let data_dir = account_data_dir(self.index.get());
         if let Err(error) = create_account_dir(&data_dir) {
             // `TDLib` reports the problem again when it opens the database.
@@ -64,18 +92,53 @@ impl ObjectImpl for Session {
             );
         }
         let (client, updates) = Client::start(data_dir);
-        self.client
-            .set(client)
-            .expect("constructed runs once per session");
+        self.client.replace(Some(client));
         self.updates.replace(Some(updates));
+        self.send_network_state(gio::NetworkMonitor::default().is_network_available());
     }
-}
 
-impl Session {
-    pub(super) fn client(&self) -> &Client {
-        self.client
-            .get()
-            .expect("internal error: constructed creates the client")
+    /// Reports each network change to `TDLib` (D-041).
+    fn watch_network(&self) {
+        // The monitor lives as long as the process, so the handler holds a weak reference.
+        gio::NetworkMonitor::default().connect_network_changed(glib::clone!(
+            #[weak(rename_to = session)]
+            self.obj(),
+            move |_, available| session.imp().send_network_state(available)
+        ));
+    }
+
+    fn send_network_state(&self, available: bool) {
+        let client = self.client();
+        let account = self.index.get();
+        Runtime::global().spawn(async move {
+            if let Err(error) = client.set_network_available(available).await {
+                tracing::warn!(account, "cannot set the network type: {error}");
+            }
+        });
+    }
+
+    /// Replaces the closed client. A closed `TDLib` client accepts no more requests.
+    fn restart_client(&self) {
+        self.start_client();
+        self.update_authorization_state(AuthorizationState::WaitParameters);
+        self.obj().start();
+    }
+
+    /// Notifies also when the step is the same: its data can change, for example after a resend.
+    fn update_authorization_state(&self, state: AuthorizationState) {
+        self.authorization_state.set(state);
+        self.obj().notify_authorization_state();
+    }
+
+    pub(super) fn code_info(&self) -> Option<CodeInfo> {
+        match &*self.authorization_data.borrow() {
+            Some(AuthorizationData::WaitCode { info }) => Some(info.clone()),
+            _ => None,
+        }
+    }
+
+    pub(super) fn authorization_data(&self) -> Option<AuthorizationData> {
+        self.authorization_data.borrow().clone()
     }
 
     pub(super) fn take_updates(&self) -> Option<Receiver<Update>> {
@@ -96,6 +159,11 @@ impl Session {
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
             }
+            Update::ConnectionState(change) => {
+                self.connection_state
+                    .set(ConnectionState::from(change.state));
+                self.obj().notify_connection_state();
+            }
             other => {
                 // Only the name is logged: the update can hold messages or user data.
                 if tracing::enabled!(tracing::Level::TRACE) {
@@ -110,26 +178,26 @@ impl Session {
     }
 
     fn set_authorization_state(&self, state: enums::AuthorizationState) {
-        let kind = map_authorization_state(&state);
+        let data = AuthorizationData::from(state);
+        let kind = data.kind();
         tracing::info!(
             account = self.index.get(),
-            state = variant_name(&state),
+            state = ?kind,
             "authorization state"
         );
         // The data goes first, so a handler of `notify` can read it.
-        self.authorization_data.replace(Some(state));
-        let state = AuthorizationState::from(kind);
-        if self.authorization_state.replace(state) != state {
-            self.obj().notify_authorization_state();
-        }
-        if kind == AuthorizationStateKind::WaitParameters {
-            self.send_tdlib_parameters();
+        self.authorization_data.replace(Some(data));
+        self.update_authorization_state(AuthorizationState::from(kind));
+        match kind {
+            AuthorizationStateKind::WaitParameters => self.send_tdlib_parameters(),
+            AuthorizationStateKind::Closed if !self.is_closing.get() => self.restart_client(),
+            _ => {}
         }
     }
 
     /// Answers `authorizationStateWaitTdlibParameters` on the runtime.
     fn send_tdlib_parameters(&self) {
-        let client = self.client().clone();
+        let client = self.client();
         let parameters =
             TdlibParameters::new(client.data_dir(), &system_language_code(), config::VERSION);
         let account = self.index.get();

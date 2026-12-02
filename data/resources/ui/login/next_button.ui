@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphNextButton" parent="GtkButton">
+    <property name="halign">center</property>
+    <style>
+      <class name="suggested-action"/>
+      <class name="pill"/>
+    </style>
+    <property name="child">
+      <object class="GtkBox">
+        <property name="spacing">6</property>
+        <child>
+          <object class="AdwSpinner">
+            <binding name="visible">
+              <lookup name="busy" type="TelegraphNextButton">TelegraphNextButton</lookup>
+            </binding>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="caption">
+            <property name="label" translatable="yes">_Next</property>
+            <property name="use-underline">true</property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

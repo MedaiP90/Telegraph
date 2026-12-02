@@ -9,10 +9,16 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, gio, glib};
 
 use crate::config;
+use crate::ui::login::TelegraphLoginView;
+use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/window.ui")]
 pub struct TelegraphWindow {
+    #[template_child]
+    pub main_stack: TemplateChild<gtk::Stack>,
+    #[template_child]
+    pub login_view: TemplateChild<TelegraphLoginView>,
     #[template_child]
     pub status_page: TemplateChild<adw::StatusPage>,
     pub settings: OnceCell<gio::Settings>,
@@ -25,6 +31,8 @@ impl ObjectSubclass for TelegraphWindow {
     type ParentType = adw::ApplicationWindow;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphLoginView::ensure_type();
+        TelegraphPrimaryMenuButton::ensure_type();
         klass.bind_template();
     }
 
@@ -41,7 +49,15 @@ impl ObjectImpl for TelegraphWindow {
         let close = gio::ActionEntry::builder("close")
             .activate(|window: &super::TelegraphWindow, _, _| window.close())
             .build();
-        window.add_action_entries([close]);
+        let proxy_settings = gio::ActionEntry::builder("proxy-settings")
+            .activate(|window: &super::TelegraphWindow, _, _| window.show_proxy_settings())
+            .build();
+        let log_out = gio::ActionEntry::builder("log-out")
+            .activate(|window: &super::TelegraphWindow, _, _| window.confirm_log_out())
+            .build();
+        window.add_action_entries([close, proxy_settings, log_out]);
+        // `bind_session` enables it while the account is logged in.
+        window.set_log_out_enabled(false);
 
         window.set_icon_name(Some(config::APP_ID));
         self.status_page.set_icon_name(Some(config::APP_ID));
