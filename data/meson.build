@@ -85,3 +85,6 @@ test(
   find_program('glib-compile-schemas'),
   args: ['--strict', '--dry-run', meson.current_build_dir()],
 )
+
+# TDLib is linked into the binary. Its license text ships with every package.
+install_data('LICENSE.tdlib', install_dir: datadir / 'licenses' / meson.project_name())

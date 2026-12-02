@@ -7,11 +7,3 @@ option(
   value: 'default',
   description: 'Build profile. "development" uses the .Devel app ID and a debug build.',
 )
-
-option(
-  'tdlib',
-  type: 'combo',
-  choices: ['download', 'local'],
-  value: 'download',
-  description: 'TDLib source. "local" links the TDLib in LOCAL_TDLIB_PATH (Flatpak builds).',
-)

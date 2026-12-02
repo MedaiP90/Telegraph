@@ -31,7 +31,7 @@ unsafe_code = "forbid"
 # ponytail: deps are declared now and used by later tasks.
 [workspace.lints.cargo]
 unused_workspace_dependencies = "allow"
-# The app uses `telegraph-core` from M0-08. The `tdlib-rs` build dependency is idle when `LOCAL_TDLIB_PATH` is set.
+# The app uses `telegraph-core` from M0-08.
 unused_dependencies = "allow"
 
 [workspace.lints.clippy]

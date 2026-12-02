@@ -96,5 +96,3 @@ jobs:
           key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: cargo-${{ github.job }}-
       - run: scripts/ci/build.sh
-
-  # The flatpak job arrives with M0-12 (needs the Devel manifest).

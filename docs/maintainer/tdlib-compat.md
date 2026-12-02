@@ -63,9 +63,9 @@ when it is.
 
 ## Decisions
 
-- D-028: keep the prebuilt TDLib. Native packages depend on libc++. Flatpak and AppImage bundle it.
-- D-029: the minimum stays GTK 4.20 and libadwaita 1.8. Leap users use the Flatpak or the AppImage.
-- D-027: `LOCAL_TDLIB_PATH` selects a local TDLib. There is no `local-tdlib` Cargo feature.
+- D-028: keep the prebuilt TDLib. Native packages depend on libc++. The AppImage bundles it.
+- D-029: the minimum stays GTK 4.20 and libadwaita 1.8. Leap users use the AppImage.
+- D-031: no Flatpak. The `LOCAL_TDLIB_PATH` switch is removed.
 
 ## Findings
 

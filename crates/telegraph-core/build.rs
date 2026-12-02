@@ -18,7 +18,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed={API_ID_ENV}");
     println!("cargo:rerun-if-env-changed={API_HASH_ENV}");
     write_credentials();
-    link_tdlib();
+    tdlib_rs::build::build(None);
 }
 
 /// Validates the credentials and writes them as Rust constants.
@@ -43,18 +43,4 @@ fn fail(detail: &str) -> ! {
     );
     eprintln!("detail: {detail}");
     process::exit(1);
-}
-
-/// Links the `TDLib` in `LOCAL_TDLIB_PATH` (the folder with `lib/` and `include/`) when the
-/// variable is set. Otherwise links the prebuilt `TDLib` that `tdlib-rs` downloads.
-fn link_tdlib() {
-    println!("cargo:rerun-if-env-changed=LOCAL_TDLIB_PATH");
-    match env::var("LOCAL_TDLIB_PATH") {
-        Ok(path) if !path.is_empty() => {
-            println!("cargo:rustc-link-search=native={path}/lib");
-            println!("cargo:rustc-link-lib=dylib=tdjson");
-            println!("cargo:rustc-link-arg=-Wl,-rpath,{path}/lib");
-        }
-        _ => tdlib_rs::build::build(None),
-    }
 }

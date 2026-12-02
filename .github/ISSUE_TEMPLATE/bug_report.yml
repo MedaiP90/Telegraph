@@ -20,7 +20,6 @@ body:
     attributes:
       label: Package format
       options:
-        - Flatpak
         - AppImage
         - .deb
         - .rpm (Fedora)

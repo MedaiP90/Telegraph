@@ -98,8 +98,6 @@ src/
   window/
     mod.rs               # public wrapper type
     imp.rs               # private implementation
-build-aux/
-  <APP_ID>.Devel.json    # Flatpak manifest
 ```
 
 Give each custom GObject type its own module with two files: `mod.rs` for the public wrapper and `imp.rs` for the implementation struct.
@@ -433,8 +431,7 @@ glib-compile-schemas --strict --dry-run data/
 ### 13.2 Build and distribution
 
 - Use Meson as the top-level build system for apps with data files. Meson calls Cargo for the Rust code.
-- Use Flatpak with the GNOME runtime as the main distribution format. Add the `rust-stable` SDK extension. Generate offline Cargo sources with `flatpak-cargo-generator`.
-- Use GNOME Builder or a Flatpak build for app development. Use Toolbx when the app needs host resources that the Flatpak sandbox blocks.
+- This project does not use Flatpak (D-031). Use AppImage for all distributions.
 - Set `G_MESSAGES_DEBUG=all` and `GTK_DEBUG=interactive` to debug. The GTK Inspector (`Ctrl+Shift+D`) shows the widget tree and CSS.
 
 ### 13.3 Commit messages (GNOME Handbook)

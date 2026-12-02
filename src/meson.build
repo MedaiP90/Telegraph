@@ -26,17 +26,6 @@ else
   cargo_out_dir = 'release'
 endif
 
-# The "local" TDLib source needs LOCAL_TDLIB_PATH. The "download" source clears it, so a stray
-# variable cannot switch the build.
-if get_option('tdlib') == 'local'
-  if run_command('sh', '-c', 'test -n "$LOCAL_TDLIB_PATH"', check: false).returncode() != 0
-    error('-Dtdlib=local needs the LOCAL_TDLIB_PATH environment variable')
-  endif
-  tdlib_env = []
-else
-  tdlib_env = ['env', '-u', 'LOCAL_TDLIB_PATH']
-endif
-
 cargo_target_dir = meson.project_build_root() / 'target'
 
 # Run Cargo, then copy the binary to the Meson output.
@@ -48,7 +37,7 @@ custom_target(
   console: true,
   install: true,
   install_dir: get_option('prefix') / get_option('bindir'),
-  command: tdlib_env + [
+  command: [
     'sh', '-c',
     'CARGO_TARGET_DIR="$1" cargo build --manifest-path "$2" $3 && cp "$1/$4/telegraph" "$5"',
     'cargo-build',

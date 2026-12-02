@@ -1,7 +1,5 @@
 /target
 /_build*
-/.flatpak-builder
 src/config.rs
 .env.local
-*.flatpak
 *.AppImage

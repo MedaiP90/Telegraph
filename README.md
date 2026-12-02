@@ -53,7 +53,6 @@ The development profile uses the app ID `io.github.MedaiP90.Telegraph.Devel` and
 | Option | Values | Meaning |
 |---|---|---|
 | `profile` | `default`, `development` | Release or development build |
-| `tdlib` | `download`, `local` | Prebuilt TDLib, or the TDLib in `LOCAL_TDLIB_PATH` |
 
 ### Checks
 
@@ -62,8 +61,6 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
-
-To run `cargo clippy --all-features`, set `LOCAL_TDLIB_PATH` to a TDLib build (the folder with `lib/` and `include/`). Then the build links that TDLib and does not download one. If the variable is empty or not set, the prebuilt TDLib is used.
 
 ## API credentials
 
@@ -87,7 +84,6 @@ Other values in `.env.local`:
 | `TELEGRAPH_API_ID`, `TELEGRAPH_API_HASH` | Your credentials (required) |
 | `TELEGRAPH_USE_TEST_DC` | `1` uses the Telegram test data centers (default `0`) |
 | `TELEGRAPH_TDLIB_VERBOSITY` | TDLib log level, 0 to 5 (default 1) |
-| `LOCAL_TDLIB_PATH` | Use a local TDLib build instead of the prebuilt one |
 
 ## Contributing
 
