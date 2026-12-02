@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Telegraph
+Comment=Unofficial Telegram client for GNOME
+Exec=telegraph %u
+Icon=@APP_ID@
+Terminal=false
+Type=Application
+Categories=Network;InstantMessaging;Chat;GTK;GNOME;
+Keywords=Telegram;Chat;Messaging;Messenger;
+StartupNotify=true
+DBusActivatable=true
+MimeType=x-scheme-handler/tg;
+X-Purism-FormFactor=Workstation;Mobile;

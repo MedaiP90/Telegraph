@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Build-time constants. Meson generates `config.rs` from this file.
+
+pub const APP_ID: &str = @APP_ID@;
+pub const PROFILE: &str = @PROFILE@;
+pub const VERSION: &str = @VERSION@;
+pub const GETTEXT_PACKAGE: &str = "telegraph";
+pub const LOCALEDIR: &str = @LOCALEDIR@;
+pub const PKGDATADIR: &str = @PKGDATADIR@;
+pub const RESOURCES_FILE: &str = @RESOURCES_FILE@;

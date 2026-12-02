@@ -1,0 +1,22 @@
+# German glossary
+
+Form of address: informal "du" (D-025). Never use "Sie".
+
+## Telegram terms (follow the official Telegram apps)
+
+| English | German |
+|---|---|
+| Telegram | Telegram |
+| chat | Chat |
+| contact | Kontakt |
+| message | Nachricht |
+
+## GNOME desktop terms (follow the GNOME translation team)
+
+| English | German |
+|---|---|
+| window | Fenster |
+| main menu | Hauptmenü |
+| About | Info |
+| Quit | Beenden |
+| maximized | maximiert |

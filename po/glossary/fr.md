@@ -1,0 +1,22 @@
+# French glossary
+
+Form of address: informal "tu" (D-025). Never use "vous".
+
+## Telegram terms (follow the official Telegram apps)
+
+| English | French |
+|---|---|
+| Telegram | Telegram |
+| chat | discussion (verb: discuter) |
+| contact | contact |
+| message | message |
+
+## GNOME desktop terms (follow the GNOME translation team)
+
+| English | French |
+|---|---|
+| window | fenêtre |
+| main menu | menu principal |
+| About | À propos |
+| Quit | Quitter |
+| maximized | maximisée |

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The desktop file has `DBusActivatable=true`. D-Bus starts the app with this file.
+[D-BUS Service]
+Name=@APP_ID@
+Exec=@BINDIR@/telegraph --gapplication-service

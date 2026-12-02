@@ -6,6 +6,7 @@
 - DO NOT commit code by yourself in any case (unless explicitly authorized).
 - Always update the `<description>` of the newest `<release>` in `data/io.github.MedaiP90.Telegraph.metainfo.xml` so it holds the right release notes for the changes. The release workflow publishes this text (`scripts/release-notes.py`). Use only `<p>` and `<ul><li>` elements.
 - Run `po/update-pot.sh` whenever you add or change a translatable string: `gettext()` in Rust code, or text in the metainfo or desktop file (release notes too). Commit the updated `po/telegraph.pot` with the change. Add new Rust files with translatable strings to `po/POTFILES.in`.
+- Keep the German, Spanish, French, and Italian translations complete (`po/de.po`, `po/es.po`, `po/fr.po`, `po/it.po`): translate every new, changed, or fuzzy string in the same change, follow `po/glossary/<lang>.md`, and make sure `po/check-translations.sh` passes. Do not overwrite human translations from Weblate unless the source string changed (see `docs/plans/decisions.md` D-023).
 
 # Plugins
 

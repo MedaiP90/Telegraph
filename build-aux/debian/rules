@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	meson setup _build --prefix=/usr --buildtype=release -Dprofile=default
+
+override_dh_auto_build:
+	meson compile -C _build
+
+override_dh_auto_test:
+	meson test -C _build --print-errorlogs
+
+override_dh_auto_install:
+	DESTDIR=$(CURDIR)/debian/telegraph meson install -C _build --no-rebuild
+
+override_dh_auto_clean:
+	rm -rf _build

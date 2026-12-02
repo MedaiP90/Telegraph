@@ -1,0 +1,123 @@
+# Italian translations for telegraph package.
+# Copyright (C) 2026 Telegraph contributors
+# This file is distributed under the same license as the telegraph package.
+# Translators: see po/glossary/it.md.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: telegraph\n"
+"Report-Msgid-Bugs-To: https://github.com/MedaiP90/Telegraph/issues\n"
+"POT-Creation-Date: 2026-12-01 00:00+0000\n"
+"PO-Revision-Date: 2026-12-01 00:00+0000\n"
+"Last-Translator: Telegraph contributors\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.MedaiP90.Telegraph.desktop.in:2
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:8
+msgid "Telegraph"
+msgstr "Telegraph"
+
+#: data/io.github.MedaiP90.Telegraph.desktop.in:3
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:9
+msgid "Unofficial Telegram client for GNOME"
+msgstr "Client Telegram non ufficiale per GNOME"
+
+#: data/io.github.MedaiP90.Telegraph.desktop.in:9
+msgid "Telegram;Chat;Messaging;Messenger;"
+msgstr "Telegram;Chat;Messaggi;Messaggistica;Messenger;"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:7
+msgid "Window width"
+msgstr "Larghezza della finestra"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:8
+msgid "Width of the main window in pixels."
+msgstr "Larghezza della finestra principale in pixel."
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:12
+msgid "Window height"
+msgstr "Altezza della finestra"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:13
+msgid "Height of the main window in pixels."
+msgstr "Altezza della finestra principale in pixel."
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:17
+msgid "Window maximized"
+msgstr "Finestra massimizzata"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:18
+msgid "Whether the main window is maximized."
+msgstr "Indica se la finestra principale è massimizzata."
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:22
+msgid "Account IDs"
+msgstr "ID degli account"
+
+#: data/io.github.MedaiP90.Telegraph.gschema.xml.in:23
+msgid "Indexes of the known accounts. Each index names the data directory of one account."
+msgstr "Indici degli account noti. Ogni indice dà il nome alla cartella dei dati di un account."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:14
+msgid "Telegraph is an unofficial Telegram client for GNOME. It uses the Telegram API and is part of the Telegram ecosystem. It works on desktop screens and on mobile screens."
+msgstr "Telegraph è un client Telegram non ufficiale per GNOME. Usa l’API di Telegram e fa parte dell’ecosistema Telegram. Funziona su schermi desktop e su schermi mobili."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:15
+msgid "Telegraph is an independent project. Telegram does not make or approve it."
+msgstr "Telegraph è un progetto indipendente. Telegram non lo crea né lo approva."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
+msgid "First development build."
+msgstr "Prima versione di sviluppo."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
+msgid "The application opens an empty window."
+msgstr "L’applicazione apre una finestra vuota."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
+msgid "The window size and the maximized state are saved."
+msgstr "La dimensione della finestra e lo stato massimizzato vengono salvati."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
+msgid "The main menu has the About dialog and Quit."
+msgstr "Il menu principale contiene la finestra «Informazioni» e «Esci»."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
+msgid "The application is available in German, Spanish, French, and Italian."
+msgstr "L’applicazione è disponibile in tedesco, spagnolo, francese e italiano."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
+msgid "The application starts the Telegram client and keeps its data in a private folder."
+msgstr "L’applicazione avvia il client Telegram e conserva i suoi dati in una cartella privata."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
+msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
+msgstr "La descrizione dell’applicazione indica che Telegraph è un’app non ufficiale che usa l’API di Telegram."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
+msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
+msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "Each release includes the source code and SHA-256 checksums of all files."
+msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
+
+#: data/resources/ui/window.ui:7
+msgid "_About Telegraph"
+msgstr "_Informazioni su Telegraph"
+
+#: data/resources/ui/window.ui:11
+msgid "_Quit"
+msgstr "_Esci"
+
+#: data/resources/ui/window.ui:31
+msgid "Main Menu"
+msgstr "Menu principale"
+
+#~ msgid "Chat with your contacts on Telegram"
+#~ msgstr "Chatta con i tuoi contatti su Telegram"

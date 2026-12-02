@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds the builder images on GHCR and fills the Cargo download cache (D-033).
+# No secrets here: neither the images nor the cache can hold the API credentials.
+name: Builder images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/builder-images.yml
+      - build-aux/**
+      - scripts/package/**
+      - Cargo.toml
+      - Cargo.lock
+  schedule:
+    # Weekly, for distribution updates. This also keeps the Cargo cache alive.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builder-images
+  cancel-in-progress: true
+
+jobs:
+  # A tag run reads only the caches of the default branch, so this run writes them.
+  cargo-cache:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/cargo-cache/registry
+            ~/cargo-cache/git
+          key: package-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: package-cargo-
+      - run: CARGO_HOME=$HOME/cargo-cache cargo fetch --locked
+
+  # The same list as in `build-packages.yml`.
+  image:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: appimage, format: appimage, base: "ubuntu:24.04" }
+          - { name: deb, format: deb, base: "ubuntu:26.04" }
+          - { name: fedora44, format: fedora, base: "fedora:44" }
+          - { name: fedora45, format: fedora, base: "fedora:45" }
+          - { name: opensuse, format: opensuse, base: "opensuse/tumbleweed" }
+          - { name: arch, format: arch, base: "archlinux:latest" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and push the image
+        env:
+          NAME: ${{ matrix.name }}
+          FORMAT: ${{ matrix.format }}
+          BASE: ${{ matrix.base }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/telegraph-builder-$NAME:latest
+          DOCKER_BUILDKIT=1 docker build --pull -f build-aux/builder.Dockerfile \
+            --build-arg BASE="$BASE" --build-arg FORMAT="$FORMAT" \
+            --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$image" .
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+          docker push --quiet "$image"

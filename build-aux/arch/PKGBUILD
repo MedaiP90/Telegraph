@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MedaiP90 <MedaiP90@users.noreply.github.com>
+# Builds the local source tree, for GitHub Releases only (no AUR package).
+# `scripts/package/arch.sh` sets `pkgver` and creates the source archive.
+
+pkgname=telegraph
+pkgver=0.0.0
+pkgrel=1
+pkgdesc='Unofficial Telegram client for GNOME'
+arch=('x86_64')
+url='https://github.com/MedaiP90/Telegraph'
+license=('GPL-3.0-or-later' 'BSL-1.0')
+depends=(gtk4 libadwaita glib2 glibc libgcc hicolor-icon-theme libc++ libc++abi)
+makedepends=(meson cargo appstream desktop-file-utils)
+# makepkg adds LTO flags to the C compiler, which breaks the link with Rust.
+options=('!lto' '!debug')
+source=(telegraph.tar.gz)
+# The script creates the archive from the local tree just before the build.
+sha256sums=('SKIP')
+
+build() {
+    # Keeps the build folder out of the paths in the binary.
+    export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=."
+    meson setup "$srcdir/build" "$srcdir/telegraph" \
+        --prefix=/usr --buildtype=release -Dprofile=default
+    meson compile -C "$srcdir/build"
+}
+
+check() {
+    meson test -C "$srcdir/build" --print-errorlogs
+}
+
+package() {
+    meson install -C "$srcdir/build" --no-rebuild --destdir "$pkgdir"
+    # Arch keeps license files in a folder with the package name.
+    test -f "$pkgdir/usr/share/licenses/$pkgname/LICENSE.tdlib"
+}

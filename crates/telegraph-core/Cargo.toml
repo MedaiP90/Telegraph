@@ -1,0 +1,26 @@
+[package]
+name = "telegraph-core"
+description = "GTK-free Telegram client core for Telegraph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[dependencies]
+async-channel.workspace = true
+tdlib-rs.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+# The build script only needs the download helper. The local case links by hand.
+tdlib-rs = { workspace = true, features = ["download-tdlib", "static"] }
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

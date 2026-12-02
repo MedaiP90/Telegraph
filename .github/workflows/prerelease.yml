@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Pre-release
+
+on:
+  push:
+    tags: ['v*-*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and test only. Do not create a release.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/build-packages.yml
+    with:
+      channel: beta
+      publish: ${{ !(inputs.dry_run || false) }}
+    secrets:
+      TELEGRAPH_API_ID: ${{ secrets.TELEGRAPH_API_ID }}
+      TELEGRAPH_API_HASH: ${{ secrets.TELEGRAPH_API_HASH }}
+
+  publish:
+    needs: build
+    # `inputs` is empty for a tag push, so a tag push publishes.
+    if: ${{ !(inputs.dry_run || false) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          scripts/release-notes.py "$VERSION" >notes.md
+          gh release create "v$VERSION" dist/* --verify-tag \
+            --title "Telegraph $VERSION" --notes-file notes.md --prerelease

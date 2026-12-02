@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a problem in Telegraph
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Do not post phone numbers, login codes, passwords,
+        or private chat content. Remove them from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Telegraph version
+      description: Run `telegraph --version`, or open the About dialog.
+      placeholder: "0.1.0-alpha.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package format
+      options:
+        - AppImage
+        - .deb
+        - .rpm (Fedora)
+        - .rpm (openSUSE)
+        - Arch package
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and desktop
+      placeholder: "Fedora 43, GNOME 49 (Wayland)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See the problem
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Paste the log output here. A guide on how to collect logs follows in a later release.
+        Remove personal data first.
+      render: shell

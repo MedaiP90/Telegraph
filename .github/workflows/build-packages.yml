@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds and tests every release file. `prerelease.yml` and `release.yml` call it.
+# The result is the artifact `release-files`.
+name: Build packages
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: beta or stable
+        type: string
+        required: true
+      publish:
+        description: The caller creates a release, so check the tag strictly.
+        type: boolean
+        required: true
+    secrets:
+      TELEGRAPH_API_ID:
+        required: true
+      TELEGRAPH_API_HASH:
+        required: true
+    outputs:
+      version:
+        description: Version of the files
+        value: ${{ jobs.version.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          version=$(scripts/package/release-version.sh "$CHANNEL" "$PUBLISH")
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  # The builder images are listed in `builder-images.yml` too.
+  package:
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: appimage, format: appimage, base: "ubuntu:24.04" }
+          - { name: deb, format: deb, base: "ubuntu:26.04" }
+          - { name: fedora44, format: fedora, base: "fedora:44" }
+          - { name: fedora45, format: fedora, base: "fedora:45" }
+          - { name: opensuse, format: opensuse, base: "opensuse/tumbleweed" }
+          - { name: arch, format: arch, base: "archlinux:latest" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Restore only. A build with the real credentials never writes a cache (D-033).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/cargo-cache/registry
+            ~/cargo-cache/git
+          key: package-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: package-cargo-
+      # Without a builder image, the script installs everything in the base image.
+      - name: Select the container image
+        env:
+          NAME: ${{ matrix.name }}
+          BASE: ${{ matrix.base }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/telegraph-builder-$NAME:latest
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+          if ! docker pull --quiet "$image"; then
+            echo "::warning::no builder image, using $BASE"
+            image=$BASE
+          fi
+          docker logout ghcr.io
+          echo "IMAGE=$image" >>"$GITHUB_ENV"
+      - name: Build the package
+        env:
+          TELEGRAPH_API_ID: ${{ secrets.TELEGRAPH_API_ID }}
+          TELEGRAPH_API_HASH: ${{ secrets.TELEGRAPH_API_HASH }}
+          FORMAT: ${{ matrix.format }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          CARGO_CACHE_DIR=$HOME/cargo-cache CONTAINER_ENGINE=docker \
+            scripts/package/in-container.sh "$FORMAT" "$VERSION" "$IMAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  source:
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: scripts/package/source.sh "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-source
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Each package in a clean image of a target distribution: install, `--version`, headless run.
+  smoke:
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: appimage, file: "*.AppImage", image: "ubuntu:24.04" }
+          - { name: appimage, file: "*.AppImage", image: "debian:13" }
+          - { name: appimage, file: "*.AppImage", image: "fedora:44" }
+          - { name: appimage, file: "*.AppImage", image: "opensuse/leap:16.0" }
+          - { name: deb, file: "*.deb", image: "ubuntu:26.04" }
+          - { name: deb, file: "*.deb", image: "ubuntu:26.10" }
+          - { name: deb, file: "*.deb", image: "debian:testing" }
+          - { name: fedora44, file: "*.rpm", image: "fedora:44" }
+          - { name: fedora45, file: "*.rpm", image: "fedora:45" }
+          - { name: opensuse, file: "*.rpm", image: "opensuse/tumbleweed" }
+          - { name: arch, file: "*.pkg.tar.zst", image: "archlinux:latest" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-${{ matrix.name }}
+          path: dist
+      - env:
+          FILE: ${{ matrix.file }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          # $FILE is a glob that matches one file.
+          # shellcheck disable=SC2086
+          CONTAINER_ENGINE=docker scripts/package/smoke.sh dist/$FILE "$IMAGE"
+
+  checksums:
+    needs: [package, source, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          # GitHub Releases turns `~` into `.`. Rename first, so that the names match.
+          for file in *~*; do
+            if [[ -e $file ]]; then mv "$file" "${file//\~/.}"; fi
+          done
+          sha256sum -- * >../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,7 @@
+max_width = 100
+
+# Unstable options (nightly only). Enable them when the project moves to nightly rustfmt:
+# hex_literal_case = "Lower"
+# format_macro_matchers = true
+# imports_granularity = "Module"
+# group_imports = "StdExternalCrate"
