@@ -32,7 +32,9 @@ po/check-translations.sh
 
 ## 3. Merge
 
-Commit the changes and merge them into `main`. Wait for CI to pass.
+Commit the changes and push the branch. **Wait for CI to pass, then merge into
+`main`.** CI runs again on `main`, but not in the release workflows. Tag only a
+commit that passed CI.
 
 If the dependencies, the package scripts, or the Rust version changed, wait for
 the **Builder images** workflow to pass too.

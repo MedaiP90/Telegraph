@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds and tests every release file. `prerelease.yml` and `release.yml` call it.
+# Builds and smoke tests every release file. CI does not run here (D-035).
+# `prerelease.yml` and `release.yml` call it.
 # The result is the artifact `release-files`.
 name: Build packages
 
@@ -44,12 +45,9 @@ jobs:
           version=$(scripts/package/release-version.sh "$CHANNEL" "$PUBLISH")
           echo "version=$version" >>"$GITHUB_OUTPUT"
 
-  ci:
-    uses: ./.github/workflows/ci.yml
-
   # The builder images are listed in `builder-images.yml` too.
   package:
-    needs: [version, ci]
+    needs: version
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -108,7 +106,7 @@ jobs:
           retention-days: 7
 
   source:
-    needs: [version, ci]
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
