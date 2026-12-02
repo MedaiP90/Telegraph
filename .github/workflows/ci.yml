@@ -76,7 +76,7 @@ jobs:
             ~/.cargo/git
             target
             _build/target
-          key: cargo-fc44-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
+          key: cargo-fc44-${{ github.job }}-${{ hashFiles('Cargo.lock', 'scripts/ci/deps.sh', 'scripts/package/common.sh') }}
           restore-keys: cargo-fc44-${{ github.job }}-
       - run: scripts/ci/clippy.sh
 
@@ -93,6 +93,6 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             _build/target
-          key: cargo-fc44-2-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
+          key: cargo-fc44-2-${{ github.job }}-${{ hashFiles('Cargo.lock', 'scripts/ci/deps.sh', 'scripts/package/common.sh') }}
           restore-keys: cargo-fc44-2-${{ github.job }}-
       - run: scripts/ci/build.sh
