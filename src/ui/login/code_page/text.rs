@@ -33,7 +33,7 @@ impl CodeInput {
     }
 
     /// `TDLib` gives the length 0 when it does not know the length.
-    fn digits(length: u32) -> Self {
+    pub fn digits(length: u32) -> Self {
         Self::Digits(usize::try_from(length).ok().filter(|&length| length > 0))
     }
 

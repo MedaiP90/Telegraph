@@ -5,8 +5,7 @@
 use gettextrs::{gettext, ngettext};
 use telegraph_core::Error;
 
-const SECONDS_PER_MINUTE: u32 = 60;
-const SECONDS_PER_HOUR: u32 = 60 * SECONDS_PER_MINUTE;
+use crate::duration::{TimeUnit, in_largest_unit};
 
 /// Placeholder for the number in the flood wait messages.
 const COUNT_PLACEHOLDER: &str = "{count}";
@@ -30,25 +29,20 @@ pub fn user_message(error: &Error) -> String {
 
 /// Tells how long to wait, in the largest unit that fits. The number is rounded up.
 fn flood_wait_message(seconds: u32) -> String {
-    let unit_secs = match seconds {
-        s if s < SECONDS_PER_MINUTE => 1,
-        s if s < SECONDS_PER_HOUR => SECONDS_PER_MINUTE,
-        _ => SECONDS_PER_HOUR,
-    };
-    let count = seconds.max(1).div_ceil(unit_secs);
+    let (unit, count) = in_largest_unit(seconds, TimeUnit::Second, TimeUnit::Hour);
     // `xgettext` reads only literal strings, so each unit needs its own `ngettext` call.
-    let message = match unit_secs {
-        SECONDS_PER_HOUR => ngettext(
+    let message = match unit {
+        TimeUnit::Day | TimeUnit::Hour => ngettext(
             "Too many attempts. Try again in {count} hour.",
             "Too many attempts. Try again in {count} hours.",
             count,
         ),
-        SECONDS_PER_MINUTE => ngettext(
+        TimeUnit::Minute => ngettext(
             "Too many attempts. Try again in {count} minute.",
             "Too many attempts. Try again in {count} minutes.",
             count,
         ),
-        _ => ngettext(
+        TimeUnit::Second => ngettext(
             "Too many attempts. Try again in {count} second.",
             "Too many attempts. Try again in {count} seconds.",
             count,

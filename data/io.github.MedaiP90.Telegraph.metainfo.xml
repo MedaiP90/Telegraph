@@ -50,9 +50,10 @@
           <li>The application starts the Telegram client and keeps its data in a private folder.</li>
           <li>The application description says that Telegraph is an unofficial app that uses the Telegram API.</li>
           <li>The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux.</li>
-          <li>You can log in with a phone number, a login code, and a password. The password screen is temporary. The other login methods are not available yet.</li>
+          <li>You can log in with a phone number, a login code, and a password. The password screen is temporary. The QR code login and the registration are not available yet.</li>
           <li>The phone number screen has a country list with search. It formats the number and finds the country when you type the country code.</li>
           <li>The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number.</li>
+          <li>If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address.</li>
           <li>Each release includes the source code and SHA-256 checksums of all files.</li>
         </ul>
       </description>

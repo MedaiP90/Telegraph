@@ -13,6 +13,8 @@ use gtk::glib;
 use telegraph_core::{Error, Runtime};
 
 use super::code_page::TelegraphLoginCodePage;
+use super::email_code_page::TelegraphLoginEmailCodePage;
+use super::email_page::TelegraphLoginEmailPage;
 use super::loading_page::TelegraphLoadingPage;
 use super::phone_page::TelegraphLoginPhonePage;
 use super::placeholder_page::TelegraphLoginPlaceholderPage;
@@ -118,12 +120,12 @@ impl TelegraphLoginView {
 
     /// Gives the new data of the same step to the visible page, for example after a resend.
     fn refresh_page(&self) {
-        let page = self
-            .imp()
-            .navigation_view
-            .visible_page()
-            .and_downcast::<TelegraphLoginCodePage>();
-        if let Some(page) = page {
+        let Some(page) = self.imp().navigation_view.visible_page() else {
+            return;
+        };
+        if let Some(page) = page.downcast_ref::<TelegraphLoginCodePage>() {
+            page.refresh();
+        } else if let Some(page) = page.downcast_ref::<TelegraphLoginEmailCodePage>() {
             page.refresh();
         }
     }
@@ -148,6 +150,8 @@ fn new_page(page: LoginPage, session: &Session) -> adw::NavigationPage {
     match page {
         LoginPage::Phone => TelegraphLoginPhonePage::new(session).upcast(),
         LoginPage::Code => TelegraphLoginCodePage::new(session).upcast(),
+        LoginPage::EmailAddress => TelegraphLoginEmailPage::new(session).upcast(),
+        LoginPage::EmailCode => TelegraphLoginEmailCodePage::new(session).upcast(),
         _ => TelegraphLoginPlaceholderPage::new(page).upcast(),
     }
 }

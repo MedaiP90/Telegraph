@@ -104,8 +104,8 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The other login methods are not available yet."
-msgstr "Puoi accedere con numero di telefono, codice di accesso e password. La schermata della password è provvisoria. Gli altri metodi di accesso non sono ancora disponibili."
+msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The QR code login and the registration are not available yet."
+msgstr "Puoi accedere con un numero di telefono, un codice di accesso e una password. La schermata della password è provvisoria. L’accesso con codice QR e la registrazione non sono ancora disponibili."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
@@ -116,10 +116,15 @@ msgid "The code screen tells where Telegram sent the code. It can send a new cod
 msgstr "La schermata del codice indica dove Telegram ha inviato il codice. Può inviare un nuovo codice dopo un conto alla rovescia e ha un collegamento per correggere il numero di telefono."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgstr "Se Telegram chiede un indirizzo e-mail, puoi inserirlo e poi inserire il codice ricevuto per e-mail. Quando Telegram lo permette, puoi reimpostare l’indirizzo e-mail."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
 #: data/resources/ui/login/code_page.ui:33
+#: data/resources/ui/login/email_code_page.ui:33
 msgid "Code"
 msgstr "Codice"
 
@@ -134,6 +139,22 @@ msgstr "Numero sbagliato?"
 #: data/resources/ui/login/country_dialog.ui:16
 msgid "Name or code"
 msgstr "Nome o prefisso"
+
+#: data/resources/ui/login/email_code_page.ui:52
+msgid "Reset Email"
+msgstr "Reimposta e-mail"
+
+#: data/resources/ui/login/email_page.ui:18
+msgid "Telegram needs an email address to send login codes."
+msgstr "Telegram ha bisogno di un indirizzo e-mail per inviare i codici di accesso."
+
+#: data/resources/ui/login/email_page.ui:34
+msgid "Email Address"
+msgstr "Indirizzo email"
+
+#: data/resources/ui/login/email_page.ui:45
+msgid "Telegraph cannot log in with an Apple ID or a Google Account. Use an email address."
+msgstr "Telegraph non può accedere con un ID Apple o un account Google. Usa un indirizzo e-mail."
 
 #: data/resources/ui/login/next_button.ui:22
 msgid "_Next"
@@ -175,51 +196,51 @@ msgstr "Menu principale"
 msgid "Logged in"
 msgstr "Accesso effettuato"
 
-#: src/session/error_message.rs:19
+#: src/session/error_message.rs:18
 msgid "The phone number is not valid."
 msgstr "Il numero di telefono non è valido."
 
-#: src/session/error_message.rs:20
+#: src/session/error_message.rs:19
 msgid "Telegram has banned this phone number."
 msgstr "Telegram ha bloccato questo numero di telefono."
 
-#: src/session/error_message.rs:21
+#: src/session/error_message.rs:20
 msgid "The code is not correct."
 msgstr "Il codice non è corretto."
 
-#: src/session/error_message.rs:22
+#: src/session/error_message.rs:21
 msgid "The code has expired. Request a new code."
 msgstr "Il codice è scaduto. Richiedi un nuovo codice."
 
-#: src/session/error_message.rs:23
+#: src/session/error_message.rs:22
 msgid "The password is not correct."
 msgstr "La password non è corretta."
 
-#: src/session/error_message.rs:24
+#: src/session/error_message.rs:23
 msgid "The email address is not valid."
 msgstr "L’indirizzo e-mail non è valido."
 
-#: src/session/error_message.rs:26
+#: src/session/error_message.rs:25
 msgid "Network error. Check your connection and try again."
 msgstr "Errore di rete. Controlla la connessione e riprova."
 
-#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:80
+#: src/session/error_message.rs:26 src/ui/login/login_view/mod.rs:82
 msgid "Something went wrong. Try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
-#: src/session/error_message.rs:42
+#: src/session/error_message.rs:36
 msgid "Too many attempts. Try again in {count} hour."
 msgid_plural "Too many attempts. Try again in {count} hours."
 msgstr[0] "Troppi tentativi. Riprova tra {count} ora."
 msgstr[1] "Troppi tentativi. Riprova tra {count} ore."
 
-#: src/session/error_message.rs:47
+#: src/session/error_message.rs:41
 msgid "Too many attempts. Try again in {count} minute."
 msgid_plural "Too many attempts. Try again in {count} minutes."
 msgstr[0] "Troppi tentativi. Riprova tra {count} minuto."
 msgstr[1] "Troppi tentativi. Riprova tra {count} minuti."
 
-#: src/session/error_message.rs:52
+#: src/session/error_message.rs:46
 msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Troppi tentativi. Riprova tra {count} secondo."
@@ -300,7 +321,47 @@ msgstr "Invia un nuovo codice"
 msgid "Resend in {time}"
 msgstr "Invia di nuovo tra {time}"
 
-#: src/ui/login/phone_page/mod.rs:137
+#: src/ui/login/email_code_page/mod.rs:56
+msgid "We sent a code to {pattern}."
+msgstr "Abbiamo inviato un codice a {pattern}."
+
+#: src/ui/login/email_code_page/text.rs:23
+msgid "The reset takes {count} day."
+msgid_plural "The reset takes {count} days."
+msgstr[0] "La reimpostazione richiede {count} giorno."
+msgstr[1] "La reimpostazione richiede {count} giorni."
+
+#: src/ui/login/email_code_page/text.rs:28
+msgid "The reset takes {count} hour."
+msgid_plural "The reset takes {count} hours."
+msgstr[0] "La reimpostazione richiede {count} ora."
+msgstr[1] "La reimpostazione richiede {count} ore."
+
+#: src/ui/login/email_code_page/text.rs:33
+msgid "The reset takes {count} minute."
+msgid_plural "The reset takes {count} minutes."
+msgstr[0] "La reimpostazione richiede {count} minuto."
+msgstr[1] "La reimpostazione richiede {count} minuti."
+
+#: src/ui/login/email_code_page/text.rs:38
+msgid "The email address resets in {count} day."
+msgid_plural "The email address resets in {count} days."
+msgstr[0] "L’indirizzo e-mail verrà reimpostato tra {count} giorno."
+msgstr[1] "L’indirizzo e-mail verrà reimpostato tra {count} giorni."
+
+#: src/ui/login/email_code_page/text.rs:43
+msgid "The email address resets in {count} hour."
+msgid_plural "The email address resets in {count} hours."
+msgstr[0] "L’indirizzo e-mail verrà reimpostato tra {count} ora."
+msgstr[1] "L’indirizzo e-mail verrà reimpostato tra {count} ore."
+
+#: src/ui/login/email_code_page/text.rs:48
+msgid "The email address resets in {count} minute."
+msgid_plural "The email address resets in {count} minutes."
+msgstr[0] "L’indirizzo e-mail verrà reimpostato tra {count} minuto."
+msgstr[1] "L’indirizzo e-mail verrà reimpostato tra {count} minuti."
+
+#: src/ui/login/phone_page/mod.rs:138
 msgid "Choose a Country"
 msgstr "Scegli un paese"
 
@@ -321,12 +382,12 @@ msgid "Enter Code"
 msgstr "Inserisci il codice"
 
 #: src/ui/login/routing.rs:45
-msgid "Email Address"
-msgstr "Indirizzo email"
+msgid "Your Email"
+msgstr "La tua e-mail"
 
 #: src/ui/login/routing.rs:46
-msgid "Email Code"
-msgstr "Codice via email"
+msgid "Check Your Email"
+msgstr "Controlla la tua e-mail"
 
 #: src/ui/login/routing.rs:47
 msgid "Password"
@@ -343,6 +404,9 @@ msgstr "Conferma su un altro dispositivo"
 #: src/ui/login/routing.rs:50
 msgid "Telegram Premium Required"
 msgstr "Serve Telegram Premium"
+
+#~ msgid "Email Code"
+#~ msgstr "Codice via email"
 
 #~ msgid "The application has the internal functions for the login steps. The login screens are not available yet."
 #~ msgstr "L’applicazione ha le funzioni interne per i passaggi di accesso. Le schermate di accesso non sono ancora disponibili."

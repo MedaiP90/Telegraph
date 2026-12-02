@@ -111,6 +111,10 @@ impl Session {
         }
     }
 
+    pub(super) fn authorization_data(&self) -> Option<AuthorizationData> {
+        self.authorization_data.borrow().clone()
+    }
+
     pub(super) fn take_updates(&self) -> Option<Receiver<Update>> {
         self.updates.take()
     }

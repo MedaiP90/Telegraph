@@ -105,7 +105,7 @@ msgid "The application can be built as an AppImage and as packages for Debian, U
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The other login methods are not available yet."
+msgid "You can log in with a phone number, a login code, and a password. The password screen is temporary. The QR code login and the registration are not available yet."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
@@ -117,10 +117,15 @@ msgid "The code screen tells where Telegram sent the code. It can send a new cod
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
 #: data/resources/ui/login/code_page.ui:33
+#: data/resources/ui/login/email_code_page.ui:33
 msgid "Code"
 msgstr ""
 
@@ -134,6 +139,22 @@ msgstr ""
 
 #: data/resources/ui/login/country_dialog.ui:16
 msgid "Name or code"
+msgstr ""
+
+#: data/resources/ui/login/email_code_page.ui:52
+msgid "Reset Email"
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:18
+msgid "Telegram needs an email address to send login codes."
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:34
+msgid "Email Address"
+msgstr ""
+
+#: data/resources/ui/login/email_page.ui:45
+msgid "Telegraph cannot log in with an Apple ID or a Google Account. Use an email address."
 msgstr ""
 
 #: data/resources/ui/login/next_button.ui:22
@@ -176,51 +197,51 @@ msgstr ""
 msgid "Logged in"
 msgstr ""
 
-#: src/session/error_message.rs:19
+#: src/session/error_message.rs:18
 msgid "The phone number is not valid."
 msgstr ""
 
-#: src/session/error_message.rs:20
+#: src/session/error_message.rs:19
 msgid "Telegram has banned this phone number."
 msgstr ""
 
-#: src/session/error_message.rs:21
+#: src/session/error_message.rs:20
 msgid "The code is not correct."
 msgstr ""
 
-#: src/session/error_message.rs:22
+#: src/session/error_message.rs:21
 msgid "The code has expired. Request a new code."
 msgstr ""
 
-#: src/session/error_message.rs:23
+#: src/session/error_message.rs:22
 msgid "The password is not correct."
 msgstr ""
 
-#: src/session/error_message.rs:24
+#: src/session/error_message.rs:23
 msgid "The email address is not valid."
 msgstr ""
 
-#: src/session/error_message.rs:26
+#: src/session/error_message.rs:25
 msgid "Network error. Check your connection and try again."
 msgstr ""
 
-#: src/session/error_message.rs:27 src/ui/login/login_view/mod.rs:80
+#: src/session/error_message.rs:26 src/ui/login/login_view/mod.rs:82
 msgid "Something went wrong. Try again."
 msgstr ""
 
-#: src/session/error_message.rs:42
+#: src/session/error_message.rs:36
 msgid "Too many attempts. Try again in {count} hour."
 msgid_plural "Too many attempts. Try again in {count} hours."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/session/error_message.rs:47
+#: src/session/error_message.rs:41
 msgid "Too many attempts. Try again in {count} minute."
 msgid_plural "Too many attempts. Try again in {count} minutes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/session/error_message.rs:52
+#: src/session/error_message.rs:46
 msgid "Too many attempts. Try again in {count} second."
 msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] ""
@@ -301,7 +322,47 @@ msgstr ""
 msgid "Resend in {time}"
 msgstr ""
 
-#: src/ui/login/phone_page/mod.rs:137
+#: src/ui/login/email_code_page/mod.rs:56
+msgid "We sent a code to {pattern}."
+msgstr ""
+
+#: src/ui/login/email_code_page/text.rs:23
+msgid "The reset takes {count} day."
+msgid_plural "The reset takes {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:28
+msgid "The reset takes {count} hour."
+msgid_plural "The reset takes {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:33
+msgid "The reset takes {count} minute."
+msgid_plural "The reset takes {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:38
+msgid "The email address resets in {count} day."
+msgid_plural "The email address resets in {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:43
+msgid "The email address resets in {count} hour."
+msgid_plural "The email address resets in {count} hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/email_code_page/text.rs:48
+msgid "The email address resets in {count} minute."
+msgid_plural "The email address resets in {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/login/phone_page/mod.rs:138
 msgid "Choose a Country"
 msgstr ""
 
@@ -322,11 +383,11 @@ msgid "Enter Code"
 msgstr ""
 
 #: src/ui/login/routing.rs:45
-msgid "Email Address"
+msgid "Your Email"
 msgstr ""
 
 #: src/ui/login/routing.rs:46
-msgid "Email Code"
+msgid "Check Your Email"
 msgstr ""
 
 #: src/ui/login/routing.rs:47

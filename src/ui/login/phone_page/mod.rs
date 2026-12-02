@@ -15,6 +15,7 @@ use telegraph_core::{
 };
 
 use super::country_dialog::TelegraphCountryDialog;
+use super::entry::show_form_busy;
 use super::login_view::BusyPage;
 use super::routing::LoginPage;
 use crate::session::{Country, Session, default_country, load_countries, look_up_number};
@@ -195,12 +196,7 @@ impl BusyPage for TelegraphLoginPhonePage {
     fn show_busy(&self, busy: bool) {
         let imp = self.imp();
         imp.busy.set(busy);
-        imp.form.set_sensitive(!busy);
-        imp.next_button.set_busy(busy);
         self.update_actions();
-        // An insensitive form loses the keyboard focus. Give it back after the request.
-        if !busy {
-            imp.number_row.grab_focus_without_selecting();
-        }
+        show_form_busy(busy, &imp.form, &imp.next_button, &imp.number_row);
     }
 }

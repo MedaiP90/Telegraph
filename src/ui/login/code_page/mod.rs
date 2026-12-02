@@ -5,6 +5,8 @@
 mod imp;
 mod text;
 
+pub use self::text::CodeInput;
+
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
@@ -12,15 +14,13 @@ use adw::subclass::prelude::*;
 use gtk::glib;
 use telegraph_core::{Client, CodeInfo, CodeKind, Error};
 
-use self::text::{CodeInput, countdown_label, resend_label, subtitle_for};
+use self::text::{countdown_label, resend_label, subtitle_for};
+use super::entry::{ERROR_CLASS, clean_code, reject_code, show_form_busy};
 use super::login_view::BusyPage;
 use super::routing::LoginPage;
 use crate::session::Session;
 
 const MILLIS_PER_SECOND: u128 = 1000;
-
-/// Style class that marks the entry after a wrong code.
-const ERROR_CLASS: &str = "error";
 
 glib::wrapper! {
     /// The login step that checks the code that Telegram sent.
@@ -101,19 +101,11 @@ impl TelegraphLoginCodePage {
         let Some(input) = imp.input.get() else {
             return;
         };
-        let text = imp.code_row.text();
-        let code = input.sanitize(&text);
-        if code != text {
-            // This calls `check_input` again with the clean text.
-            imp.code_row.set_text(&code);
-            imp.code_row.set_position(-1);
+        let Some(is_complete) = clean_code(&imp.code_row, input) else {
             return;
-        }
-        if !code.is_empty() {
-            imp.code_row.remove_css_class(ERROR_CLASS);
-        }
+        };
         self.update_actions();
-        if input.is_complete(&code) {
+        if is_complete {
             // The action is disabled while a request runs, so one code goes out one time.
             let _ = self.activate_action("login.next", None);
         }
@@ -203,20 +195,13 @@ impl BusyPage for TelegraphLoginCodePage {
     fn show_busy(&self, busy: bool) {
         let imp = self.imp();
         imp.busy.set(busy);
-        imp.form.set_sensitive(!busy);
-        imp.next_button.set_busy(busy);
         self.update_actions();
-        // An insensitive form loses the keyboard focus. Give it back after the request.
-        if !busy {
-            imp.code_row.grab_focus_without_selecting();
-        }
+        show_form_busy(busy, &imp.form, &imp.next_button, &imp.code_row);
     }
 
     fn show_request_error(&self, error: &Error) {
         if *error == Error::InvalidCode {
-            let code_row = &self.imp().code_row;
-            code_row.set_text("");
-            code_row.add_css_class(ERROR_CLASS);
+            reject_code(&self.imp().code_row);
         }
     }
 }

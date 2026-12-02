@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Temporary login page with at most one entry. Tasks M1-05 to M1-08 replace it.
+//! Temporary login page with at most one entry. Tasks M1-06 to M1-08 replace it.
 
 mod imp;
 

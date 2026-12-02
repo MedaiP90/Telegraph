@@ -11,6 +11,8 @@
     <file preprocess="xml-stripblanks">ui/login/phone_page.ui</file>
     <file preprocess="xml-stripblanks">ui/login/country_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/login/code_page.ui</file>
+    <file preprocess="xml-stripblanks">ui/login/email_page.ui</file>
+    <file preprocess="xml-stripblanks">ui/login/email_code_page.ui</file>
     <file>style.css</file>
     <file alias="io.github.MedaiP90.Telegraph.metainfo.xml">@APP_ID@.metainfo.xml</file>
     <file alias="icons/scalable/apps/@APP_ID@.svg">../icons/hicolor/scalable/apps/io.github.MedaiP90.Telegraph.svg</file>
