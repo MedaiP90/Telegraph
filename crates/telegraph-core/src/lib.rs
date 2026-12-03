@@ -11,6 +11,7 @@ pub mod countries;
 pub mod error;
 pub mod log;
 pub mod markup;
+pub mod model;
 pub mod parameters;
 pub mod proxy;
 pub mod qr;
@@ -32,6 +33,10 @@ pub use countries::{
 };
 pub use error::{Error, Result};
 pub use markup::pango_markup;
+pub use model::group::{
+    BasicGroupData, MemberStatus, SecretChatData, SecretChatState, SupergroupData,
+};
+pub use model::user::{UserData, UserKind, UserStatus};
 pub use parameters::TdlibParameters;
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};

@@ -3,16 +3,30 @@
 //! Model layer for accounts: one `Session` for each Telegram account.
 
 mod authorization_state;
+mod basic_group;
 mod connection_state;
 mod country;
 mod error_message;
+mod member_status;
+mod notify;
+mod secret_chat;
 #[expect(clippy::module_inception, reason = "the layout of the task spec")]
 mod session;
 mod session_manager;
+mod store;
+mod supergroup;
+mod user;
 
 pub use authorization_state::AuthorizationState;
+pub use basic_group::BasicGroup;
 pub use connection_state::ConnectionState;
 pub use country::{Country, default_country, load_countries, look_up_number};
 pub use error_message::user_message;
+pub use member_status::MemberStatus;
+pub use secret_chat::SecretChat;
 pub use session::Session;
 pub use session_manager::SessionManager;
+pub use supergroup::Supergroup;
+pub use user::User;
+#[cfg(test)]
+pub use user::UserType;

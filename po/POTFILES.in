@@ -25,6 +25,7 @@ src/ui/login/password_recovery_dialog/mod.rs
 src/ui/login/phone_page/mod.rs
 src/ui/request.rs
 src/session/error_message.rs
+src/session/user/mod.rs
 src/ui/login/login_view/mod.rs
 src/ui/login/placeholder_page/mod.rs
 src/ui/login/routing.rs

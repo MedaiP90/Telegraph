@@ -3,6 +3,7 @@
 //! The `Session` type: one Telegram account and its `TDLib` client.
 
 mod imp;
+mod info_store;
 
 use std::time::Duration;
 
@@ -10,6 +11,8 @@ use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::{AuthorizationState as AuthorizationData, Client, CodeInfo, Runtime};
+
+use super::User;
 
 /// Time that `close` waits for `TDLib` to report that the client is closed.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -38,6 +41,21 @@ impl Session {
     /// Returns the current state with its data. `None` until `TDLib` sends the first state.
     pub fn authorization_data(&self) -> Option<AuthorizationData> {
         self.imp().authorization_data()
+    }
+
+    /// Returns the user with the ID, if `TDLib` sent it.
+    pub fn user(&self, id: i64) -> Option<User> {
+        self.imp().info.user(id)
+    }
+
+    /// Returns the user with the ID. An unknown ID gives a placeholder and a warning.
+    pub fn user_or_placeholder(&self, id: i64) -> User {
+        self.imp().info.user_or_placeholder(id)
+    }
+
+    /// Returns the user of the account. `None` until `TDLib` sends it.
+    pub fn me(&self) -> Option<User> {
+        self.imp().info.me()
     }
 
     /// Starts the task that applies the updates of the client. A second call does nothing.

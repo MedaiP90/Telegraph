@@ -19,6 +19,7 @@ use telegraph_core::{
     TdlibParameters,
 };
 
+use super::info_store::InfoStore;
 use crate::config;
 use crate::session::{AuthorizationState, ConnectionState};
 
@@ -51,6 +52,8 @@ pub struct Session {
     /// The state with its data (code info, password hint, link).
     /// The login pages read it through getters.
     authorization_data: RefCell<Option<AuthorizationData>>,
+    /// Users and groups of the account.
+    pub(super) info: InfoStore,
 }
 
 #[glib::object_subclass]
@@ -119,6 +122,7 @@ impl Session {
 
     /// Replaces the closed client. A closed `TDLib` client accepts no more requests.
     fn restart_client(&self) {
+        self.info.clear();
         self.start_client();
         self.update_authorization_state(AuthorizationState::WaitParameters);
         self.obj().start();
@@ -155,13 +159,20 @@ impl Session {
 
     /// Applies one update on the main thread.
     pub(super) fn handle_update(&self, update: Update) {
+        let Some(update) = self.info.handle_update(update) else {
+            return;
+        };
         match update {
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
             }
             Update::ConnectionState(change) => {
-                self.connection_state
-                    .set(ConnectionState::from(change.state));
+                let state = ConnectionState::from(change.state);
+                // `Ready` comes after `TDLib` sends the pending updates.
+                if state == ConnectionState::Ready {
+                    self.info.log_counts();
+                }
+                self.connection_state.set(state);
                 self.obj().notify_connection_state();
             }
             other => {

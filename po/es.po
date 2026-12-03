@@ -453,6 +453,10 @@ msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Demasiados intentos. Vuelve a intentarlo en {count} segundo."
 msgstr[1] "Demasiados intentos. Vuelve a intentarlo en {count} segundos."
 
+#: src/session/user/mod.rs:126
+msgid "Deleted Account"
+msgstr "Cuenta eliminada"
+
 #: src/ui/connection_banner.rs:34
 msgid "Waiting for network…"
 msgstr "Esperando la red…"

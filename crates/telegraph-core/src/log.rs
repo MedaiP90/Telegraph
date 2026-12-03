@@ -79,7 +79,7 @@ pub(crate) async fn apply_tdlib_settings(client_id: i32) -> Result<()> {
 ///
 /// Its `Debug` and `Display` output is always `[redacted]`, so the value
 /// cannot reach a log through formatting.
-#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Default, Eq, Hash, PartialEq)]
 pub struct Redacted<T>(pub T);
 
 impl<T> Debug for Redacted<T> {
