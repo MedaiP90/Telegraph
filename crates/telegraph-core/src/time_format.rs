@@ -27,7 +27,7 @@ pub enum TimeStyle {
 
 impl LocalInstant {
     /// Number of the local calendar day.
-    fn day(self) -> i64 {
+    pub(crate) fn day(self) -> i64 {
         (self.unix + self.utc_offset).div_euclid(SECONDS_PER_DAY)
     }
 }

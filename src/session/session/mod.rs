@@ -11,10 +11,10 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, gio, glib};
 use telegraph_core::{
-    AuthorizationState as AuthorizationData, ChatListId, Client, CodeInfo, Runtime,
+    AuthorizationState as AuthorizationData, ChatListId, Client, CodeInfo, MessageSender, Runtime,
 };
 
-use super::{Chat, ChatListModel, TelegraphFile, User};
+use super::{Chat, ChatListModel, MessageHistory, TelegraphFile, User};
 
 /// Time that `close` waits for `TDLib` to report that the client is closed.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -63,6 +63,27 @@ impl Session {
     /// Returns the chat with the ID, if `TDLib` sent it.
     pub fn chat(&self, id: i64) -> Option<Chat> {
         self.imp().chats.chat(id)
+    }
+
+    /// Returns the message history of a chat. `None` if `TDLib` did not send the chat.
+    ///
+    /// Views of the same chat get the same object. The history closes when the last
+    /// view drops it.
+    pub fn message_history(&self, chat_id: i64) -> Option<MessageHistory> {
+        let chat = self.chat(chat_id)?;
+        let session = self.downgrade();
+        let history = self.imp().histories.open(chat_id, || {
+            MessageHistory::new(chat, move |sender| session.upgrade()?.sender_object(sender))
+        });
+        Some(history)
+    }
+
+    /// Returns the `User` or `Chat` of a message sender.
+    fn sender_object(&self, sender: MessageSender) -> Option<glib::Object> {
+        match sender {
+            MessageSender::User(id) => Some(self.user_or_placeholder(id).upcast()),
+            MessageSender::Chat(id) => self.chat(id).map(Cast::upcast),
+        }
     }
 
     /// Returns the sorted model of a chat list. Each call gives the same object.

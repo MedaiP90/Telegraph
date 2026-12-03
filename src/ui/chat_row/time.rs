@@ -4,7 +4,9 @@
 
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use telegraph_core::{LocalInstant, TimeStyle, time_style};
+use telegraph_core::{TimeStyle, time_style};
+
+use crate::session::local_instant;
 
 const INTERFACE_SCHEMA: &str = "org.gnome.desktop.interface";
 const CLOCK_FORMAT_KEY: &str = "clock-format";
@@ -19,20 +21,13 @@ pub(super) fn message_time(unix: i64, now: &glib::DateTime) -> String {
     let Ok(then) = glib::DateTime::from_unix_local(unix) else {
         return String::new();
     };
-    let format = match time_style(instant(&then), instant(now)) {
+    let format = match time_style(local_instant(&then), local_instant(now)) {
         TimeStyle::Clock => clock_format(),
         TimeStyle::Weekday => "%a",
         TimeStyle::Date => "%x",
     };
     then.format(format)
         .map_or_else(|_| String::new(), |text| text.trim().to_owned())
-}
-
-fn instant(time: &glib::DateTime) -> LocalInstant {
-    LocalInstant {
-        unix: time.to_unix(),
-        utc_offset: time.utc_offset().as_seconds(),
-    }
 }
 
 /// Returns the clock format of the GNOME settings. Other desktops get the 24-hour clock.

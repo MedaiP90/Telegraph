@@ -81,126 +81,130 @@ msgid "Telegraph is an independent project. Telegram does not make or approve it
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
-msgid "Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "After the login, a sidebar shows your chats with their picture, last message or draft, and time."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
-msgid "The list loads more chats when you scroll near its end."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
-msgid "Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them."
+msgid "Development build that prepares the message history. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
-msgid "The archived chats are in their own list, with a count of their unread messages."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
-msgid "Right-click or long-press a chat, or press the Menu key, to pin, mute, archive, or mark it as read or unread."
+msgid "Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
-msgid "The same menu deletes a chat or leaves a group or channel. The application asks you to confirm first."
+msgid "After the login, a sidebar shows your chats with their picture, last message or draft, and time."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
-msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
+msgid "The list loads more chats when you scroll near its end."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "A chat shows when someone types, records, or sends something in it."
+msgid "Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
-msgid "The picture of a private chat shows a dot while the person is online."
+msgid "The archived chats are in their own list, with a count of their unread messages."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
-msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
+msgid "Right-click or long-press a chat, or press the Menu key, to pin, mute, archive, or mark it as read or unread."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+msgid "The same menu deletes a chat or leaves a group or channel. The application asks you to confirm first."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+msgid "A chat shows when someone types, records, or sends something in it."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+msgid "The picture of a private chat shows a dot while the person is online."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
 msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
 msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
 msgid "The application opens a window with the login steps."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
 msgid "The window size and the maximized state are saved."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
 msgid "The main menu has the About dialog and Quit."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
 msgid "The application is available in German, Spanish, French, and Italian."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
 msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
 msgid "You can log in with a phone number, a login code, and a password."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:77
 msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:79
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:80
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:81
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:77
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:82
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:83
 msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:79
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:84
 msgid "You can log out from the main menu."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:80
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:85
 msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:81
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:86
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 

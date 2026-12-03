@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The `Message` model item and its `GObject` types.
+
+mod imp;
+
+use gtk::glib;
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
+use telegraph_core::tdlib::{enums, types};
+use telegraph_core::{
+    ItemLayout, LayoutEntry, LocalInstant, MessageContentData, MessageData, SendState,
+};
+
+use super::local_time::local_instant;
+use super::notify::notify_changed;
+
+/// Progress of an outgoing message.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, glib::Enum)]
+#[enum_type(name = "TelegraphMessageSendState")]
+pub enum MessageSendState {
+    #[default]
+    Sent,
+    Pending,
+    Failed,
+}
+
+/// Content of a message, as a boxed value for properties.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphMessageContent")]
+pub struct MessageContent(pub MessageContentData);
+
+/// The message or story that a message answers.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphReplyTo", nullable)]
+pub struct ReplyTo(pub enums::MessageReplyTo);
+
+/// Where a forwarded message comes from.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphForwardInfo", nullable)]
+pub struct ForwardInfo(pub types::MessageForwardInfo);
+
+/// Views, forwards, replies, and reactions of a message.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphInteractionInfo", nullable)]
+pub struct InteractionInfo(pub types::MessageInteractionInfo);
+
+impl From<SendState> for MessageSendState {
+    fn from(state: SendState) -> Self {
+        match state {
+            SendState::Sent => Self::Sent,
+            SendState::Pending => Self::Pending,
+            SendState::Failed => Self::Failed,
+        }
+    }
+}
+
+glib::wrapper! {
+    /// A message of a chat.
+    pub struct Message(ObjectSubclass<imp::Message>);
+}
+
+impl Message {
+    /// Creates a message from its data and the user or chat that sent it.
+    pub fn new(data: MessageData, sender: Option<glib::Object>) -> Self {
+        let message: Self = glib::Object::new();
+        message.imp().data.replace(data);
+        message
+            .imp()
+            .sender
+            .set(sender)
+            .expect("internal error: a new message has no sender");
+        message
+    }
+
+    /// Changes the data and notifies the properties that changed.
+    pub fn change(&self, edit: impl FnOnce(&mut MessageData)) {
+        // The copy keeps the cell free while `edit` runs.
+        let mut new = self.imp().data.borrow().clone();
+        edit(&mut new);
+        let old = self.imp().data.replace(new);
+        // The handlers run when `_freeze` drops, after the borrow of the data ends.
+        let _freeze = self.freeze_notify();
+        let new = self.imp().data.borrow();
+        notify_changed(self, &changed_properties(&old, &new));
+    }
+
+    /// Sets the separators of the row.
+    pub fn set_layout(&self, layout: ItemLayout) {
+        let old = self.imp().layout.replace(layout);
+        notify_changed(
+            self,
+            &[
+                ("starts-day", old.starts_day != layout.starts_day),
+                ("starts-unread", old.starts_unread != layout.starts_unread),
+            ],
+        );
+    }
+
+    /// Returns what the layout of the history needs to know about the message.
+    pub fn layout_entry(&self) -> LayoutEntry {
+        let data = self.imp().data.borrow();
+        // A date that is not valid keeps UTC.
+        let utc = LocalInstant {
+            unix: data.date,
+            utc_offset: 0,
+        };
+        LayoutEntry {
+            id: data.id,
+            sent: glib::DateTime::from_unix_local(data.date)
+                .map_or(utc, |time| local_instant(&time)),
+        }
+    }
+}
+
+fn changed_properties(old: &MessageData, new: &MessageData) -> [(&'static str, bool); 16] {
+    [
+        ("id", old.id != new.id),
+        ("chat-id", old.chat_id != new.chat_id),
+        ("date", old.date != new.date),
+        ("edit-date", old.edit_date != new.edit_date),
+        ("is-outgoing", old.is_outgoing != new.is_outgoing),
+        ("send-state", old.send_state != new.send_state),
+        ("content", old.content != new.content),
+        ("reply-to", old.reply_to != new.reply_to),
+        ("forward-info", old.forward_info != new.forward_info),
+        (
+            "interaction-info",
+            old.interaction_info != new.interaction_info,
+        ),
+        ("media-album-id", old.media_album_id != new.media_album_id),
+        ("is-pinned", old.is_pinned != new.is_pinned),
+        (
+            "author-signature",
+            old.author_signature != new.author_signature,
+        ),
+        (
+            "via-bot-user-id",
+            old.via_bot_user_id != new.via_bot_user_id,
+        ),
+        (
+            "contains-unread-mention",
+            old.contains_unread_mention != new.contains_unread_mention,
+        ),
+        (
+            "unread-reaction-count",
+            old.unread_reaction_count != new.unread_reaction_count,
+        ),
+    ]
+}

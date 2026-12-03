@@ -13,6 +13,7 @@ pub mod client;
 pub mod countries;
 pub mod error;
 pub mod files;
+pub mod history;
 pub mod log;
 pub mod markup;
 pub mod model;
@@ -41,6 +42,7 @@ pub use countries::{
 };
 pub use error::{Error, Result};
 pub use files::FileData;
+pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
 pub use markup::pango_markup;
 pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,
@@ -53,6 +55,10 @@ pub use model::chat_list::{
 pub use model::group::{
     BasicGroupData, MemberStatus, SecretChatData, SecretChatState, SupergroupData,
 };
+pub use model::history_layout::{
+    ItemLayout, LayoutContext, LayoutEntry, item_layout, layout_items,
+};
+pub use model::message::{MessageChange, MessageContentData, MessageData, message_change};
 pub use model::user::{UserData, UserKind, UserStatus};
 pub use parameters::TdlibParameters;
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
