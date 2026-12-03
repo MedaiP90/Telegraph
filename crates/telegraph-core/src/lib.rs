@@ -7,6 +7,7 @@
 
 pub mod authorization;
 pub mod chat_action;
+pub mod chat_actions;
 pub mod chats;
 pub mod client;
 pub mod countries;

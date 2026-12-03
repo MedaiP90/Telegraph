@@ -36,7 +36,10 @@ src/session/i18n_action.rs
 src/session/i18n_summary.rs
 src/ui/chat_row/content.rs
 src/ui/chat_row/imp.rs
+src/ui/chat_row/menu.rs
 src/ui/sidebar/imp.rs
+src/ui/sidebar/chat_actions.rs
+src/ui/sidebar/removal.rs
 src/session/user/mod.rs
 src/ui/login/login_view/mod.rs
 src/ui/login/placeholder_page/mod.rs

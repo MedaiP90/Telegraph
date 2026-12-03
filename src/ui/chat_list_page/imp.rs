@@ -175,6 +175,10 @@ impl TelegraphChatListPage {
         self.update_view();
     }
 
+    pub(super) fn list(&self) -> Option<ChatListId> {
+        self.source.borrow().as_ref().map(|(_, list, _)| *list)
+    }
+
     fn set_active_chat(&self, chat: Option<Chat>) {
         if *self.active_chat.borrow() == chat {
             return;

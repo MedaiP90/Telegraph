@@ -5,6 +5,7 @@
 mod chat_actions;
 mod folders;
 mod imp;
+mod removal;
 
 use adw::subclass::prelude::*;
 use gtk::{gio, glib};

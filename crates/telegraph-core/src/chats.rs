@@ -26,18 +26,6 @@ impl Client {
             .await
             .map_err(Error::from)
     }
-
-    /// Moves the chat to the list. Use it to archive a chat and to take it back.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if `TDLib` rejects the request, for example for a chat that
-    /// cannot go to the archive.
-    pub async fn add_chat_to_list(&self, chat_id: i64, list: ChatListId) -> Result<()> {
-        functions::add_chat_to_list(chat_id, list.into(), self.id())
-            .await
-            .map_err(Error::from)
-    }
 }
 
 /// How the request for one page ended.

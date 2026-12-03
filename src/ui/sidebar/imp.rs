@@ -10,7 +10,7 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, gio, glib};
 use telegraph_core::ChatListId;
 
-use super::chat_actions;
+use super::{ARCHIVE_TAG, chat_actions};
 use crate::session::{Chat, ChatListModel, Session};
 use crate::ui::chat_list_page::TelegraphChatListPage;
 use crate::ui::chat_row::{day_number, unread_badge};
@@ -95,12 +95,27 @@ impl NavigationPageImpl for TelegraphSidebar {}
 impl TelegraphSidebar {
     /// Shows the chats of the session. Call it one time.
     pub(super) fn set_session(&self, session: &Session) {
-        chat_actions::install(&*self.obj(), session, &self.toast_overlay);
+        chat_actions::install(&self.obj(), session);
         self.session.replace(Some(session.clone()));
         self.main_page.set_session(session, ChatListId::Main);
         self.archive_page.set_session(session, ChatListId::Archive);
         self.watch_archive(&session.chat_list(ChatListId::Archive));
         self.watch_folders(session);
+    }
+
+    pub(super) fn show_toast(&self, message: &str) {
+        self.toast_overlay.add_toast(adw::Toast::new(message));
+    }
+
+    /// Returns the list that the sidebar shows now.
+    pub(super) fn visible_list(&self) -> ChatListId {
+        if self.navigation.visible_page_tag().as_deref() == Some(ARCHIVE_TAG) {
+            ChatListId::Archive
+        } else {
+            self.visible_folder_page()
+                .list()
+                .unwrap_or(ChatListId::Main)
+        }
     }
 
     /// Keeps the pages equal to the sidebar.

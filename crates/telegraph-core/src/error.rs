@@ -43,6 +43,9 @@ pub enum Error {
     /// The email address is not valid or not permitted.
     #[error("invalid email address")]
     InvalidEmail,
+    /// The chat list has no room for one more pinned chat.
+    #[error("too many pinned chats")]
+    TooManyPinnedChats,
     /// Telegram asks the client to wait before it sends more requests.
     #[error("too many requests: retry after {seconds} s")]
     FloodWait {
@@ -95,6 +98,10 @@ fn known_error(message: &str) -> Option<Error> {
         "PHONE_CODE_EXPIRED" | "EMAIL_VERIFY_EXPIRED" => Some(Error::CodeExpired),
         "PASSWORD_HASH_INVALID" => Some(Error::InvalidPassword),
         "EMAIL_INVALID" | "EMAIL_NOT_ALLOWED" => Some(Error::InvalidEmail),
+        // The first text comes from `TDLib`, the second from the server.
+        "The maximum number of pinned chats exceeded" | "PINNED_DIALOGS_TOO_MUCH" => {
+            Some(Error::TooManyPinnedChats)
+        }
         _ => None,
     }
 }
@@ -191,6 +198,11 @@ mod tests {
             ("PASSWORD_HASH_INVALID", Error::InvalidPassword),
             ("EMAIL_INVALID", Error::InvalidEmail),
             ("EMAIL_NOT_ALLOWED", Error::InvalidEmail),
+            (
+                "The maximum number of pinned chats exceeded",
+                Error::TooManyPinnedChats,
+            ),
+            ("PINNED_DIALOGS_TOO_MUCH", Error::TooManyPinnedChats),
         ];
         for (message, expected) in cases {
             assert_eq!(

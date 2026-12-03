@@ -8,10 +8,11 @@ use std::marker::PhantomData;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::prelude::*;
-use gtk::{CompositeTemplate, gdk, gio, glib};
+use gtk::{CompositeTemplate, gdk, glib};
 use telegraph_core::ChatListId;
 
 use super::content::{Delivery, Prefix, RowContent, sources};
+use super::menu::{ChatState, menu_model};
 use crate::session::{Chat, Session};
 use crate::ui::avatar::TelegraphAvatar;
 
@@ -134,12 +135,11 @@ impl TelegraphChatRow {
 
     /// Opens the menu of the bound chat at the point. Without a point, below the row.
     pub(super) fn popup_menu(&self, point: Option<(f64, f64)>) {
-        let (Some((_, chat)), Some(list)) = (self.bound.borrow().clone(), self.list.get()) else {
+        let (Some((session, chat)), Some(list)) = (self.bound.borrow().clone(), self.list.get())
+        else {
             return;
         };
-        let Some(model) = menu_model(list, chat.id()) else {
-            return;
-        };
+        let model = menu_model(ChatState::of(&chat, list, session.my_id()), chat.id());
         let menu = self.menu.get_or_init(|| {
             let menu = gtk::PopoverMenu::from_model(None::<&gio::MenuModel>);
             menu.set_has_arrow(false);
@@ -154,6 +154,7 @@ impl TelegraphChatRow {
         menu.set_pointing_to(target.as_ref());
         menu.popup();
     }
+
     pub(super) fn bind(&self, session: &Session, chat: &Chat) {
         self.unbind();
         self.bound.replace(Some((session.clone(), chat.clone())));
@@ -302,21 +303,6 @@ impl TelegraphChatRow {
     fn set_today(&self, _day: i32) {
         self.refresh();
     }
-}
-
-/// Returns the menu of a chat in the list. The sidebar has the `chat` actions.
-fn menu_model(list: ChatListId, chat_id: i64) -> Option<gio::Menu> {
-    let (label, action) = match list {
-        ChatListId::Main => (gettext("_Archive"), "chat.archive"),
-        ChatListId::Archive => (gettext("_Unarchive"), "chat.unarchive"),
-        // M2-09 gives the folders their menu.
-        ChatListId::Folder(_) => return None,
-    };
-    let item = gio::MenuItem::new(Some(&label), None);
-    item.set_action_and_target_value(Some(action), Some(&chat_id.to_variant()));
-    let menu = gio::Menu::new();
-    menu.append_item(&item);
-    Some(menu)
 }
 
 fn unwatch(watches: Vec<gtk::ExpressionWatch>) {

@@ -36,6 +36,11 @@ impl TelegraphChatListPage {
         self.imp().set_session(session, list);
     }
 
+    /// Returns the list that the page shows. `None` before `set_session`.
+    pub fn list(&self) -> Option<ChatListId> {
+        self.imp().list()
+    }
+
     /// Selects the chat before or after the selected one, and scrolls to it.
     pub fn select_neighbor(&self, step: Step) {
         let imp = self.imp();

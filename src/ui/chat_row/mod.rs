@@ -4,9 +4,11 @@
 
 mod content;
 mod imp;
+mod menu;
 mod time;
 
 pub use content::unread_badge;
+pub use menu::{ACTION_GROUP, ChatAction, member_status};
 pub use time::day_number;
 
 use adw::subclass::prelude::*;
