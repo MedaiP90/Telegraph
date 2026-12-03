@@ -70,6 +70,19 @@
   padding: 1px 12px;
 }
 
+.history-pill {
+  margin: 4px 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.unread-separator {
+  margin: 4px 0;
+  padding: 4px;
+  background-color: color-mix(in srgb, var(--accent-bg-color) 22%, transparent);
+}
+
 .message-list .starts-group {
   padding-top: 8px;
 }

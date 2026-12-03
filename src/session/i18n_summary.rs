@@ -3,7 +3,9 @@
 //! The translated text of a message summary.
 
 use gettextrs::gettext;
-use telegraph_core::{CallKind, ServiceKind, Summary};
+use telegraph_core::{
+    BotEvent, CallKind, ChatEvent, GiftEvent, MemberEvent, PaymentEvent, ServiceKind, Summary,
+};
 
 /// Returns the text of the summary. `is_outgoing` tells if the account sent the message.
 pub fn summary_text(summary: &Summary, is_outgoing: bool) -> String {
@@ -25,7 +27,7 @@ pub fn summary_text(summary: &Summary, is_outgoing: bool) -> String {
         Summary::Game { title } => with_detail(gettext("Game"), title),
         Summary::Invoice => gettext("Invoice"),
         Summary::Call { kind, .. } => call_text(*kind, is_outgoing),
-        Summary::Service(kind) => service_text(*kind),
+        Summary::Service(kind) => short_service_text(kind),
         Summary::Unsupported => gettext("Unsupported message"),
     }
 }
@@ -59,30 +61,95 @@ fn call_text(kind: CallKind, is_outgoing: bool) -> String {
     }
 }
 
-fn service_text(kind: ServiceKind) -> String {
+/// Returns the words of an event for the chat list. The history shows a sentence.
+fn short_service_text(kind: &ServiceKind) -> String {
+    use ServiceKind as Kind;
+
     match kind {
-        ServiceKind::GroupCreated => gettext("Group created"),
-        ServiceKind::TitleChanged => gettext("Name changed"),
-        ServiceKind::PhotoChanged => gettext("Picture changed"),
-        ServiceKind::PhotoRemoved => gettext("Picture removed"),
-        ServiceKind::MembersAdded => gettext("Members added"),
-        ServiceKind::MemberRemoved => gettext("Member removed"),
-        ServiceKind::MemberJoined => gettext("New member joined"),
-        ServiceKind::OwnerChanged => gettext("Owner changed"),
-        ServiceKind::GroupUpgraded => gettext("Group upgraded"),
-        ServiceKind::MessagePinned => gettext("Message pinned"),
-        ServiceKind::ScreenshotTaken => gettext("Screenshot taken"),
-        ServiceKind::BackgroundChanged => gettext("Background changed"),
-        ServiceKind::ThemeChanged => gettext("Theme changed"),
-        ServiceKind::AutoDeleteChanged => gettext("Auto-delete timer changed"),
-        ServiceKind::ChatBoosted => gettext("Chat boosted"),
-        ServiceKind::TopicChanged => gettext("Topic changed"),
-        ServiceKind::VideoChat => gettext("Video chat"),
-        ServiceKind::ContactJoined => gettext("Joined Telegram"),
-        ServiceKind::ExpiredMedia => gettext("Expired media"),
-        ServiceKind::Gift => gettext("Gift"),
-        ServiceKind::Giveaway => gettext("Giveaway"),
-        ServiceKind::Payment => gettext("Payment"),
+        Kind::Chat(event) => short_chat_text(event),
+        Kind::Member(event) => short_member_text(event),
+        Kind::Topic(_) => gettext("Topic changed"),
+        Kind::Call(_) => gettext("Video chat"),
+        Kind::Gift(event) => short_gift_text(event),
+        Kind::Payment(event) => short_payment_text(event),
+        Kind::Post(_) => gettext("Suggested post"),
+        Kind::Bot(event) => short_bot_text(event),
+        Kind::Expired(_) => gettext("Expired media"),
+        Kind::ProfilePhotoSuggested | Kind::BirthdateSuggested => gettext("Profile suggestion"),
+        Kind::ChecklistTasksChanged | Kind::ChecklistTasksAdded { .. } => {
+            gettext("Checklist updated")
+        }
+        Kind::ProximityAlert { .. } => gettext("Proximity alert"),
+        Kind::Custom { text } => text.clone(),
+    }
+}
+
+fn short_chat_text(event: &ChatEvent) -> String {
+    match event {
+        ChatEvent::GroupCreated { .. } => gettext("Group created"),
+        ChatEvent::TitleChanged { .. } => gettext("Name changed"),
+        ChatEvent::PhotoChanged => gettext("Picture changed"),
+        ChatEvent::PhotoRemoved => gettext("Picture removed"),
+        ChatEvent::UpgradedToSupergroup | ChatEvent::UpgradedFromGroup { .. } => {
+            gettext("Group upgraded")
+        }
+        ChatEvent::MessagePinned => gettext("Message pinned"),
+        ChatEvent::ScreenshotTaken => gettext("Screenshot taken"),
+        ChatEvent::BackgroundChanged => gettext("Background changed"),
+        ChatEvent::ThemeChanged | ChatEvent::ThemeReset => gettext("Theme changed"),
+        ChatEvent::AutoDeleteChanged { .. } => gettext("Auto-delete timer changed"),
+        ChatEvent::ChatBoosted => gettext("Chat boosted"),
+    }
+}
+
+fn short_member_text(event: &MemberEvent) -> String {
+    match event {
+        MemberEvent::MembersAdded { .. } => gettext("Members added"),
+        MemberEvent::MemberRemoved { .. } => gettext("Member removed"),
+        MemberEvent::JoinedByLink | MemberEvent::JoinedByRequest => gettext("New member joined"),
+        MemberEvent::OwnerLeft { .. } | MemberEvent::OwnerChanged { .. } => {
+            gettext("Owner changed")
+        }
+        MemberEvent::ContactJoined => gettext("Joined Telegram"),
+    }
+}
+
+fn short_gift_text(event: &GiftEvent) -> String {
+    match event {
+        GiftEvent::PremiumGifted
+        | GiftEvent::StarsGifted { .. }
+        | GiftEvent::ToncoinGifted
+        | GiftEvent::GiftSent
+        | GiftEvent::UniqueGiftSent
+        | GiftEvent::GiftRefunded
+        | GiftEvent::GiftOffer
+        | GiftEvent::GiftOfferRejected => gettext("Gift"),
+        GiftEvent::PremiumGiftCode
+        | GiftEvent::GiveawayStarted
+        | GiftEvent::Giveaway
+        | GiftEvent::GiveawayEnded { .. }
+        | GiftEvent::GiveawayStarPrize { .. } => gettext("Giveaway"),
+    }
+}
+
+fn short_payment_text(event: &PaymentEvent) -> String {
+    match event {
+        PaymentEvent::PaymentSent
+        | PaymentEvent::PaymentRefunded
+        | PaymentEvent::PaidMessagesRefunded { .. } => gettext("Payment"),
+        PaymentEvent::MessagePriceChanged { .. } | PaymentEvent::DirectMessagesDisabled => {
+            gettext("Message price changed")
+        }
+    }
+}
+
+fn short_bot_text(event: &BotEvent) -> String {
+    match event {
+        BotEvent::GameScored { .. } => gettext("Game"),
+        BotEvent::UsersShared { .. } | BotEvent::ChatShared => gettext("Chat shared"),
+        BotEvent::BotAllowed | BotEvent::WebAppDataSent { .. } | BotEvent::PassportDataSent => {
+            gettext("Bot data")
+        }
     }
 }
 

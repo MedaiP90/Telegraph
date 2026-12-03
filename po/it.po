@@ -108,130 +108,138 @@ msgid "Spoilers stay blurred until you select them."
 msgstr "Gli spoiler restano sfocati finché non li selezioni."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
+msgid "Each day starts with its date, and a bar marks the first unread message."
+msgstr "Ogni giorno inizia con la sua data, e una barra segna il primo messaggio non letto."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+msgid "Events, such as a new member or a pinned message, show as a short sentence."
+msgstr "Gli eventi, come un nuovo membro o un messaggio fissato, compaiono come una breve frase."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Photos and other content show as a short description for now."
 msgstr "Per ora le foto e gli altri contenuti appaiono come una breve descrizione."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
 msgid "Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr "Versione di sviluppo con la prima vista delle tue chat. Non puoi ancora leggere o inviare messaggi, quindi conserva un’app ufficiale di Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
 msgid "After the login, a sidebar shows your chats with their picture, last message or draft, and time."
 msgstr "Dopo l’accesso, una barra laterale mostra le tue chat con la loro immagine, l’ultimo messaggio o la bozza e l’ora."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "The list loads more chats when you scroll near its end."
 msgstr "L’elenco carica altre chat quando scorri vicino alla fine."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
 msgid "Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them."
 msgstr "Le tue cartelle di chat appaiono accanto all’elenco delle chat, o come schede in una finestra stretta, con il numero di chat non lette. Usa Ctrl+1 fino a Ctrl+9 per aprirle."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
 msgid "The archived chats are in their own list, with a count of their unread messages."
 msgstr "Le chat archiviate sono in un elenco a parte, con il numero dei loro messaggi non letti."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
 msgid "Right-click or long-press a chat, or press the Menu key, to pin, mute, archive, or mark it as read or unread."
 msgstr "Fai clic con il tasto destro o tieni premuto su una chat, oppure premi il tasto Menu, per fissarla, silenziarla, archiviarla o segnarla come letta o da leggere."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
 msgid "The same menu deletes a chat or leaves a group or channel. The application asks you to confirm first."
 msgstr "Lo stesso menu permette di eliminare una chat o di lasciare un gruppo o un canale. L’applicazione chiede prima una conferma."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
 msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
 msgstr "Ogni chat mostra i contatori di messaggi non letti, menzioni e reazioni, e i simboli per le chat silenziate e fissate."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
 msgid "A chat shows when someone types, records, or sends something in it."
 msgstr "Una chat indica quando qualcuno vi scrive, registra o invia qualcosa."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
 msgid "The picture of a private chat shows a dot while the person is online."
 msgstr "L’immagine di una chat privata mostra un punto mentre la persona è in linea."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
 msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
 msgstr "In una finestra stretta, l’applicazione mostra l’elenco delle chat o la chat, con un pulsante per tornare indietro."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
 msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr "Usa Ctrl+Tab e Ctrl+Maiusc+Tab, oppure Alt+Giù e Alt+Su, per passare alla chat successiva o precedente."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
 msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr "Prima versione di sviluppo, solo per provare l’accesso. Non puoi ancora leggere o inviare messaggi, quindi conserva un’app ufficiale di Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:80
 msgid "The application opens a window with the login steps."
 msgstr "L’applicazione apre una finestra con i passaggi per l’accesso."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:79
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:81
 msgid "The window size and the maximized state are saved."
 msgstr "La dimensione della finestra e lo stato massimizzato vengono salvati."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:80
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:82
 msgid "The main menu has the About dialog and Quit."
 msgstr "Il menu principale contiene la finestra «Informazioni» e «Esci»."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:81
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:83
 msgid "The application is available in German, Spanish, French, and Italian."
 msgstr "L’applicazione è disponibile in tedesco, spagnolo, francese e italiano."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:82
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:84
 msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr "L’applicazione avvia il client Telegram e conserva i suoi dati in una cartella privata."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:83
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:85
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr "La descrizione dell’applicazione indica che Telegraph è un’app non ufficiale che usa l’API di Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:84
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:86
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:85
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:87
 msgid "You can log in with a phone number, a login code, and a password."
 msgstr "Puoi accedere con un numero di telefono, un codice di accesso e una password."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:86
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:88
 msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
 msgstr "I nuovi utenti possono registrarsi con il proprio nome. I Termini di servizio di Telegram vengono mostrati prima della registrazione."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:87
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:89
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr "Puoi anche accedere con un codice QR che scansioni con Telegram sul tuo telefono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:88
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:90
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "La schermata del numero di telefono ha un elenco dei paesi con ricerca. Formatta il numero e trova il paese quando digiti il prefisso."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:89
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:91
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr "La schermata del codice indica dove Telegram ha inviato il codice. Può inviare un nuovo codice dopo un conto alla rovescia e ha un collegamento per correggere il numero di telefono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:90
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:92
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr "Se Telegram chiede un indirizzo e-mail, puoi inserirlo e poi inserire il codice ricevuto per e-mail. Quando Telegram lo permette, puoi reimpostare l’indirizzo e-mail."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:91
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:93
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr "La schermata della password mostra il suggerimento della password. Se hai dimenticato la password, puoi impostarne una nuova con un codice ricevuto sull’email di recupero."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:92
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:94
 msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
 msgstr "Puoi aggiungere, modificare ed eliminare server proxy (SOCKS5, HTTP e MTProto) prima di accedere. Un banner indica quando l’applicazione è in attesa della rete o si sta connettendo."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:93
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:95
 msgid "You can log out from the main menu."
 msgstr "Puoi uscire dall’account dal menu principale."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:94
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:96
 msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
 msgstr "La nuova finestra delle preferenze può raccogliere i log di debug e salvarli in una cartella per le segnalazioni di errori."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:95
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:97
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
@@ -784,175 +792,739 @@ msgid_plural "{n} people are watching animations…"
 msgstr[0] "{n} persona sta guardando animazioni…"
 msgstr[1] "{n} persone stanno guardando animazioni…"
 
-#: src/session/i18n_summary.rs:12
+#: src/session/i18n_service.rs:59
+msgid "You suggested a profile picture"
+msgstr "Hai suggerito un’immagine del profilo"
+
+#: src/session/i18n_service.rs:60
+msgid "{actor} suggested a profile picture"
+msgstr "{actor} ha suggerito un’immagine del profilo"
+
+#: src/session/i18n_service.rs:64
+msgid "You suggested a date of birth"
+msgstr "Hai suggerito una data di nascita"
+
+#: src/session/i18n_service.rs:65
+msgid "{actor} suggested a date of birth"
+msgstr "{actor} ha suggerito una data di nascita"
+
+#: src/session/i18n_service.rs:73
+msgid "You updated the checklist"
+msgstr "Hai aggiornato la lista di controllo"
+
+#: src/session/i18n_service.rs:74
+msgid "{actor} updated the checklist"
+msgstr "{actor} ha aggiornato la lista di controllo"
+
+#: src/session/i18n_service.rs:81
+msgid "You added {n} task to the checklist"
+msgid_plural "You added {n} tasks to the checklist"
+msgstr[0] "Hai aggiunto {n} attività alla lista"
+msgstr[1] "Hai aggiunto {n} attività alla lista"
+
+#: src/session/i18n_service.rs:86
+msgid "{actor} added {n} task to the checklist"
+msgid_plural "{actor} added {n} tasks to the checklist"
+msgstr[0] "{actor} ha aggiunto {n} attività alla lista"
+msgstr[1] "{actor} ha aggiunto {n} attività alla lista"
+
+#: src/session/i18n_service.rs:100
+msgid "{name} is now within {n} meter of {name2}"
+msgid_plural "{name} is now within {n} meters of {name2}"
+msgstr[0] "{name} ora è a meno di {n} metro da {name2}"
+msgstr[1] "{name} ora è a meno di {n} metri da {name2}"
+
+#: src/session/i18n_service.rs:117
+msgid "You created “{title}”"
+msgstr "Hai creato “{title}”"
+
+#: src/session/i18n_service.rs:118
+msgid "{actor} created “{title}”"
+msgstr "{actor} ha creato “{title}”"
+
+#: src/session/i18n_service.rs:122
+msgid "You changed the name to “{title}”"
+msgstr "Hai cambiato il nome in “{title}”"
+
+#: src/session/i18n_service.rs:123
+msgid "{actor} changed the name to “{title}”"
+msgstr "{actor} ha cambiato il nome in “{title}”"
+
+#: src/session/i18n_service.rs:127
+msgid "You changed the picture"
+msgstr "Hai cambiato l’immagine"
+
+#: src/session/i18n_service.rs:128
+msgid "{actor} changed the picture"
+msgstr "{actor} ha cambiato l’immagine"
+
+#: src/session/i18n_service.rs:132
+msgid "You removed the picture"
+msgstr "Hai rimosso l’immagine"
+
+#: src/session/i18n_service.rs:133
+msgid "{actor} removed the picture"
+msgstr "{actor} ha rimosso l’immagine"
+
+#: src/session/i18n_service.rs:136
+msgid "This group is now a supergroup"
+msgstr "Questo gruppo ora è un supergruppo"
+
+#: src/session/i18n_service.rs:138
+msgid "This supergroup was the group “{title}”"
+msgstr "Questo supergruppo era il gruppo “{title}”"
+
+#: src/session/i18n_service.rs:142
+msgid "You pinned a message"
+msgstr "Hai fissato un messaggio"
+
+#: src/session/i18n_service.rs:143
+msgid "{actor} pinned a message"
+msgstr "{actor} ha fissato un messaggio"
+
+#: src/session/i18n_service.rs:147
+msgid "You took a screenshot"
+msgstr "Hai fatto una schermata"
+
+#: src/session/i18n_service.rs:148
+msgid "{actor} took a screenshot"
+msgstr "{actor} ha fatto una schermata"
+
+#: src/session/i18n_service.rs:152
+msgid "You changed the background"
+msgstr "Hai cambiato lo sfondo"
+
+#: src/session/i18n_service.rs:153
+msgid "{actor} changed the background"
+msgstr "{actor} ha cambiato lo sfondo"
+
+#: src/session/i18n_service.rs:157
+msgid "You changed the theme"
+msgstr "Hai cambiato il tema"
+
+#: src/session/i18n_service.rs:158
+msgid "{actor} changed the theme"
+msgstr "{actor} ha cambiato il tema"
+
+#: src/session/i18n_service.rs:162
+msgid "You reset the theme"
+msgstr "Hai ripristinato il tema"
+
+#: src/session/i18n_service.rs:163
+msgid "{actor} reset the theme"
+msgstr "{actor} ha ripristinato il tema"
+
+#: src/session/i18n_service.rs:167
+msgid "You turned off auto-delete"
+msgstr "Hai disattivato l’eliminazione automatica"
+
+#: src/session/i18n_service.rs:168
+msgid "{actor} turned off auto-delete"
+msgstr "{actor} ha disattivato l’eliminazione automatica"
+
+#. Translators: {duration} is a time span, such as "7 days".
+#: src/session/i18n_service.rs:173
+msgid "You set the auto-delete timer to {duration}"
+msgstr "Hai impostato il timer di eliminazione automatica su {duration}"
+
+#: src/session/i18n_service.rs:174
+msgid "{actor} set the auto-delete timer to {duration}"
+msgstr "{actor} ha impostato il timer di eliminazione automatica su {duration}"
+
+#: src/session/i18n_service.rs:178
+msgid "You boosted the chat"
+msgstr "Hai potenziato la chat"
+
+#: src/session/i18n_service.rs:179
+msgid "{actor} boosted the chat"
+msgstr "{actor} ha potenziato la chat"
+
+#: src/session/i18n_service.rs:186
+msgid "You left"
+msgstr "Hai lasciato la chat"
+
+#: src/session/i18n_service.rs:186
+msgid "{actor} left"
+msgstr "{actor} ha lasciato la chat"
+
+#: src/session/i18n_service.rs:192
+msgid "You joined"
+msgstr "Ti sei unito alla chat"
+
+#: src/session/i18n_service.rs:192
+msgid "{actor} joined"
+msgstr "{actor} si è unito alla chat"
+
+#: src/session/i18n_service.rs:195
+msgid "You added {members}"
+msgstr "Hai aggiunto {members}"
+
+#: src/session/i18n_service.rs:196
+msgid "{actor} added {members}"
+msgstr "{actor} ha aggiunto {members}"
+
+#: src/session/i18n_service.rs:200
+msgid "You joined with an invite link"
+msgstr "Ti sei unito con un link di invito"
+
+#: src/session/i18n_service.rs:201
+msgid "{actor} joined with an invite link"
+msgstr "{actor} si è unito con un link di invito"
+
+#: src/session/i18n_service.rs:205
+msgid "Your request to join was approved"
+msgstr "La tua richiesta di accesso è stata approvata"
+
+#: src/session/i18n_service.rs:206
+msgid "{actor} joined after a request"
+msgstr "{actor} si è unito dopo una richiesta"
+
+#: src/session/i18n_service.rs:211
+msgid "You removed {member}"
+msgstr "Hai rimosso {member}"
+
+#: src/session/i18n_service.rs:212
+msgid "{actor} removed {member}"
+msgstr "{actor} ha rimosso {member}"
+
+#: src/session/i18n_service.rs:217
+msgid "You left. {member} is the new owner"
+msgstr "Hai lasciato la chat. Ora la proprietà è di {member}"
+
+#: src/session/i18n_service.rs:218
+msgid "{actor} left. {member} is the new owner"
+msgstr "{actor} ha lasciato la chat. Ora la proprietà è di {member}"
+
+#: src/session/i18n_service.rs:222
+msgid "You made {member} the new owner"
+msgstr "Hai trasferito la proprietà a {member}"
+
+#: src/session/i18n_service.rs:223
+msgid "{actor} made {member} the new owner"
+msgstr "{actor} ha trasferito la proprietà a {member}"
+
+#: src/session/i18n_service.rs:227
+msgid "You joined Telegram"
+msgstr "Ti sei unito a Telegram"
+
+#: src/session/i18n_service.rs:228
+msgid "{actor} joined Telegram"
+msgstr "{actor} si è unito a Telegram"
+
+#: src/session/i18n_service.rs:237
+msgid "You created the topic “{title}”"
+msgstr "Hai creato l’argomento “{title}”"
+
+#: src/session/i18n_service.rs:238
+msgid "{actor} created the topic “{title}”"
+msgstr "{actor} ha creato l’argomento “{title}”"
+
+#: src/session/i18n_service.rs:242
+msgid "You renamed the topic to “{title}”"
+msgstr "Hai rinominato l’argomento in “{title}”"
+
+#: src/session/i18n_service.rs:243
+msgid "{actor} renamed the topic to “{title}”"
+msgstr "{actor} ha rinominato l’argomento in “{title}”"
+
+#: src/session/i18n_service.rs:247
+msgid "You changed the topic icon"
+msgstr "Hai cambiato l’icona dell’argomento"
+
+#: src/session/i18n_service.rs:248
+msgid "{actor} changed the topic icon"
+msgstr "{actor} ha cambiato l’icona dell’argomento"
+
+#: src/session/i18n_service.rs:252
+msgid "You closed the topic"
+msgstr "Hai chiuso l’argomento"
+
+#: src/session/i18n_service.rs:253
+msgid "{actor} closed the topic"
+msgstr "{actor} ha chiuso l’argomento"
+
+#: src/session/i18n_service.rs:257
+msgid "You reopened the topic"
+msgstr "Hai riaperto l’argomento"
+
+#: src/session/i18n_service.rs:258
+msgid "{actor} reopened the topic"
+msgstr "{actor} ha riaperto l’argomento"
+
+#: src/session/i18n_service.rs:262
+msgid "You hid the topic"
+msgstr "Hai nascosto l’argomento"
+
+#: src/session/i18n_service.rs:263
+msgid "{actor} hid the topic"
+msgstr "{actor} ha nascosto l’argomento"
+
+#: src/session/i18n_service.rs:267
+msgid "You showed the topic again"
+msgstr "Hai mostrato di nuovo l’argomento"
+
+#: src/session/i18n_service.rs:268
+msgid "{actor} showed the topic again"
+msgstr "{actor} ha mostrato di nuovo l’argomento"
+
+#: src/session/i18n_service.rs:277
+msgid "You scheduled a video chat"
+msgstr "Hai programmato una videochat"
+
+#: src/session/i18n_service.rs:278
+msgid "{actor} scheduled a video chat"
+msgstr "{actor} ha programmato una videochat"
+
+#: src/session/i18n_service.rs:282
+msgid "You started a video chat"
+msgstr "Hai avviato una videochat"
+
+#: src/session/i18n_service.rs:283
+msgid "{actor} started a video chat"
+msgstr "{actor} ha avviato una videochat"
+
+#: src/session/i18n_service.rs:287
+msgid "You ended the video chat"
+msgstr "Hai terminato la videochat"
+
+#: src/session/i18n_service.rs:288
+msgid "{actor} ended the video chat"
+msgstr "{actor} ha terminato la videochat"
+
+#: src/session/i18n_service.rs:292
+msgid "You invited {members} to the video chat"
+msgstr "Hai invitato {members} alla videochat"
+
+#: src/session/i18n_service.rs:293
+msgid "{actor} invited {members} to the video chat"
+msgstr "{actor} ha invitato {members} alla videochat"
+
+#: src/session/i18n_service.rs:296
+msgid "Group call"
+msgstr "Chiamata di gruppo"
+
+#: src/session/i18n_service.rs:297
+msgid "Missed group call"
+msgstr "Chiamata di gruppo persa"
+
+#: src/session/i18n_service.rs:304
+msgid "You gave Telegram Premium as a gift"
+msgstr "Hai regalato Telegram Premium"
+
+#: src/session/i18n_service.rs:305
+msgid "{actor} gave Telegram Premium as a gift"
+msgstr "{actor} ha regalato Telegram Premium"
+
+#: src/session/i18n_service.rs:308
+msgid "Telegram Premium gift code"
+msgstr "Codice regalo di Telegram Premium"
+
+#: src/session/i18n_service.rs:310
+msgid "You started a giveaway"
+msgstr "Hai avviato un giveaway"
+
+#: src/session/i18n_service.rs:311
+msgid "{actor} started a giveaway"
+msgstr "{actor} ha avviato un giveaway"
+
+#: src/session/i18n_service.rs:314 src/session/i18n_summary.rs:131
+msgid "Giveaway"
+msgstr "Giveaway"
+
+#: src/session/i18n_service.rs:317
+msgid "A giveaway ended with {n} winner"
+msgid_plural "A giveaway ended with {n} winners"
+msgstr[0] "Un giveaway si è concluso con {n} vincitore"
+msgstr[1] "Un giveaway si è concluso con {n} vincitori"
+
+#: src/session/i18n_service.rs:325
+msgid "Giveaway prize: {n} star"
+msgid_plural "Giveaway prize: {n} stars"
+msgstr[0] "Premio del giveaway: {n} stella"
+msgstr[1] "Premio del giveaway: {n} stelle"
+
+#: src/session/i18n_service.rs:333
+msgid "You sent a gift of {n} star"
+msgid_plural "You sent a gift of {n} stars"
+msgstr[0] "Hai regalato {n} stella"
+msgstr[1] "Hai regalato {n} stelle"
+
+#: src/session/i18n_service.rs:338
+msgid "{actor} sent a gift of {n} star"
+msgid_plural "{actor} sent a gift of {n} stars"
+msgstr[0] "{actor} ha regalato {n} stella"
+msgstr[1] "{actor} ha regalato {n} stelle"
+
+#: src/session/i18n_service.rs:345
+msgid "You sent a gift of Toncoin"
+msgstr "Hai regalato Toncoin"
+
+#: src/session/i18n_service.rs:346
+msgid "{actor} sent a gift of Toncoin"
+msgstr "{actor} ha regalato Toncoin"
+
+#: src/session/i18n_service.rs:350
+msgid "You sent a gift"
+msgstr "Hai inviato un regalo"
+
+#: src/session/i18n_service.rs:351
+msgid "{actor} sent a gift"
+msgstr "{actor} ha inviato un regalo"
+
+#: src/session/i18n_service.rs:355
+msgid "You sent a unique gift"
+msgstr "Hai inviato un regalo unico"
+
+#: src/session/i18n_service.rs:356
+msgid "{actor} sent a unique gift"
+msgstr "{actor} ha inviato un regalo unico"
+
+#: src/session/i18n_service.rs:359
+msgid "A gift was refunded"
+msgstr "Un regalo è stato rimborsato"
+
+#: src/session/i18n_service.rs:361
+msgid "You made an offer for a gift"
+msgstr "Hai fatto un’offerta per un regalo"
+
+#: src/session/i18n_service.rs:362
+msgid "{actor} made an offer for a gift"
+msgstr "{actor} ha fatto un’offerta per un regalo"
+
+#: src/session/i18n_service.rs:365
+msgid "An offer for a gift was not accepted"
+msgstr "Un’offerta per un regalo non è stata accettata"
+
+#: src/session/i18n_service.rs:372
+msgid "You made a payment"
+msgstr "Hai effettuato un pagamento"
+
+#: src/session/i18n_service.rs:373
+msgid "{actor} made a payment"
+msgstr "{actor} ha effettuato un pagamento"
+
+#: src/session/i18n_service.rs:376
+msgid "A payment was refunded"
+msgstr "Un pagamento è stato rimborsato"
+
+#: src/session/i18n_service.rs:379
+msgid "{n} star was refunded for paid messages"
+msgid_plural "{n} stars were refunded for paid messages"
+msgstr[0] "{n} stella rimborsata per i messaggi a pagamento"
+msgstr[1] "{n} stelle rimborsate per i messaggi a pagamento"
+
+#: src/session/i18n_service.rs:385
+msgid "Messages are now free"
+msgstr "Ora i messaggi sono gratuiti"
+
+#: src/session/i18n_service.rs:388
+msgid "A message now costs {n} star"
+msgid_plural "A message now costs {n} stars"
+msgstr[0] "Ora un messaggio costa {n} stella"
+msgstr[1] "Ora un messaggio costa {n} stelle"
+
+#: src/session/i18n_service.rs:394
+msgid "Direct messages are now off"
+msgstr "Ora i messaggi diretti sono disattivati"
+
+#: src/session/i18n_service.rs:400
+msgid "A suggested post could not be approved"
+msgstr "Non è stato possibile approvare un post suggerito"
+
+#: src/session/i18n_service.rs:401
+msgid "A suggested post was approved"
+msgstr "Un post suggerito è stato approvato"
+
+#: src/session/i18n_service.rs:402
+msgid "A suggested post was declined"
+msgstr "Un post suggerito è stato rifiutato"
+
+#: src/session/i18n_service.rs:403
+msgid "A suggested post was paid"
+msgstr "Un post suggerito è stato pagato"
+
+#: src/session/i18n_service.rs:404
+msgid "The payment of a suggested post was refunded"
+msgstr "Il pagamento di un post suggerito è stato rimborsato"
+
+#: src/session/i18n_service.rs:413
+msgid "You scored {n} point"
+msgid_plural "You scored {n} points"
+msgstr[0] "Hai ottenuto {n} punto"
+msgstr[1] "Hai ottenuto {n} punti"
+
+#: src/session/i18n_service.rs:415
+msgid "{actor} scored {n} point"
+msgid_plural "{actor} scored {n} points"
+msgstr[0] "{actor} ha ottenuto {n} punto"
+msgstr[1] "{actor} ha ottenuto {n} punti"
+
+#: src/session/i18n_service.rs:425
+msgid "You shared {n} user"
+msgid_plural "You shared {n} users"
+msgstr[0] "Hai condiviso {n} utente"
+msgstr[1] "Hai condiviso {n} utenti"
+
+#: src/session/i18n_service.rs:427
+msgid "{actor} shared {n} user"
+msgid_plural "{actor} shared {n} users"
+msgstr[0] "{actor} ha condiviso {n} utente"
+msgstr[1] "{actor} ha condiviso {n} utenti"
+
+#: src/session/i18n_service.rs:435
+msgid "You shared a chat"
+msgstr "Hai condiviso una chat"
+
+#: src/session/i18n_service.rs:436
+msgid "{actor} shared a chat"
+msgstr "{actor} ha condiviso una chat"
+
+#: src/session/i18n_service.rs:439
+msgid "The bot can now send you messages"
+msgstr "Ora il bot può inviarti messaggi"
+
+#. Translators: {button} is the text of a button of a bot.
+#: src/session/i18n_service.rs:442
+msgid "Data from “{button}” was sent to the bot"
+msgstr "I dati di “{button}” sono stati inviati al bot"
+
+#: src/session/i18n_service.rs:445
+msgid "Telegram Passport data was sent"
+msgstr "Sono stati inviati dati di Telegram Passport"
+
+#: src/session/i18n_service.rs:451
+msgid "The photo expired"
+msgstr "La foto è scaduta"
+
+#: src/session/i18n_service.rs:452
+msgid "The video expired"
+msgstr "Il video è scaduto"
+
+#: src/session/i18n_service.rs:453
+msgid "The video message expired"
+msgstr "Il videomessaggio è scaduto"
+
+#: src/session/i18n_service.rs:454
+msgid "The voice message expired"
+msgstr "Il messaggio vocale è scaduto"
+
+#: src/session/i18n_service.rs:492
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} secondo"
+msgstr[1] "{n} secondi"
+
+#: src/session/i18n_service.rs:493
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuto"
+msgstr[1] "{n} minuti"
+
+#: src/session/i18n_service.rs:494
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} ora"
+msgstr[1] "{n} ore"
+
+#: src/session/i18n_service.rs:495
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} giorno"
+msgstr[1] "{n} giorni"
+
+#: src/session/i18n_summary.rs:14
 msgid "Photo"
 msgstr "Foto"
 
-#: src/session/i18n_summary.rs:13
+#: src/session/i18n_summary.rs:15
 msgid "Video"
 msgstr "Video"
 
-#: src/session/i18n_summary.rs:14
+#: src/session/i18n_summary.rs:16
 msgid "Voice message"
 msgstr "Messaggio vocale"
 
-#: src/session/i18n_summary.rs:15
+#: src/session/i18n_summary.rs:17
 msgid "Video message"
 msgstr "Videomessaggio"
 
-#: src/session/i18n_summary.rs:16
+#: src/session/i18n_summary.rs:18
 msgid "Sticker"
 msgstr "Sticker"
 
 #. Translators: an animated picture without sound.
-#: src/session/i18n_summary.rs:18
+#: src/session/i18n_summary.rs:20
 msgid "GIF"
 msgstr "GIF"
 
-#: src/session/i18n_summary.rs:19
+#: src/session/i18n_summary.rs:21
 msgid "File"
 msgstr "File"
 
-#: src/session/i18n_summary.rs:20
+#: src/session/i18n_summary.rs:22
 msgid "Audio"
 msgstr "Audio"
 
-#: src/session/i18n_summary.rs:21
+#: src/session/i18n_summary.rs:23
 msgid "Location"
 msgstr "Posizione"
 
-#: src/session/i18n_summary.rs:22
+#: src/session/i18n_summary.rs:24
 msgid "Contact"
 msgstr "Contatto"
 
-#: src/session/i18n_summary.rs:23
+#: src/session/i18n_summary.rs:25
 msgid "Poll"
 msgstr "Sondaggio"
 
-#: src/session/i18n_summary.rs:25
+#: src/session/i18n_summary.rs:27 src/session/i18n_summary.rs:148
 msgid "Game"
 msgstr "Gioco"
 
-#: src/session/i18n_summary.rs:26
+#: src/session/i18n_summary.rs:28
 msgid "Invoice"
 msgstr "Fattura"
 
-#: src/session/i18n_summary.rs:29
+#: src/session/i18n_summary.rs:31
 msgid "Unsupported message"
 msgstr "Messaggio non supportato"
 
 #. Translators: {kind} is a content type, such as "Photo". {detail} is its caption or name.
-#: src/session/i18n_summary.rs:39
+#: src/session/i18n_summary.rs:41
 msgid "{kind}, {detail}"
 msgstr "{kind}, {detail}"
 
-#: src/session/i18n_summary.rs:54
+#: src/session/i18n_summary.rs:56
 msgid "Voice call"
 msgstr "Chiamata vocale"
 
-#: src/session/i18n_summary.rs:55
+#: src/session/i18n_summary.rs:57
 msgid "Video call"
 msgstr "Videochiamata"
 
-#: src/session/i18n_summary.rs:56
+#: src/session/i18n_summary.rs:58
 msgid "Cancelled call"
 msgstr "Chiamata annullata"
 
-#: src/session/i18n_summary.rs:57
+#: src/session/i18n_summary.rs:59
 msgid "Missed call"
 msgstr "Chiamata persa"
 
-#: src/session/i18n_summary.rs:58
+#: src/session/i18n_summary.rs:60
 msgid "Missed video call"
 msgstr "Videochiamata persa"
 
-#: src/session/i18n_summary.rs:64
-msgid "Group created"
-msgstr "Gruppo creato"
-
-#: src/session/i18n_summary.rs:65
-msgid "Name changed"
-msgstr "Nome modificato"
-
-#: src/session/i18n_summary.rs:66
-msgid "Picture changed"
-msgstr "Immagine modificata"
-
-#: src/session/i18n_summary.rs:67
-msgid "Picture removed"
-msgstr "Immagine rimossa"
-
-#: src/session/i18n_summary.rs:68
-msgid "Members added"
-msgstr "Membri aggiunti"
-
-#: src/session/i18n_summary.rs:69
-msgid "Member removed"
-msgstr "Membro rimosso"
-
-#: src/session/i18n_summary.rs:70
-msgid "New member joined"
-msgstr "Si è unito un nuovo membro"
-
 #: src/session/i18n_summary.rs:71
-msgid "Owner changed"
-msgstr "Proprietario modificato"
-
-#: src/session/i18n_summary.rs:72
-msgid "Group upgraded"
-msgstr "Gruppo aggiornato"
-
-#: src/session/i18n_summary.rs:73
-msgid "Message pinned"
-msgstr "Messaggio fissato"
-
-#: src/session/i18n_summary.rs:74
-msgid "Screenshot taken"
-msgstr "Schermata acquisita"
-
-#: src/session/i18n_summary.rs:75
-msgid "Background changed"
-msgstr "Sfondo modificato"
-
-#: src/session/i18n_summary.rs:76
-msgid "Theme changed"
-msgstr "Tema modificato"
-
-#: src/session/i18n_summary.rs:77
-msgid "Auto-delete timer changed"
-msgstr "Timer di autoeliminazione modificato"
-
-#: src/session/i18n_summary.rs:78
-msgid "Chat boosted"
-msgstr "Chat potenziata"
-
-#: src/session/i18n_summary.rs:79
 msgid "Topic changed"
 msgstr "Argomento modificato"
 
-#: src/session/i18n_summary.rs:80
+#: src/session/i18n_summary.rs:72
 msgid "Video chat"
 msgstr "Chat video"
 
-#: src/session/i18n_summary.rs:81
-msgid "Joined Telegram"
-msgstr "Si è unito a Telegram"
+#: src/session/i18n_summary.rs:75
+msgid "Suggested post"
+msgstr "Post suggerito"
 
-#: src/session/i18n_summary.rs:82
+#: src/session/i18n_summary.rs:77
 msgid "Expired media"
 msgstr "Contenuto scaduto"
 
-#: src/session/i18n_summary.rs:83
+#: src/session/i18n_summary.rs:78
+msgid "Profile suggestion"
+msgstr "Suggerimento per il profilo"
+
+#: src/session/i18n_summary.rs:80
+msgid "Checklist updated"
+msgstr "Lista di controllo aggiornata"
+
+#: src/session/i18n_summary.rs:82
+msgid "Proximity alert"
+msgstr "Avviso di prossimità"
+
+#: src/session/i18n_summary.rs:89
+msgid "Group created"
+msgstr "Gruppo creato"
+
+#: src/session/i18n_summary.rs:90
+msgid "Name changed"
+msgstr "Nome modificato"
+
+#: src/session/i18n_summary.rs:91
+msgid "Picture changed"
+msgstr "Immagine modificata"
+
+#: src/session/i18n_summary.rs:92
+msgid "Picture removed"
+msgstr "Immagine rimossa"
+
+#: src/session/i18n_summary.rs:94
+msgid "Group upgraded"
+msgstr "Gruppo aggiornato"
+
+#: src/session/i18n_summary.rs:96
+msgid "Message pinned"
+msgstr "Messaggio fissato"
+
+#: src/session/i18n_summary.rs:97
+msgid "Screenshot taken"
+msgstr "Schermata acquisita"
+
+#: src/session/i18n_summary.rs:98
+msgid "Background changed"
+msgstr "Sfondo modificato"
+
+#: src/session/i18n_summary.rs:99
+msgid "Theme changed"
+msgstr "Tema modificato"
+
+#: src/session/i18n_summary.rs:100
+msgid "Auto-delete timer changed"
+msgstr "Timer di autoeliminazione modificato"
+
+#: src/session/i18n_summary.rs:101
+msgid "Chat boosted"
+msgstr "Chat potenziata"
+
+#: src/session/i18n_summary.rs:107
+msgid "Members added"
+msgstr "Membri aggiunti"
+
+#: src/session/i18n_summary.rs:108
+msgid "Member removed"
+msgstr "Membro rimosso"
+
+#: src/session/i18n_summary.rs:109
+msgid "New member joined"
+msgstr "Si è unito un nuovo membro"
+
+#: src/session/i18n_summary.rs:111
+msgid "Owner changed"
+msgstr "Proprietario modificato"
+
+#: src/session/i18n_summary.rs:113
+msgid "Joined Telegram"
+msgstr "Si è unito a Telegram"
+
+#: src/session/i18n_summary.rs:126
 msgid "Gift"
 msgstr "Regalo"
 
-#: src/session/i18n_summary.rs:84
-msgid "Giveaway"
-msgstr "Giveaway"
-
-#: src/session/i18n_summary.rs:85
+#: src/session/i18n_summary.rs:139
 msgid "Payment"
 msgstr "Pagamento"
+
+#: src/session/i18n_summary.rs:141
+msgid "Message price changed"
+msgstr "Prezzo dei messaggi cambiato"
+
+#: src/session/i18n_summary.rs:149
+msgid "Chat shared"
+msgstr "Chat condivisa"
+
+#: src/session/i18n_summary.rs:151
+msgid "Bot data"
+msgstr "Dati del bot"
 
 #: src/session/user/mod.rs:128 src/session/user/mod.rs:136
 #: src/ui/chat_row/content.rs:158
@@ -1044,7 +1616,7 @@ msgstr "{name}:"
 msgid "Saved Messages"
 msgstr "Messaggi salvati"
 
-#: src/ui/chat_row/content.rs:239 src/ui/message_row/content.rs:156
+#: src/ui/chat_row/content.rs:239 src/ui/message_row/content.rs:183
 msgid "You"
 msgstr "Tu"
 
@@ -1123,6 +1695,24 @@ msgstr "Connessione al proxy…"
 #: src/ui/connection_banner.rs:36
 msgid "Connecting…"
 msgstr "Connessione…"
+
+#: src/ui/date_separator/mod.rs:41
+msgid "Today"
+msgstr "Oggi"
+
+#: src/ui/date_separator/mod.rs:42
+msgid "Yesterday"
+msgstr "Ieri"
+
+#. Translators: a date without the year. %-e is the day, %B is the month name.
+#: src/ui/date_separator/mod.rs:45
+msgid "%-e %B"
+msgstr "%-e %B"
+
+#. Translators: a date. %-e is the day, %B is the month name, %Y is the year.
+#: src/ui/date_separator/mod.rs:47
+msgid "%-e %B %Y"
+msgstr "%-e %B %Y"
 
 #: src/ui/delivery.rs:33
 msgid "Sending"
@@ -1365,18 +1955,26 @@ msgid_plural "{n} views"
 msgstr[0] "{n} visualizzazione"
 msgstr[1] "{n} visualizzazioni"
 
-#: src/ui/message_row/content.rs:102
+#: src/ui/message_row/content.rs:105
 msgid "spoiler"
 msgstr "spoiler"
 
 #. The text goes last: it can contain a placeholder.
-#: src/ui/message_row/content.rs:105
+#: src/ui/message_row/content.rs:108
 msgid "{sender}, {time}: {text}"
 msgstr "{sender}, {time}: {text}"
 
-#: src/ui/message_row/content.rs:109
+#: src/ui/message_row/content.rs:112
 msgid "edited"
 msgstr "modificato"
+
+#: src/ui/message_row/content.rs:195
+msgid "Unsupported message. Update Telegraph to see it."
+msgstr "Messaggio non supportato. Aggiorna Telegraph per vederlo."
+
+#: src/ui/message_row/imp.rs:192
+msgid "Unread Messages"
+msgstr "Messaggi non letti"
 
 #: src/ui/preferences_dialog/mod.rs:31
 msgid "Save Logs"

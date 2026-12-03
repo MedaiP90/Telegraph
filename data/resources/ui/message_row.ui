@@ -4,29 +4,49 @@
   <template class="TelegraphMessageRow" parent="AdwBin">
     <property name="child">
       <object class="GtkBox">
-        <property name="spacing">8</property>
+        <property name="orientation">vertical</property>
         <child>
-          <!-- It keeps its width while the avatar is hidden. -->
-          <object class="GtkBox" id="avatar_column">
+          <object class="TelegraphDateSeparator" id="date_separator">
             <property name="visible">false</property>
-            <property name="width-request">32</property>
+          </object>
+        </child>
+        <child>
+          <object class="TelegraphUnreadSeparatorRow" id="unread_separator">
+            <property name="visible">false</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="message_line">
+            <property name="spacing">8</property>
             <child>
-              <object class="TelegraphAvatar" id="avatar">
-                <property name="size">32</property>
-                <property name="valign">end</property>
+              <!-- It keeps its width while the avatar is hidden. -->
+              <object class="GtkBox" id="avatar_column">
+                <property name="visible">false</property>
+                <property name="width-request">32</property>
+                <child>
+                  <object class="TelegraphAvatar" id="avatar">
+                    <property name="size">32</property>
+                    <property name="valign">end</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="hexpand">true</property>
+                <property name="layout-manager">
+                  <object class="TelegraphSideLayout"/>
+                </property>
+                <child>
+                  <object class="TelegraphMessageBubble" id="bubble"/>
+                </child>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="GtkBox">
-            <property name="hexpand">true</property>
-            <property name="layout-manager">
-              <object class="TelegraphSideLayout"/>
-            </property>
-            <child>
-              <object class="TelegraphMessageBubble" id="bubble"/>
-            </child>
+          <object class="TelegraphServiceMessageRow" id="service">
+            <property name="visible">false</property>
           </object>
         </child>
       </object>

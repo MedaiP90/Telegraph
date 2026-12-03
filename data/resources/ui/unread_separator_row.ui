@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphUnreadSeparatorRow" parent="AdwBin">
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="label" translatable="yes">Unread Messages</property>
+        <property name="wrap">true</property>
+        <style>
+          <class name="unread-separator"/>
+          <class name="caption-heading"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>

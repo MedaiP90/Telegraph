@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphServiceMessageRow" parent="AdwBin">
+    <property name="child">
+      <object class="GtkLabel" id="label">
+        <property name="halign">center</property>
+        <property name="justify">center</property>
+        <property name="wrap">true</property>
+        <property name="wrap-mode">word-char</property>
+        <style>
+          <class name="history-pill"/>
+          <class name="caption-heading"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>

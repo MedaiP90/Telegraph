@@ -5,14 +5,18 @@
 use std::cell::RefCell;
 
 use adw::subclass::prelude::*;
+use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use super::content::{AvatarSlot, RowContent};
+use super::content::{AvatarSlot, RowContent, service_line};
 use super::side_layout::SideLayout;
 use crate::session::{Chat, Message, Session};
 use crate::ui::avatar::TelegraphAvatar;
+use crate::ui::date_separator::TelegraphDateSeparator;
 use crate::ui::message_bubble::TelegraphMessageBubble;
+use crate::ui::service_message_row::TelegraphServiceMessageRow;
+use crate::ui::unread_separator_row::TelegraphUnreadSeparatorRow;
 
 #[derive(Clone, Debug)]
 struct Binding {
@@ -25,6 +29,14 @@ struct Binding {
 #[properties(wrapper_type = super::TelegraphMessageRow)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/message_row.ui")]
 pub struct TelegraphMessageRow {
+    #[template_child]
+    date_separator: TemplateChild<TelegraphDateSeparator>,
+    #[template_child]
+    unread_separator: TemplateChild<TelegraphUnreadSeparatorRow>,
+    #[template_child]
+    message_line: TemplateChild<gtk::Box>,
+    #[template_child]
+    service: TemplateChild<TelegraphServiceMessageRow>,
     #[template_child]
     avatar_column: TemplateChild<gtk::Box>,
     #[template_child]
@@ -49,6 +61,9 @@ impl ObjectSubclass for TelegraphMessageRow {
         TelegraphAvatar::ensure_type();
         TelegraphMessageBubble::ensure_type();
         SideLayout::ensure_type();
+        TelegraphDateSeparator::ensure_type();
+        TelegraphUnreadSeparatorRow::ensure_type();
+        TelegraphServiceMessageRow::ensure_type();
         klass.bind_template();
         klass.install_action("message.reveal-spoilers", None, |row, _, _| {
             row.imp().reveal_spoilers();
@@ -153,6 +168,43 @@ impl TelegraphMessageRow {
         let Some(binding) = self.bound.borrow().clone() else {
             return;
         };
+        let mut labels = self.show_separators(&binding.message);
+        let service = service_line(&binding.session, &binding.chat, &binding.message);
+        self.message_line.set_visible(service.is_none());
+        self.service.set_visible(service.is_some());
+        labels.push(match service {
+            Some(text) => self.show_service(text),
+            None => self.show_bubble(&binding),
+        });
+        self.accessible_text.replace(labels.join(", "));
+        self.obj().notify_accessible_text();
+    }
+
+    /// Returns the texts of the visible separators.
+    fn show_separators(&self, message: &Message) -> Vec<String> {
+        let mut labels = Vec::new();
+        self.date_separator.set_visible(message.starts_day());
+        if message.starts_day() {
+            labels.push(self.date_separator.set_date(message.date()));
+        }
+        self.unread_separator.set_visible(message.starts_unread());
+        if message.starts_unread() {
+            labels.push(gettext("Unread Messages"));
+        }
+        labels
+    }
+
+    /// Returns what a screen reader reads for the service message.
+    fn show_service(&self, text: String) -> String {
+        self.service.set_text(&text);
+        // The widget can come from a message with an avatar.
+        self.avatar.set_item(None::<glib::Object>);
+        self.obj().add_css_class("starts-group");
+        text
+    }
+
+    /// Returns what a screen reader reads for the message.
+    fn show_bubble(&self, binding: &Binding) -> String {
         let content = RowContent::of(&binding.chat, &binding.message, binding.session.my_id());
         self.show_avatar(content.avatar, &binding.message);
         self.show_side(&content);
@@ -160,8 +212,7 @@ impl TelegraphMessageRow {
         let label = content.accessible_label();
         self.bubble
             .update_property(&[gtk::accessible::Property::Label(&label)]);
-        self.accessible_text.replace(label);
-        self.obj().notify_accessible_text();
+        label
     }
 
     fn show_avatar(&self, slot: AvatarSlot, message: &Message) {

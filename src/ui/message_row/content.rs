@@ -6,10 +6,13 @@ use gettextrs::gettext;
 use gtk::glib;
 use gtk::prelude::*;
 use telegraph_core::{
-    Block, MessageContentData, MessageData, SendState, Span, plain_text, to_blocks,
+    Block, MessageContentData, MessageData, MessageSender, SendState, Span, Summary, plain_text,
+    to_blocks,
 };
 
-use crate::session::{Chat, ChatType, Message, MessageGroupPosition, User, summary_text};
+use crate::session::{
+    Actor, Chat, ChatType, Message, MessageGroupPosition, Session, User, service_text, summary_text,
+};
 use crate::ui::chat_row::{chat_title, clock_time};
 use crate::ui::delivery::Delivery;
 use crate::ui::message_bubble::BubbleContent;
@@ -116,6 +119,30 @@ impl RowContent {
     }
 }
 
+/// Returns the sentence of a service message. `None` for a message with a bubble.
+pub(super) fn service_line(session: &Session, chat: &Chat, message: &Message) -> Option<String> {
+    let data = message.data();
+    let MessageContentData::Unsupported(Summary::Service(kind)) = &data.content else {
+        return None;
+    };
+    // ponytail: the row does not follow a name change of a user that the sentence names.
+    let name_of = |sender| match sender {
+        MessageSender::User(id) => session
+            .user(id)
+            .map_or_else(String::new, |user| user.display_name()),
+        MessageSender::Chat(id) => session
+            .chat(id)
+            .map_or_else(String::new, |chat| chat.title()),
+    };
+    let actor = Actor {
+        sender: data.sender,
+        // A channel does things in its own name, also for its administrators.
+        is_own: data.is_outgoing && !ChatFacts::of(chat, session.my_id()).is_channel,
+        name_of: &name_of,
+    };
+    Some(service_text(kind, &actor))
+}
+
 /// Returns the bubble values that come from the message itself. The sender, the side,
 /// and the group place keep their defaults.
 fn message_values(data: &MessageData, chat: &Chat, facts: ChatFacts) -> BubbleContent {
@@ -162,13 +189,17 @@ fn author(
 }
 
 fn blocks(data: &MessageData) -> Vec<Block> {
-    match &data.content {
-        MessageContentData::Text(text) => to_blocks(text),
-        MessageContentData::Unsupported(summary) => vec![Block::Paragraph(vec![Span {
-            text: summary_text(summary, data.is_outgoing),
-            ..Span::default()
-        }])],
-    }
+    let text = match &data.content {
+        MessageContentData::Text(text) => return to_blocks(text),
+        MessageContentData::Unsupported(Summary::Unsupported) => {
+            gettext("Unsupported message. Update Telegraph to see it.")
+        }
+        MessageContentData::Unsupported(summary) => summary_text(summary, data.is_outgoing),
+    };
+    vec![Block::Paragraph(vec![Span {
+        text,
+        ..Span::default()
+    }])]
 }
 
 /// `peer_reads` is `false` if the chat can only tell if the message was sent at all.
