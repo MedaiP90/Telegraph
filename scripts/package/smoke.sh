@@ -9,6 +9,8 @@ usage="usage: $0 <package-file> <image>"
 package=$(realpath "${1:?$usage}")
 image=${2:?$usage}
 engine=${CONTAINER_ENGINE:-$(command -v podman || command -v docker)}
+# GitHub artifacts drop the executable bit. The container mount is read-only, so set it here.
+if [[ $package == *.AppImage ]]; then chmod +x "$package"; fi
 
 # The package manager resolves the runtime dependencies. Only the test tools are extra.
 # An AppImage also needs the host libraries that it does not bundle (graphics and fonts).
