@@ -4,6 +4,7 @@
 
 mod imp;
 mod open_state;
+mod read_batch;
 mod replies;
 mod store;
 #[cfg(test)]
@@ -23,6 +24,7 @@ use telegraph_core::{
 
 use super::{Chat, Message};
 use imp::{Loading, SenderResolver};
+use read_batch::BATCH_DELAY;
 pub use store::HistoryStore;
 
 glib::wrapper! {
@@ -64,7 +66,25 @@ impl MessageHistory {
 
     /// Tells `TDLib` that no view shows the chat. Call it when the page hides.
     pub fn close_chat(&self) {
-        self.imp().open_state.close(self.chat().id());
+        let viewed_ids = self.imp().read_batch.borrow_mut().take();
+        self.imp().open_state.close(self.chat().id(), viewed_ids);
+    }
+
+    /// Marks messages that the user sees as read. One request goes for many calls.
+    pub fn view_messages(&self, ids: impl IntoIterator<Item = i64>) {
+        if !self.imp().read_batch.borrow_mut().add(ids) {
+            return;
+        }
+        let history = self.downgrade();
+        glib::timeout_add_local_once(BATCH_DELAY, move || {
+            if let Some(history) = history.upgrade() {
+                let ids = history.imp().read_batch.borrow_mut().take();
+                // `close_chat` can take the batch before the delay ends.
+                if !ids.is_empty() {
+                    history.imp().open_state.view(history.chat().id(), ids);
+                }
+            }
+        });
     }
 
     /// Replaces the window with the last page of the chat.

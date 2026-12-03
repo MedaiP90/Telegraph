@@ -56,6 +56,7 @@
           <li>Older and newer messages load as you scroll.</li>
           <li>Messages that did not load offline load when the connection returns.</li>
           <li>A chat with unread messages opens at the first one.</li>
+          <li>Messages, mentions, and reactions that you see in the active window are marked as read.</li>
           <li>A button with the unread count takes you to the newest message. You can also press Ctrl+End.</li>
           <li>The view stays at the bottom for new messages, and does not move while you read older ones.</li>
           <li>After a jump to a message, the message is highlighted.</li>

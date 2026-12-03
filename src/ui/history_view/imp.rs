@@ -9,7 +9,10 @@ use adw::subclass::prelude::*;
 use gettextrs::ngettext;
 use gtk::{CompositeTemplate, gio, glib};
 
-use super::scroll::{ScrollState, ScrollTracker, Target, Viewport, is_near_end, is_near_start};
+use super::scroll::{
+    ScrollState, ScrollTracker, Target, VIEWED_FRACTION, Viewport, is_near_end, is_near_start,
+    visible_fraction,
+};
 use crate::session::{Chat, ConnectionState, Message, MessageHistory, Session};
 use crate::ui::chat_row::unread_badge;
 use crate::ui::message_row::TelegraphMessageRow;
@@ -44,6 +47,8 @@ pub struct TelegraphHistoryView {
     shown: RefCell<Option<Shown>>,
     unread_handler: RefCell<Option<glib::SignalHandlerId>>,
     connection_handler: RefCell<Option<glib::SignalHandlerId>>,
+    /// The window of the view and its `is-active` handler, while the view is realized.
+    focus_handler: RefCell<Option<(gtk::Window, glib::SignalHandlerId)>>,
     tracker: RefCell<ScrollTracker>,
     /// Where the view goes when the messages are there.
     target: Cell<Option<Target>>,
@@ -109,7 +114,25 @@ impl ObjectImpl for TelegraphHistoryView {
     }
 }
 
-impl WidgetImpl for TelegraphHistoryView {}
+impl WidgetImpl for TelegraphHistoryView {
+    fn realize(&self) {
+        self.parent_realize();
+        self.watch_focus();
+    }
+
+    fn unrealize(&self) {
+        if let Some((window, handler)) = self.focus_handler.take() {
+            window.disconnect(handler);
+        }
+        self.parent_unrealize();
+    }
+
+    /// A narrow window shows the page again: its rows are now visible.
+    fn map(&self) {
+        self.parent_map();
+        self.queue_update();
+    }
+}
 impl BinImpl for TelegraphHistoryView {}
 
 #[gtk::template_callbacks]
@@ -198,6 +221,24 @@ impl TelegraphHistoryView {
             shown.session.disconnect(handler);
         }
         shown.history.close_chat();
+    }
+
+    /// Checks the visible rows again when the window becomes active.
+    fn watch_focus(&self) {
+        let Some(window) = self.window() else {
+            return;
+        };
+        let view = self.obj().downgrade();
+        let handler = window.connect_is_active_notify(move |_| {
+            if let Some(view) = view.upgrade() {
+                view.imp().queue_update();
+            }
+        });
+        self.focus_handler.replace(Some((window, handler)));
+    }
+
+    fn window(&self) -> Option<gtk::Window> {
+        self.obj().root().and_downcast()
     }
 
     /// The handlers of the history end with it. The others need a disconnect.
@@ -438,12 +479,27 @@ impl TelegraphHistoryView {
         if self.tracker.borrow().state() != ScrollState::Loading {
             self.load_edges(&shown);
         }
+        self.mark_viewed(&shown);
+    }
+
+    /// Reads the messages in view, if the user can see them: the window is active and
+    /// the view does not move by itself. A hidden page has no mapped rows.
+    fn mark_viewed(&self, shown: &Shown) {
+        let is_active = self.window().is_some_and(|window| window.is_active());
+        if !is_active || !self.tracker.borrow().is_settled() {
+            return;
+        }
+        let ids = self
+            .rows()
+            .filter(|(row, _)| self.visible_part(row) >= VIEWED_FRACTION)
+            .map(|(_, message)| message.id());
+        shown.history.view_messages(ids);
     }
 
     fn load_edges(&self, shown: &Shown) {
         let positions: Vec<u32> = self
             .rows()
-            .filter(|(row, _)| self.is_in_view(row))
+            .filter(|(row, _)| self.visible_part(row) > 0.0)
             .filter_map(|(_, message)| shown.history.position_of(message.id()))
             .collect();
         let (Some(&first), Some(&last)) = (positions.iter().min(), positions.iter().max()) else {
@@ -464,13 +520,16 @@ impl TelegraphHistoryView {
             .filter_map(|row| row.message().map(|message| (row, message)))
     }
 
-    /// The list keeps rows outside the view too.
-    fn is_in_view(&self, row: &TelegraphMessageRow) -> bool {
-        let height = f64::from(self.list_view.height());
-        row.is_mapped()
-            && row.compute_bounds(&*self.list_view).is_some_and(|bounds| {
-                f64::from(bounds.y()) < height && f64::from(bounds.y() + bounds.height()) > 0.0
-            })
+    /// Returns the part of the row that is in view. The list keeps rows outside the view
+    /// too.
+    fn visible_part(&self, row: &TelegraphMessageRow) -> f32 {
+        if !row.is_mapped() {
+            return 0.0;
+        }
+        let view = self.list_view.compute_bounds(&*self.list_view);
+        row.compute_bounds(&*self.list_view)
+            .zip(view)
+            .map_or(0.0, |(row, view)| visible_fraction(&row, &view))
     }
 
     fn viewport(&self) -> Viewport {

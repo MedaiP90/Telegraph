@@ -2,12 +2,16 @@
 
 //! The scroll rules of the history. They use no widgets.
 
+use gtk::graphene;
+
 /// A page loads when a visible row is nearer to an end of the window than this.
 const EDGE_ITEMS: u32 = 15;
 /// Pixels above the end that still count as the bottom.
 const BOTTOM_TOLERANCE: f64 = 8.0;
 /// A jump to the bottom is animated up to this number of view heights.
 const ANIMATED_PAGES: f64 = 2.0;
+/// The user saw a message if this part of its row is in view.
+pub(super) const VIEWED_FRACTION: f32 = 0.5;
 
 /// What the view knows about its position.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -34,6 +38,11 @@ impl ScrollTracker {
         self.state
     }
 
+    /// Returns `true` if the view does not move by itself.
+    pub(super) fn is_settled(&self) -> bool {
+        self.state != ScrollState::Loading && self.pending_scrolls == 0
+    }
+
     /// Starts an open or a jump. Pending scrolls do not count any more.
     pub(super) fn load(&mut self) {
         *self = Self::default();
@@ -50,7 +59,7 @@ impl ScrollTracker {
 
     /// Records a new position. Ignored while the view itself moves.
     pub(super) fn scrolled(&mut self, is_at_bottom: bool) {
-        if self.state != ScrollState::Loading && self.pending_scrolls == 0 {
+        if self.is_settled() {
             self.settle(is_at_bottom);
         }
     }
@@ -126,6 +135,18 @@ impl Target {
             Self::Bottom
         }
     }
+}
+
+/// Returns the part of the row that is in the view, from 0 to 1. A row that is taller
+/// than the view counts against the view height, so that it can be seen in full.
+pub(super) fn visible_fraction(row: &graphene::Rect, view: &graphene::Rect) -> f32 {
+    let full = row.height().min(view.height());
+    if full <= 0.0 {
+        return 0.0;
+    }
+    let top = row.y().max(view.y());
+    let bottom = (row.y() + row.height()).min(view.y() + view.height());
+    ((bottom - top) / full).clamp(0.0, 1.0)
 }
 
 /// Returns `true` if the older page must load.
@@ -208,6 +229,34 @@ mod tests {
         assert!(!viewport(800.0).is_at_bottom());
         assert!(viewport(700.0).is_near_bottom());
         assert!(!viewport(699.0).is_near_bottom());
+    }
+
+    fn fraction(row_top: f32, row_height: f32) -> f32 {
+        let row = graphene::Rect::new(0.0, row_top, 50.0, row_height);
+        visible_fraction(&row, &graphene::Rect::new(0.0, 0.0, 50.0, 100.0))
+    }
+
+    #[test]
+    fn a_row_inside_the_view_is_fully_visible() {
+        assert!((fraction(10.0, 20.0) - 1.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_row_over_an_edge_is_partly_visible() {
+        assert!((fraction(-10.0, 40.0) - 0.75).abs() < f32::EPSILON);
+        assert!((fraction(90.0, 40.0) - 0.25).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_row_outside_the_view_or_without_height_is_not_visible() {
+        assert!(fraction(-40.0, 20.0) <= 0.0);
+        assert!(fraction(120.0, 20.0) <= 0.0);
+        assert!(fraction(10.0, 0.0) <= 0.0);
+    }
+
+    #[test]
+    fn a_tall_row_that_fills_the_view_is_fully_visible() {
+        assert!((fraction(-100.0, 400.0) - 1.0).abs() < f32::EPSILON);
     }
 
     #[test]

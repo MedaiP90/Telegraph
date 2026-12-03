@@ -118,6 +118,19 @@ impl Client {
             .map_err(Error::from)
     }
 
+    /// Tells `TDLib` that the user saw the messages in the history of the chat. `TDLib`
+    /// also reads their mentions and reactions. The chat must be open.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects the request.
+    pub async fn view_messages(&self, chat_id: i64, message_ids: Vec<i64>) -> Result<()> {
+        let source = Some(enums::MessageSource::ChatHistory);
+        functions::view_messages(chat_id, message_ids, source, false, self.id())
+            .await
+            .map_err(Error::from)
+    }
+
     /// Makes `TDLib` load the full information of a group or channel. The answer comes
     /// as updates, so it is not returned. A private chat needs nothing.
     ///

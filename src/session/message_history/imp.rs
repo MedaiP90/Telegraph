@@ -15,6 +15,7 @@ use gtk::{gio, glib};
 use telegraph_core::{MessageData, MessageSender};
 
 use super::open_state::OpenState;
+use super::read_batch::ReadBatch;
 use super::window::MessageWindow;
 use crate::session::{Chat, Message};
 
@@ -63,6 +64,7 @@ pub struct MessageHistory {
     /// Changes when the window is cleared. An answer for an old window is dropped.
     pub(super) generation: Cell<u32>,
     pub(super) open_state: OpenState,
+    pub(super) read_batch: RefCell<ReadBatch>,
 }
 
 #[glib::object_subclass]
