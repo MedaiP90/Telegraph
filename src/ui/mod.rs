@@ -6,6 +6,7 @@ pub mod login;
 pub mod preferences_dialog;
 pub mod window;
 
+mod avatar;
 mod connection_banner;
 mod page_session;
 mod primary_menu_button;

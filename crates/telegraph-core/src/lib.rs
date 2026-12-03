@@ -9,6 +9,7 @@ pub mod authorization;
 pub mod client;
 pub mod countries;
 pub mod error;
+pub mod files;
 pub mod log;
 pub mod markup;
 pub mod model;
@@ -32,6 +33,7 @@ pub use countries::{
     locale_region, national_part, normalize_phone_number, typed_part,
 };
 pub use error::{Error, Result};
+pub use files::FileData;
 pub use markup::pango_markup;
 pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,

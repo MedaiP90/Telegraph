@@ -16,12 +16,14 @@ use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
     AuthorizationState as AuthorizationData, AuthorizationStateKind, ChatListId, Client, CodeInfo,
-    Runtime, TdlibParameters,
+    FileData, Runtime, TdlibParameters,
 };
 
 use super::info_store::InfoStore;
 use crate::config;
-use crate::session::{AuthorizationState, ChatStore, ConnectionState};
+use crate::session::store::Store;
+use crate::session::texture_cache::TextureCache;
+use crate::session::{AuthorizationState, ChatStore, ConnectionState, TelegraphFile};
 
 /// Directory of all accounts, below the data directory of the application.
 const ACCOUNTS_DIR: &str = "accounts";
@@ -56,6 +58,10 @@ pub struct Session {
     pub(super) info: InfoStore,
     /// Chats and chat lists of the account.
     pub(super) chats: ChatStore,
+    /// Files of the account.
+    files: Store<TelegraphFile>,
+    /// Decoded images of the files.
+    pub(super) textures: TextureCache,
 }
 
 #[glib::object_subclass]
@@ -126,6 +132,8 @@ impl Session {
     fn restart_client(&self) {
         self.chats.clear();
         self.info.clear();
+        self.files.clear();
+        self.textures.clear();
         self.start_client();
         self.update_authorization_state(AuthorizationState::WaitParameters);
         self.obj().start();
@@ -135,6 +143,16 @@ impl Session {
     fn update_authorization_state(&self, state: AuthorizationState) {
         self.authorization_state.set(state);
         self.obj().notify_authorization_state();
+    }
+
+    /// Returns the file of the ID. An unknown ID gives an empty file that `TDLib` data fills.
+    pub(super) fn file(&self, id: i32) -> TelegraphFile {
+        self.files.get_or_insert_with(i64::from(id), || {
+            TelegraphFile::new(FileData {
+                id,
+                ..FileData::default()
+            })
+        })
     }
 
     pub(super) fn code_info(&self) -> Option<CodeInfo> {
@@ -170,6 +188,10 @@ impl Session {
             return;
         };
         match update {
+            Update::File(change) => {
+                let data = FileData::from(change.file);
+                self.file(data.id).apply(data);
+            }
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
             }

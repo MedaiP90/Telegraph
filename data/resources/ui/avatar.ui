@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphAvatar" parent="AdwBin">
+    <child>
+      <object class="AdwAvatar" id="avatar">
+        <property name="show-initials">true</property>
+      </object>
+    </child>
+  </template>
+</interface>

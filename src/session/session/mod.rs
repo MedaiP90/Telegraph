@@ -7,14 +7,14 @@ mod info_store;
 
 use std::time::Duration;
 
-use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
+use gtk::{gdk, glib};
 use telegraph_core::{
     AuthorizationState as AuthorizationData, ChatListId, Client, CodeInfo, Runtime,
 };
 
-use super::{Chat, ChatListModel, User};
+use super::{Chat, ChatListModel, TelegraphFile, User};
 
 /// Time that `close` waits for `TDLib` to report that the client is closed.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -68,6 +68,32 @@ impl Session {
     /// Returns the sorted model of a chat list. Each call gives the same object.
     pub fn chat_list(&self, id: ChatListId) -> ChatListModel {
         self.imp().chats.list(id)
+    }
+
+    /// Returns the user ID of the account. 0 until `TDLib` sends it.
+    pub fn my_id(&self) -> i64 {
+        self.imp().info.my_id()
+    }
+
+    /// Returns the ID of the chat that has the replies to the account. 0 until `TDLib` sends it.
+    pub fn replies_chat_id(&self) -> i64 {
+        self.imp().info.replies_chat_id()
+    }
+
+    /// Returns the file with the ID. Each call gives the same object.
+    pub fn file(&self, id: i32) -> TelegraphFile {
+        self.imp().file(id)
+    }
+
+    /// Returns the image of the file, if it is already decoded.
+    pub fn cached_texture(&self, file_id: i32) -> Option<gdk::Texture> {
+        self.imp().textures.get(file_id)
+    }
+
+    /// Decodes the image of a downloaded file off the main thread. `None` if it cannot load.
+    pub async fn load_texture(&self, file: &TelegraphFile) -> Option<gdk::Texture> {
+        let path = file.local_path().into();
+        self.imp().textures.load(file.id(), path).await
     }
 
     /// Starts the task that applies the updates of the client. A second call does nothing.

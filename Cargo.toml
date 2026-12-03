@@ -18,6 +18,7 @@ gio = "0.22"
 # `user_state_dir` needs GLib 2.72.
 glib = { version = "0.22", features = ["v2_72"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
+lru = "0.19"
 # Property-based tests. `std` only: no fork and no timeout support.
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Only the encoder: no image or SVG output (D-039).
@@ -60,6 +61,7 @@ gettext-rs.workspace = true
 gio.workspace = true
 glib.workspace = true
 gtk.workspace = true
+lru.workspace = true
 telegraph-core.workspace = true
 tracing.workspace = true
 tracing-appender.workspace = true

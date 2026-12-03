@@ -16,6 +16,8 @@ use crate::session::{BasicGroup, SecretChat, Supergroup, User};
 
 /// Name of the `TDLib` option that has the user ID of the account.
 const MY_ID_OPTION: &str = "my_id";
+/// Name of the `TDLib` option that has the ID of the replies chat.
+const REPLIES_CHAT_ID_OPTION: &str = "replies_bot_chat_id";
 
 #[derive(Debug, Default)]
 pub(super) struct InfoStore {
@@ -25,6 +27,8 @@ pub(super) struct InfoStore {
     secret_chats: Store<SecretChat>,
     /// User ID of the account. 0 until `TDLib` sends it.
     my_id: Cell<i64>,
+    /// ID of the chat with the replies to the account. 0 until `TDLib` sends it.
+    replies_chat_id: Cell<i64>,
 }
 
 impl InfoStore {
@@ -43,10 +47,10 @@ impl InfoStore {
             Update::Supergroup(change) => self.apply_supergroup(change.supergroup.into()),
             Update::SecretChat(change) => self.apply_secret_chat(change.secret_chat.into()),
             Update::Option(option) if option.name == MY_ID_OPTION => {
-                self.my_id.set(match option.value {
-                    enums::OptionValue::Integer(integer) => integer.value,
-                    _ => 0,
-                });
+                self.my_id.set(integer_value(&option.value));
+            }
+            Update::Option(option) if option.name == REPLIES_CHAT_ID_OPTION => {
+                self.replies_chat_id.set(integer_value(&option.value));
             }
             other => return Some(other),
         }
@@ -110,6 +114,14 @@ impl InfoStore {
         }
     }
 
+    pub(super) fn my_id(&self) -> i64 {
+        self.my_id.get()
+    }
+
+    pub(super) fn replies_chat_id(&self) -> i64 {
+        self.replies_chat_id.get()
+    }
+
     /// Returns the user of the account. `None` until `TDLib` sends it.
     pub(super) fn me(&self) -> Option<User> {
         self.user(self.my_id.get())
@@ -122,6 +134,7 @@ impl InfoStore {
         self.supergroups.clear();
         self.secret_chats.clear();
         self.my_id.set(0);
+        self.replies_chat_id.set(0);
     }
 
     /// Logs how many objects the store has. It logs no user data.
@@ -173,6 +186,14 @@ impl InfoStore {
                     .get_or_insert_with(id, || SecretChat::new(data));
             }
         }
+    }
+}
+
+/// Returns the number of an integer option. 0 for an option without a value.
+fn integer_value(value: &enums::OptionValue) -> i64 {
+    match value {
+        enums::OptionValue::Integer(integer) => integer.value,
+        _ => 0,
     }
 }
 

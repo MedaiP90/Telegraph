@@ -3,6 +3,7 @@
 <gresources>
   <gresource prefix="/io/github/MedaiP90/Telegraph">
     <file preprocess="xml-stripblanks">ui/window.ui</file>
+    <file preprocess="xml-stripblanks">ui/avatar.ui</file>
     <file preprocess="xml-stripblanks">ui/primary_menu_button.ui</file>
     <file preprocess="xml-stripblanks">ui/preferences_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/proxy_dialog/proxy_dialog.ui</file>
@@ -22,6 +23,7 @@
     <file preprocess="xml-stripblanks">ui/login/registration_page.ui</file>
     <file preprocess="xml-stripblanks">ui/login/terms_dialog.ui</file>
     <file>style.css</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/ghost-symbolic.svg</file>
     <file alias="io.github.MedaiP90.Telegraph.metainfo.xml">@APP_ID@.metainfo.xml</file>
     <file alias="icons/scalable/apps/@APP_ID@.svg">../icons/hicolor/scalable/apps/io.github.MedaiP90.Telegraph.svg</file>
     <file alias="icons/symbolic/apps/@APP_ID@-symbolic.svg">../icons/hicolor/symbolic/apps/io.github.MedaiP90.Telegraph-symbolic.svg</file>

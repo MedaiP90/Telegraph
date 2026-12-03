@@ -453,7 +453,7 @@ msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] "Troppi tentativi. Riprova tra {count} secondo."
 msgstr[1] "Troppi tentativi. Riprova tra {count} secondi."
 
-#: src/session/user/mod.rs:126
+#: src/session/user/mod.rs:122
 msgid "Deleted Account"
 msgstr "Account eliminato"
 
