@@ -21,6 +21,7 @@ tracing.workspace = true
 tdlib-rs = { workspace = true, features = ["download-tdlib", "static"] }
 
 [dev-dependencies]
+proptest.workspace = true
 # Builds `TDLib` values that have no `Default` in the tests.
 serde_json = "1"
 tracing-subscriber.workspace = true

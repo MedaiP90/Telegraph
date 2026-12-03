@@ -10,9 +10,11 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use telegraph_core::{AuthorizationState as AuthorizationData, Client, CodeInfo, Runtime};
+use telegraph_core::{
+    AuthorizationState as AuthorizationData, ChatListId, Client, CodeInfo, Runtime,
+};
 
-use super::User;
+use super::{Chat, ChatListModel, User};
 
 /// Time that `close` waits for `TDLib` to report that the client is closed.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -56,6 +58,16 @@ impl Session {
     /// Returns the user of the account. `None` until `TDLib` sends it.
     pub fn me(&self) -> Option<User> {
         self.imp().info.me()
+    }
+
+    /// Returns the chat with the ID, if `TDLib` sent it.
+    pub fn chat(&self, id: i64) -> Option<Chat> {
+        self.imp().chats.chat(id)
+    }
+
+    /// Returns the sorted model of a chat list. Each call gives the same object.
+    pub fn chat_list(&self, id: ChatListId) -> ChatListModel {
+        self.imp().chats.list(id)
     }
 
     /// Starts the task that applies the updates of the client. A second call does nothing.

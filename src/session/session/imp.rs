@@ -11,17 +11,17 @@ use std::path::{Path, PathBuf};
 use async_channel::Receiver;
 use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
-use gtk::prelude::NetworkMonitorExt;
+use gtk::prelude::{ListModelExt, NetworkMonitorExt};
 use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, enums};
 use telegraph_core::{
-    AuthorizationState as AuthorizationData, AuthorizationStateKind, Client, CodeInfo, Runtime,
-    TdlibParameters,
+    AuthorizationState as AuthorizationData, AuthorizationStateKind, ChatListId, Client, CodeInfo,
+    Runtime, TdlibParameters,
 };
 
 use super::info_store::InfoStore;
 use crate::config;
-use crate::session::{AuthorizationState, ConnectionState};
+use crate::session::{AuthorizationState, ChatStore, ConnectionState};
 
 /// Directory of all accounts, below the data directory of the application.
 const ACCOUNTS_DIR: &str = "accounts";
@@ -54,6 +54,8 @@ pub struct Session {
     authorization_data: RefCell<Option<AuthorizationData>>,
     /// Users and groups of the account.
     pub(super) info: InfoStore,
+    /// Chats and chat lists of the account.
+    pub(super) chats: ChatStore,
 }
 
 #[glib::object_subclass]
@@ -122,6 +124,7 @@ impl Session {
 
     /// Replaces the closed client. A closed `TDLib` client accepts no more requests.
     fn restart_client(&self) {
+        self.chats.clear();
         self.info.clear();
         self.start_client();
         self.update_authorization_state(AuthorizationState::WaitParameters);
@@ -162,6 +165,10 @@ impl Session {
         let Some(update) = self.info.handle_update(update) else {
             return;
         };
+        let related_object = |kind| self.info.related_object(kind);
+        let Some(update) = self.chats.handle_update(update, related_object) else {
+            return;
+        };
         match update {
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
@@ -171,6 +178,12 @@ impl Session {
                 // `Ready` comes after `TDLib` sends the pending updates.
                 if state == ConnectionState::Ready {
                     self.info.log_counts();
+                    tracing::debug!(
+                        chats = self.chats.len(),
+                        main_list = self.chats.list(ChatListId::Main).n_items(),
+                        archive_list = self.chats.list(ChatListId::Archive).n_items(),
+                        "chat store"
+                    );
                 }
                 self.connection_state.set(state);
                 self.obj().notify_connection_state();

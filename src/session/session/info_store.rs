@@ -4,8 +4,12 @@
 
 use std::cell::Cell;
 
+use gtk::glib;
+use gtk::prelude::*;
 use telegraph_core::tdlib::{Update, enums};
-use telegraph_core::{BasicGroupData, SecretChatData, SupergroupData, UserData, UserStatus};
+use telegraph_core::{
+    BasicGroupData, ChatKind, SecretChatData, SupergroupData, UserData, UserStatus,
+};
 
 use crate::session::store::Store;
 use crate::session::{BasicGroup, SecretChat, Supergroup, User};
@@ -62,6 +66,48 @@ impl InfoStore {
                 ..UserData::default()
             })
         })
+    }
+
+    /// Returns the user or group of a chat. An unknown ID gets a placeholder.
+    pub(super) fn related_object(&self, kind: ChatKind) -> glib::Object {
+        match kind {
+            ChatKind::Private { user_id } => self.user_or_placeholder(user_id).upcast(),
+            ChatKind::BasicGroup { basic_group_id: id } => self
+                .basic_groups
+                .get_or_insert_with(id, || {
+                    BasicGroup::new(BasicGroupData {
+                        id,
+                        ..BasicGroupData::default()
+                    })
+                })
+                .upcast(),
+            ChatKind::Supergroup {
+                supergroup_id: id,
+                is_channel,
+            } => self
+                .supergroups
+                .get_or_insert_with(id, || {
+                    Supergroup::new(SupergroupData {
+                        id,
+                        is_channel,
+                        ..SupergroupData::default()
+                    })
+                })
+                .upcast(),
+            ChatKind::Secret {
+                secret_chat_id,
+                user_id,
+            } => self
+                .secret_chats
+                .get_or_insert_with(i64::from(secret_chat_id), || {
+                    SecretChat::new(SecretChatData {
+                        id: secret_chat_id,
+                        user_id,
+                        ..SecretChatData::default()
+                    })
+                })
+                .upcast(),
+        }
     }
 
     /// Returns the user of the account. `None` until `TDLib` sends it.

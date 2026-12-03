@@ -2,5 +2,7 @@
 
 //! Plain value structs that the application model applies to its objects.
 
+pub mod chat;
+pub mod chat_list;
 pub mod group;
 pub mod user;

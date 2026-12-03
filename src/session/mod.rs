@@ -4,10 +4,14 @@
 
 mod authorization_state;
 mod basic_group;
+mod chat;
+mod chat_list_model;
+mod chat_store;
 mod connection_state;
 mod country;
 mod error_message;
 mod member_status;
+mod message_preview;
 mod notify;
 mod secret_chat;
 #[expect(clippy::module_inception, reason = "the layout of the task spec")]
@@ -19,10 +23,14 @@ mod user;
 
 pub use authorization_state::AuthorizationState;
 pub use basic_group::BasicGroup;
+pub use chat::Chat;
+pub use chat_list_model::ChatListModel;
+pub use chat_store::ChatStore;
 pub use connection_state::ConnectionState;
 pub use country::{Country, default_country, load_countries, look_up_number};
 pub use error_message::user_message;
 pub use member_status::MemberStatus;
+pub use message_preview::MessagePreview;
 pub use secret_chat::SecretChat;
 pub use session::Session;
 pub use session_manager::SessionManager;

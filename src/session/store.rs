@@ -28,6 +28,11 @@ impl<T: Clone> Store<T> {
         self.0.borrow_mut().entry(id).or_insert_with(create).clone()
     }
 
+    /// Returns all objects, in no special order.
+    pub(super) fn values(&self) -> Vec<T> {
+        self.0.borrow().values().cloned().collect()
+    }
+
     pub(super) fn len(&self) -> usize {
         self.0.borrow().len()
     }

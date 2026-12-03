@@ -18,6 +18,8 @@ gio = "0.22"
 # `user_state_dir` needs GLib 2.72.
 glib = { version = "0.22", features = ["v2_72"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
+# Property-based tests. `std` only: no fork and no timeout support.
+proptest = { version = "1", default-features = false, features = ["std"] }
 # Only the encoder: no image or SVG output (D-039).
 qrcode = { version = "0.14", default-features = false }
 # Pinned: TDLib 1.8.61 with prebuilt Linux x86_64 and aarch64 assets (D-026).
