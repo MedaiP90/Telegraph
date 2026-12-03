@@ -1044,7 +1044,7 @@ msgstr "{name}:"
 msgid "Saved Messages"
 msgstr "Messaggi salvati"
 
-#: src/ui/chat_row/content.rs:239 src/ui/message_row/content.rs:155
+#: src/ui/chat_row/content.rs:239 src/ui/message_row/content.rs:156
 msgid "You"
 msgstr "Tu"
 
@@ -1166,18 +1166,18 @@ msgstr "_Annulla"
 msgid "_Open"
 msgstr "_Apri"
 
-#: src/ui/formatted_text/mod.rs:143
+#
+#: src/ui/formatted_text/mod.rs:157
+msgid "Copy Code"
+msgstr "Copia codice"
+
+#: src/ui/formatted_text/quote.rs:69
 msgid "Show Less"
 msgstr "Mostra meno"
 
-#: src/ui/formatted_text/mod.rs:145
+#: src/ui/formatted_text/quote.rs:71
 msgid "Show More"
 msgstr "Mostra altro"
-
-#
-#: src/ui/formatted_text/mod.rs:169
-msgid "Copy Code"
-msgstr "Copia codice"
 
 #: src/ui/login/code_page/text.rs:62
 msgid "We sent the code to the Telegram app on your other device."
@@ -1359,22 +1359,22 @@ msgstr "Scansiona il codice QR"
 msgid "Telegram Premium Required"
 msgstr "Serve Telegram Premium"
 
-#: src/ui/message_bubble/imp.rs:95
+#: src/ui/message_bubble/imp.rs:98
 msgid "{n} view"
 msgid_plural "{n} views"
 msgstr[0] "{n} visualizzazione"
 msgstr[1] "{n} visualizzazioni"
 
-#: src/ui/message_row/content.rs:101
+#: src/ui/message_row/content.rs:102
 msgid "spoiler"
 msgstr "spoiler"
 
 #. The text goes last: it can contain a placeholder.
-#: src/ui/message_row/content.rs:104
+#: src/ui/message_row/content.rs:105
 msgid "{sender}, {time}: {text}"
 msgstr "{sender}, {time}: {text}"
 
-#: src/ui/message_row/content.rs:108
+#: src/ui/message_row/content.rs:109
 msgid "edited"
 msgstr "modificato"
 

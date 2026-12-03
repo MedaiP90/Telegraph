@@ -19,6 +19,8 @@ pub(super) struct BubbleContent {
     pub(super) sender: Option<(String, &'static str)>,
     pub(super) blocks: Vec<Block>,
     pub(super) spoilers_revealed: bool,
+    /// One bit for each expandable quote.
+    pub(super) expanded_quotes: u64,
     pub(super) edited: bool,
     /// Signature of the author of a channel post. Can be empty.
     pub(super) signature: String,

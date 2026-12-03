@@ -53,6 +53,15 @@ impl ObjectSubclass for TelegraphMessageRow {
         klass.install_action("message.reveal-spoilers", None, |row, _, _| {
             row.imp().reveal_spoilers();
         });
+        klass.install_action(
+            "message.set-quote-expanded",
+            Some(glib::VariantTy::new("(ub)").expect("the type string is valid")),
+            |row, _, parameter| {
+                if let Some((index, expanded)) = parameter.and_then(glib::Variant::get) {
+                    row.imp().set_quote_expanded(index, expanded);
+                }
+            },
+        );
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -94,11 +103,22 @@ impl TelegraphMessageRow {
     }
 
     fn reveal_spoilers(&self) {
-        // The handler of the message borrows the binding again.
-        let message = self.bound.borrow().as_ref().map(|b| b.message.clone());
-        if let Some(message) = message {
+        if let Some(message) = self.bound_message() {
             message.set_spoilers_revealed(true);
         }
+    }
+
+    fn set_quote_expanded(&self, index: u32, expanded: bool) {
+        let (Some(message), Some(bit)) = (self.bound_message(), 1_u64.checked_shl(index)) else {
+            return;
+        };
+        let others = message.expanded_quotes() & !bit;
+        message.set_expanded_quotes(if expanded { others | bit } else { others });
+    }
+
+    /// Returns a copy: the handlers of the message borrow the binding again.
+    fn bound_message(&self) -> Option<Message> {
+        self.bound.borrow().as_ref().map(|b| b.message.clone())
     }
 
     fn watch(&self, chat: &Chat, message: &Message) {

@@ -86,6 +86,7 @@ impl RowContent {
             is_outgoing,
             group,
             spoilers_revealed: message.spoilers_revealed(),
+            expanded_quotes: message.expanded_quotes(),
             ..message_values(&data, chat, facts)
         };
         Self {

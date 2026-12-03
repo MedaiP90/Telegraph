@@ -8,16 +8,13 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, pango};
 
-use super::wrapped_layout;
-
 /// Space below a line for its underline, in pixels.
 const UNDERLINE_SPACE: i32 = 2;
 /// A blur of this radius makes text of the normal size unreadable.
 const BLUR_RADIUS: f64 = 12.0;
 
 glib::wrapper! {
-    /// Shows one `GtkLabel`. It blurs the byte ranges of its text that are hidden, and it
-    /// can show only the first lines.
+    /// Shows one `GtkLabel` and blurs the byte ranges of its text that are hidden.
     pub struct SpoilerLabel(ObjectSubclass<imp::SpoilerLabel>)
         @extends gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
@@ -32,28 +29,10 @@ impl SpoilerLabel {
         widget
     }
 
-    /// Shows only the first lines of the label. `None` shows all of them.
-    pub fn set_max_lines(&self, lines: Option<usize>) {
-        self.imp().max_lines.set(lines);
-        self.queue_resize();
-    }
-
     /// Returns the label that the widget shows.
     pub fn label(&self) -> Option<gtk::Label> {
         self.first_child().and_downcast()
     }
-}
-
-/// Returns the height of the first lines of the label at the width.
-fn lines_height(label: &gtk::Label, width: i32, lines: usize) -> i32 {
-    let mut iter = wrapped_layout(label, width).iter();
-    for _ in 1..lines {
-        if !iter.next_line() {
-            break;
-        }
-    }
-    let (_, bottom) = iter.line_yrange();
-    (bottom + pango::SCALE - 1) / pango::SCALE
 }
 
 /// Returns the areas of the widget that cover the hidden text, one or more per line.
@@ -121,19 +100,18 @@ fn join(areas: impl IntoIterator<Item = Area>) -> Vec<Area> {
 }
 
 mod imp {
-    use std::cell::{Cell, RefCell};
+    use std::cell::RefCell;
     use std::ops::Range;
 
     use gtk::prelude::*;
     use gtk::subclass::prelude::*;
     use gtk::{gdk, glib, graphene, gsk};
 
-    use super::{BLUR_RADIUS, hidden_areas, lines_height};
+    use super::{BLUR_RADIUS, hidden_areas};
 
     #[derive(Debug, Default)]
     pub struct SpoilerLabel {
         pub(super) hidden: RefCell<Vec<Range<usize>>>,
-        pub(super) max_lines: Cell<Option<usize>>,
     }
 
     #[glib::object_subclass]
@@ -141,15 +119,13 @@ mod imp {
         const NAME: &'static str = "TelegraphSpoilerLabel";
         type Type = super::SpoilerLabel;
         type ParentType = gtk::Widget;
+
+        fn class_init(klass: &mut Self::Class) {
+            klass.set_layout_manager_type::<gtk::BinLayout>();
+        }
     }
 
     impl ObjectImpl for SpoilerLabel {
-        fn constructed(&self) {
-            self.parent_constructed();
-            // The label can be higher than the widget.
-            self.obj().set_overflow(gtk::Overflow::Hidden);
-        }
-
         fn dispose(&self) {
             if let Some(label) = self.obj().first_child() {
                 label.unparent();
@@ -158,32 +134,6 @@ mod imp {
     }
 
     impl WidgetImpl for SpoilerLabel {
-        fn request_mode(&self) -> gtk::SizeRequestMode {
-            gtk::SizeRequestMode::HeightForWidth
-        }
-
-        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
-            let Some(label) = self.obj().label() else {
-                return (0, 0, -1, -1);
-            };
-            let (minimum, natural, ..) = label.measure(orientation, for_size);
-            match self.max_lines.get() {
-                Some(lines) if orientation == gtk::Orientation::Vertical => {
-                    let height = lines_height(&label, for_size, lines).min(natural);
-                    (height, height, -1, -1)
-                }
-                _ => (minimum, natural, -1, -1),
-            }
-        }
-
-        fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
-            let Some(label) = self.obj().label() else {
-                return;
-            };
-            let (_, full, ..) = label.measure(gtk::Orientation::Vertical, width);
-            label.size_allocate(&gtk::Allocation::new(0, 0, width, full.max(height)), -1);
-        }
-
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let widget = self.obj();
             let Some(label) = widget.label() else {

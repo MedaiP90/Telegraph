@@ -9,10 +9,14 @@ use gtk::glib;
 use gtk::prelude::*;
 use telegraph_core::Block;
 
+use super::quote::Quote;
+
 #[derive(Debug, Default)]
 pub struct TelegraphFormattedText {
     /// The blocks and the spoiler state that the widgets show.
     pub(super) shown: RefCell<(Vec<Block>, bool)>,
+    /// In the order of the text.
+    pub(super) expandable_quotes: RefCell<Vec<Quote>>,
 }
 
 #[glib::object_subclass]

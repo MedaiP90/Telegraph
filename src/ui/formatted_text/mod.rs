@@ -2,8 +2,10 @@
 
 //! The `TelegraphFormattedText` widget: the paragraphs, code blocks, and quotes of a text.
 
+mod clip;
 mod imp;
 mod links;
+mod quote;
 mod spoiler_label;
 
 use adw::prelude::*;
@@ -12,16 +14,14 @@ use gettextrs::gettext;
 use gtk::{glib, pango};
 use telegraph_core::{Block, Link, LinkRange, Span, to_pango_markup};
 
+use self::quote::Quote;
 use self::spoiler_label::SpoilerLabel;
-
-/// Lines of an expandable quote while it is collapsed.
-const COLLAPSED_LINES: usize = 3;
 
 glib::wrapper! {
     /// A vertical box with one widget for each block of a text.
     ///
-    /// It activates the actions `message.reveal-spoilers`, `chat.show-toast`,
-    /// `win.open-username`, and `win.open-user`.
+    /// It activates the actions `message.reveal-spoilers`, `message.set-quote-expanded`,
+    /// `chat.show-toast`, `win.open-username`, and `win.open-user`.
     pub struct TelegraphFormattedText(ObjectSubclass<imp::TelegraphFormattedText>)
         @extends gtk::Box, gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
@@ -29,24 +29,33 @@ glib::wrapper! {
 
 impl TelegraphFormattedText {
     /// Shows the blocks. Equal values keep the widgets and the selection of the user.
-    pub fn set_blocks(&self, blocks: &[Block], reveal_spoilers: bool) {
+    ///
+    /// Bit `n` of `expanded_quotes` expands the expandable quote number `n`.
+    pub fn set_blocks(&self, blocks: &[Block], reveal_spoilers: bool, expanded_quotes: u64) {
         let imp = self.imp();
         let shown = (blocks.to_vec(), reveal_spoilers);
-        if *imp.shown.borrow() == shown {
-            return;
+        if *imp.shown.borrow() != shown {
+            imp.shown.replace(shown);
+            self.build(blocks, reveal_spoilers);
         }
-        imp.shown.replace(shown);
-        while let Some(child) = self.first_child() {
-            self.remove(&child);
-        }
-        for block in blocks {
-            self.append(&self.block_widget(block, reveal_spoilers));
+        for (index, quote) in imp.expandable_quotes.borrow().iter().enumerate() {
+            quote.set_expanded(has_bit(expanded_quotes, index));
         }
     }
 
     /// Returns the label of the last block, if that block is a paragraph.
     pub fn last_paragraph(&self) -> Option<gtk::Label> {
         self.last_child().and_downcast::<SpoilerLabel>()?.label()
+    }
+
+    fn build(&self, blocks: &[Block], reveal: bool) {
+        self.imp().expandable_quotes.borrow_mut().clear();
+        while let Some(child) = self.first_child() {
+            self.remove(&child);
+        }
+        for block in blocks {
+            self.append(&self.block_widget(block, reveal));
+        }
     }
 
     fn block_widget(&self, block: &Block, reveal: bool) -> gtk::Widget {
@@ -91,33 +100,39 @@ impl TelegraphFormattedText {
         ));
     }
 
-    fn quote(&self, expandable: bool, blocks: &[Block], reveal: bool) -> gtk::Box {
-        let quote = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    fn quote(&self, expandable: bool, blocks: &[Block], reveal: bool) -> Quote {
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        for block in blocks {
+            content.append(&self.block_widget(block, reveal));
+        }
+        let quote = if expandable {
+            self.expandable_quote(&content)
+        } else {
+            Quote::new(&content)
+        };
         quote.add_css_class("quote");
-        let widgets: Vec<gtk::Widget> = blocks
-            .iter()
-            .map(|block| self.block_widget(block, reveal))
-            .collect();
-        for widget in &widgets {
-            quote.append(widget);
-        }
-        if expandable {
-            quote.append(&expand_button(widgets));
-        }
+        quote
+    }
+
+    /// The message keeps the state, so that new widgets show it again.
+    fn expandable_quote(&self, content: &gtk::Box) -> Quote {
+        let mut quotes = self.imp().expandable_quotes.borrow_mut();
+        let index = u32::try_from(quotes.len()).unwrap_or(u32::MAX);
+        let quote = Quote::expandable(content, move |quote, expanded| {
+            let state = (index, expanded).to_variant();
+            // Text outside a message has no such action. The quote then keeps its state.
+            let _ = quote.activate_action("message.set-quote-expanded", Some(&state));
+        });
+        quotes.push(quote.clone());
         quote
     }
 }
 
-/// Returns a copy of the layout of the label, wrapped at the width in pixels. -1 is no
-/// limit. The copy keeps the styles, which change the size of the text.
-pub fn wrapped_layout(label: &gtk::Label, width: i32) -> pango::Layout {
-    let layout = label.layout().copy();
-    layout.set_width(if width >= 0 {
-        width.saturating_mul(pango::SCALE)
-    } else {
-        -1
-    });
-    layout
+fn has_bit(bits: u64, index: usize) -> bool {
+    u32::try_from(index)
+        .ok()
+        .and_then(|index| bits.checked_shr(index))
+        .is_some_and(|bits| bits & 1 == 1)
 }
 
 fn text_label() -> gtk::Label {
@@ -127,33 +142,6 @@ fn text_label() -> gtk::Label {
         .xalign(0.0)
         .yalign(0.0)
         .build()
-}
-
-// ponytail: the button also shows for a quote that already fits. Hide it from the layout
-// of the paragraph if users report it.
-/// Shows only the first lines of the first block until the user asks for all of it.
-fn expand_button(widgets: Vec<gtk::Widget>) -> gtk::ToggleButton {
-    let button = gtk::ToggleButton::builder()
-        .halign(gtk::Align::Start)
-        .css_classes(["flat", "caption"])
-        .build();
-    let apply = move |button: &gtk::ToggleButton| {
-        let expanded = button.is_active();
-        button.set_label(&if expanded {
-            gettext("Show Less")
-        } else {
-            gettext("Show More")
-        });
-        for (index, widget) in widgets.iter().enumerate() {
-            widget.set_visible(expanded || index == 0);
-            if let Some(paragraph) = widget.downcast_ref::<SpoilerLabel>() {
-                paragraph.set_max_lines((!expanded).then_some(COLLAPSED_LINES));
-            }
-        }
-    };
-    apply(&button);
-    button.connect_toggled(apply);
-    button
 }
 
 fn code_block(language: &str, code: &str) -> gtk::Box {

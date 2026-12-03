@@ -5,7 +5,7 @@
 use gtk::prelude::*;
 use gtk::{glib, pango};
 
-use crate::ui::formatted_text::{TelegraphFormattedText, wrapped_layout};
+use crate::ui::formatted_text::TelegraphFormattedText;
 
 /// Space between the last word and the metadata.
 const METADATA_GAP: i32 = 12;
@@ -30,7 +30,13 @@ fn children(widget: &gtk::Widget) -> Option<(TelegraphFormattedText, gtk::Widget
 
 /// Returns the width of the last line of the text at the width. -1 for no limit.
 fn last_line_width(text: &gtk::Label, width: i32) -> i32 {
-    let layout = wrapped_layout(text, width);
+    // The copy keeps the styles, which change the width.
+    let layout = text.layout().copy();
+    layout.set_width(if width >= 0 {
+        width.saturating_mul(pango::SCALE)
+    } else {
+        -1
+    });
     layout
         .line_readonly(layout.line_count() - 1)
         .map_or(0, |line| line.pixel_extents().1.width())

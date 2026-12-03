@@ -20,7 +20,10 @@ impl TelegraphTermsDialog {
     /// Creates the dialog that only shows the terms.
     pub fn new(terms: &TermsOfService) -> Self {
         let dialog: Self = glib::Object::new();
-        dialog.imp().text.set_blocks(&to_blocks(&terms.text), false);
+        dialog
+            .imp()
+            .text
+            .set_blocks(&to_blocks(&terms.text), false, 0);
         dialog
     }
 

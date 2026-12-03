@@ -59,8 +59,11 @@ impl BoxImpl for TelegraphMessageBubble {}
 impl TelegraphMessageBubble {
     pub(super) fn show_content(&self, content: &BubbleContent) {
         self.show_sender(content.sender.as_ref());
-        self.text
-            .set_blocks(&content.blocks, content.spoilers_revealed);
+        self.text.set_blocks(
+            &content.blocks,
+            content.spoilers_revealed,
+            content.expanded_quotes,
+        );
         self.show_metadata(content);
         self.show_style(content);
     }

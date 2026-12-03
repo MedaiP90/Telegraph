@@ -61,6 +61,9 @@ pub struct Message {
     /// The user asked to see the hidden text. A new content hides it again.
     #[property(get, set)]
     spoilers_revealed: Cell<bool>,
+    /// One bit for each expandable quote that the user expanded.
+    #[property(get, set)]
+    expanded_quotes: Cell<u64>,
 }
 
 #[glib::object_subclass]
