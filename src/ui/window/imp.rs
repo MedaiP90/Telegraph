@@ -10,7 +10,7 @@ use gtk::{CompositeTemplate, gio, glib};
 
 use crate::config;
 use crate::ui::login::TelegraphLoginView;
-use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
+use crate::ui::main_view::{Step, TelegraphMainView};
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/window.ui")]
@@ -20,7 +20,7 @@ pub struct TelegraphWindow {
     #[template_child]
     pub login_view: TemplateChild<TelegraphLoginView>,
     #[template_child]
-    pub status_page: TemplateChild<adw::StatusPage>,
+    pub main_view: TemplateChild<TelegraphMainView>,
     pub settings: OnceCell<gio::Settings>,
 }
 
@@ -32,7 +32,7 @@ impl ObjectSubclass for TelegraphWindow {
 
     fn class_init(klass: &mut Self::Class) {
         TelegraphLoginView::ensure_type();
-        TelegraphPrimaryMenuButton::ensure_type();
+        TelegraphMainView::ensure_type();
         klass.bind_template();
     }
 
@@ -55,12 +55,21 @@ impl ObjectImpl for TelegraphWindow {
         let log_out = gio::ActionEntry::builder("log-out")
             .activate(|window: &super::TelegraphWindow, _, _| window.confirm_log_out())
             .build();
-        window.add_action_entries([close, proxy_settings, log_out]);
-        // `bind_session` enables it while the account is logged in.
-        window.set_log_out_enabled(false);
+        let next_chat = gio::ActionEntry::builder("next-chat")
+            .activate(|window: &super::TelegraphWindow, _, _| {
+                window.imp().main_view.select_neighbor(Step::Next);
+            })
+            .build();
+        let previous_chat = gio::ActionEntry::builder("previous-chat")
+            .activate(|window: &super::TelegraphWindow, _, _| {
+                window.imp().main_view.select_neighbor(Step::Previous);
+            })
+            .build();
+        window.add_action_entries([close, proxy_settings, log_out, next_chat, previous_chat]);
+        // `bind_session` enables them while the account is logged in.
+        window.set_account_actions_enabled(false);
 
         window.set_icon_name(Some(config::APP_ID));
-        self.status_page.set_icon_name(Some(config::APP_ID));
         if config::PROFILE == "development" {
             window.add_css_class("devel");
         }

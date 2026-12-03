@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphSidebar" parent="AdwNavigationPage">
+    <property name="title" translatable="yes">Chats</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="start">
+              <object class="TelegraphPrimaryMenuButton"/>
+            </child>
+            <!-- M8 enables the search. -->
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">system-search-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Search</property>
+                <property name="sensitive">false</property>
+              </object>
+            </child>
+            <!-- M7 enables the new message. -->
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">document-edit-symbolic</property>
+                <property name="tooltip-text" translatable="yes">New Message</property>
+                <property name="sensitive">false</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="GtkListView" id="list_view">
+                <style>
+                  <class name="navigation-sidebar"/>
+                </style>
+                <accessibility>
+                  <property name="label" translatable="yes">Chats</property>
+                </accessibility>
+                <property name="model">
+                  <object class="GtkSingleSelection" id="selection">
+                    <property name="autoselect">false</property>
+                    <property name="can-unselect">true</property>
+                    <signal name="notify::selected-item" handler="on_selected_item_changed" swapped="true"/>
+                    <signal name="items-changed" handler="on_items_changed" swapped="true"/>
+                  </object>
+                </property>
+                <!-- M2-05 replaces this title row with the chat row. -->
+                <property name="factory">
+                  <object class="GtkBuilderListItemFactory">
+                    <property name="bytes"><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="GtkListItem">
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">0</property>
+        <property name="ellipsize">end</property>
+        <property name="margin-top">12</property>
+        <property name="margin-bottom">12</property>
+        <binding name="label">
+          <lookup name="title" type="TelegraphChat">
+            <lookup name="item">GtkListItem</lookup>
+          </lookup>
+        </binding>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

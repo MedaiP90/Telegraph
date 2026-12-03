@@ -42,6 +42,8 @@ impl ApplicationImpl for TelegraphApplication {
         app.set_accels_for_action("app.quit", &["<Ctrl>q"]);
         app.set_accels_for_action("win.close", &["<Ctrl>w"]);
         app.set_accels_for_action("app.preferences", &["<Ctrl>comma"]);
+        app.set_accels_for_action("win.next-chat", &["<Ctrl>Tab", "<Alt>Down"]);
+        app.set_accels_for_action("win.previous-chat", &["<Ctrl><Shift>Tab", "<Alt>Up"]);
 
         let settings = gio::Settings::new(config::APP_ID);
         // Before the sessions start, so that the logs have the start of each client.

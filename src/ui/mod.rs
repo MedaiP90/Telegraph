@@ -8,7 +8,9 @@ pub mod window;
 
 mod avatar;
 mod connection_banner;
+mod main_view;
 mod page_session;
 mod primary_menu_button;
 mod proxy_dialog;
 mod request;
+mod sidebar;

@@ -40,6 +40,18 @@ impl From<&enums::ChatList> for ChatListId {
     }
 }
 
+impl From<ChatListId> for enums::ChatList {
+    fn from(id: ChatListId) -> Self {
+        match id {
+            ChatListId::Main => Self::Main,
+            ChatListId::Archive => Self::Archive,
+            ChatListId::Folder(chat_folder_id) => {
+                Self::Folder(types::ChatListFolder { chat_folder_id })
+            }
+        }
+    }
+}
+
 impl From<&types::ChatPosition> for ChatPosition {
     fn from(position: &types::ChatPosition) -> Self {
         Self {
@@ -201,6 +213,9 @@ mod tests {
             ChatListId::from(&enums::ChatList::Archive),
             ChatListId::Archive
         );
+        for id in [ChatListId::Main, ChatListId::Archive, ChatListId::Folder(4)] {
+            assert_eq!(ChatListId::from(&enums::ChatList::from(id)), id);
+        }
     }
 
     proptest! {

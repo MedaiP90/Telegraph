@@ -39,6 +39,16 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.2.0-alpha.1" date="2026-12-03" type="development">
+      <description>
+        <p>Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app.</p>
+        <ul>
+          <li>After the login, a sidebar shows the titles of your first chats.</li>
+          <li>On a narrow window, the application shows the chat list or the chat, with a button to go back.</li>
+          <li>Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0-alpha.1" date="2026-12-02" type="development">
       <description>
         <p>First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app.</p>

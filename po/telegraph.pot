@@ -81,78 +81,94 @@ msgid "Telegraph is an independent project. Telegram does not make or approve it
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:44
-msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
+msgid "Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "The application opens a window with the login steps."
+msgid "After the login, a sidebar shows the titles of your first chats."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
-msgid "The window size and the maximized state are saved."
+msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
-msgid "The main menu has the About dialog and Quit."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
-msgid "The application is available in German, Spanish, French, and Italian."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
-msgid "The application starts the Telegram client and keeps its data in a private folder."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
-msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
-msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
-msgid "You can log in with a phone number, a login code, and a password."
+msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
-msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
-msgstr ""
-
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
-msgid "You can also log in with a QR code that you scan with Telegram on your phone."
+msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
-msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
+msgid "The application opens a window with the login steps."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
-msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgid "The window size and the maximized state are saved."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
-msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgid "The main menu has the About dialog and Quit."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
-msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgid "The application is available in German, Spanish, French, and Italian."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
-msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
+msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
-msgid "You can log out from the main menu."
+msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
-msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
+msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
+msgid "You can log in with a phone number, a login code, and a password."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+msgid "You can also log in with a QR code that you scan with Telegram on your phone."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
+msgid "You can log out from the main menu."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
+msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr ""
 
@@ -306,6 +322,14 @@ msgstr ""
 msgid "_Agree"
 msgstr ""
 
+#: data/resources/ui/main_view.ui:27
+msgid "Chat"
+msgstr ""
+
+#: data/resources/ui/main_view.ui:38
+msgid "No Chat Selected"
+msgstr ""
+
 #: data/resources/ui/preferences_dialog.ui:9
 msgid "Troubleshooting"
 msgstr ""
@@ -399,8 +423,16 @@ msgstr ""
 msgid "_Save"
 msgstr ""
 
-#: data/resources/ui/window.ui:34
-msgid "Logged in"
+#: data/resources/ui/sidebar.ui:5 data/resources/ui/sidebar.ui:40
+msgid "Chats"
+msgstr ""
+
+#: data/resources/ui/sidebar.ui:17
+msgid "Search"
+msgstr ""
+
+#: data/resources/ui/sidebar.ui:25
+msgid "New Message"
 msgstr ""
 
 #: src/session/error_message.rs:18
@@ -598,7 +630,7 @@ msgstr ""
 msgid "Without a recovery email, you can only reset your account from another device."
 msgstr ""
 
-#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:92
+#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:104
 msgid "_Close"
 msgstr ""
 
@@ -692,18 +724,18 @@ msgstr ""
 msgid "Add Proxy"
 msgstr ""
 
-#: src/ui/window/mod.rs:70
+#: src/ui/window/mod.rs:82
 msgid "Log out of Telegraph?"
 msgstr ""
 
-#: src/ui/window/mod.rs:72
+#: src/ui/window/mod.rs:84
 msgid "Telegraph removes the data of this account from this device."
 msgstr ""
 
-#: src/ui/window/mod.rs:76
+#: src/ui/window/mod.rs:88
 msgid "_Cancel"
 msgstr ""
 
-#: src/ui/window/mod.rs:77
+#: src/ui/window/mod.rs:89
 msgid "Log _Out"
 msgstr ""

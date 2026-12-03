@@ -13,6 +13,9 @@ use crate::session::{AuthorizationState, Session};
 use crate::ui::proxy_dialog::TelegraphProxyDialog;
 use crate::ui::request::run_on_runtime;
 
+/// Actions that need a logged in account.
+const ACCOUNT_ACTIONS: [&str; 3] = ["log-out", "next-chat", "previous-chat"];
+
 /// Response IDs of the log out dialog.
 const CANCEL_RESPONSE: &str = "cancel";
 const LOG_OUT_RESPONSE: &str = "log-out";
@@ -35,6 +38,7 @@ impl TelegraphWindow {
     pub fn bind_session(&self, session: &Session) {
         let imp = self.imp();
         imp.login_view.set_session(Some(session));
+        imp.main_view.set_session(session);
         session
             .bind_property(
                 "authorization-state",
@@ -47,17 +51,25 @@ impl TelegraphWindow {
         session.connect_authorization_state_notify(glib::clone!(
             #[weak(rename_to = window)]
             self,
-            move |session| window.set_log_out_enabled(is_logged_in(session))
+            move |session| window.apply_login_state(session)
         ));
-        self.set_log_out_enabled(is_logged_in(session));
+        self.apply_login_state(session);
     }
 
-    fn set_log_out_enabled(&self, enabled: bool) {
-        if let Some(action) = self
-            .lookup_action("log-out")
-            .and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(enabled);
+    /// Enables the account actions. Without a login, no chat stays selected.
+    fn apply_login_state(&self, session: &Session) {
+        let logged_in = is_logged_in(session);
+        self.set_account_actions_enabled(logged_in);
+        if !logged_in {
+            self.imp().main_view.reset();
+        }
+    }
+
+    fn set_account_actions_enabled(&self, enabled: bool) {
+        for name in ACCOUNT_ACTIONS {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(enabled);
+            }
         }
     }
 
