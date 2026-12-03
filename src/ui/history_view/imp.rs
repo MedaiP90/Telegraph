@@ -10,8 +10,8 @@ use gettextrs::ngettext;
 use gtk::{CompositeTemplate, gio, glib};
 
 use super::scroll::{
-    ScrollState, ScrollTracker, Target, VIEWED_FRACTION, Viewport, is_near_end, is_near_start,
-    visible_fraction,
+    ScrollState, ScrollTracker, Target, VIEWED_FRACTION, Viewport, WHOLE_FRACTION, is_near_end,
+    is_near_start, visible_fraction,
 };
 use crate::session::{Chat, ConnectionState, Message, MessageHistory, Session};
 use crate::ui::chat_row::unread_badge;
@@ -263,6 +263,17 @@ impl TelegraphHistoryView {
                 }
             }
         ));
+        history.connect_sponsored_loaded(glib::clone!(
+            #[strong]
+            view,
+            move |_| {
+                if let Some(view) = view.upgrade() {
+                    // A view at the bottom shows the new part of the last row.
+                    view.imp().follow();
+                    view.imp().queue_update();
+                }
+            }
+        ));
         let handler = session.connect_connection_state_notify(glib::clone!(
             #[strong]
             view,
@@ -290,6 +301,7 @@ impl TelegraphHistoryView {
         if shown.session.connection_state() != ConnectionState::Ready {
             return;
         }
+        shown.history.retry_sponsored();
         // An empty view has no row to scroll to, so it opens the chat again.
         if self.selection.n_items() == 0 {
             self.open(Target::of_opened_chat(
@@ -479,6 +491,10 @@ impl TelegraphHistoryView {
         if self.tracker.borrow().state() != ScrollState::Loading {
             self.load_edges(&shown);
         }
+        // A view that still opens or jumps did not reach the end yet.
+        if is_at_bottom && self.tracker.borrow().is_settled() {
+            shown.history.load_sponsored(shown.session.client());
+        }
         self.mark_viewed(&shown);
     }
 
@@ -489,11 +505,20 @@ impl TelegraphHistoryView {
         if !is_active || !self.tracker.borrow().is_settled() {
             return;
         }
-        let ids = self
-            .rows()
-            .filter(|(row, _)| self.visible_part(row) >= VIEWED_FRACTION)
-            .map(|(_, message)| message.id());
-        shown.history.view_messages(ids);
+        let mut read_ids = Vec::new();
+        for (row, message) in self.rows() {
+            if self.visible_part(&row.message_area()) >= VIEWED_FRACTION {
+                read_ids.push(message.id());
+            }
+            // A sponsored message counts when its entire text is in view. Its button
+            // does not count.
+            if let Some((id, text_area)) = row.sponsored_text()
+                && self.visible_part(&text_area) >= WHOLE_FRACTION
+            {
+                shown.history.view_sponsored(id);
+            }
+        }
+        shown.history.view_messages(read_ids);
     }
 
     fn load_edges(&self, shown: &Shown) {
@@ -520,14 +545,14 @@ impl TelegraphHistoryView {
             .filter_map(|row| row.message().map(|message| (row, message)))
     }
 
-    /// Returns the part of the row that is in view. The list keeps rows outside the view
+    /// Returns the part of a row, or of a widget in it, that is in view. The list keeps rows outside the view
     /// too.
-    fn visible_part(&self, row: &TelegraphMessageRow) -> f32 {
-        if !row.is_mapped() {
+    fn visible_part(&self, part: &impl IsA<gtk::Widget>) -> f32 {
+        if !part.is_mapped() {
             return 0.0;
         }
         let view = self.list_view.compute_bounds(&*self.list_view);
-        row.compute_bounds(&*self.list_view)
+        part.compute_bounds(&*self.list_view)
             .zip(view)
             .map_or(0.0, |(row, view)| visible_fraction(&row, &view))
     }

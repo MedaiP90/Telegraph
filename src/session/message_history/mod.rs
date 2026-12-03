@@ -6,6 +6,8 @@ mod imp;
 mod open_state;
 mod read_batch;
 mod replies;
+mod sponsored_ads;
+mod sponsored_history;
 mod store;
 #[cfg(test)]
 mod tests;
@@ -68,6 +70,7 @@ impl MessageHistory {
     pub fn close_chat(&self) {
         let viewed_ids = self.imp().read_batch.borrow_mut().take();
         self.imp().open_state.close(self.chat().id(), viewed_ids);
+        self.forget_sponsored();
     }
 
     /// Marks messages that the user sees as read. One request goes for many calls.
@@ -323,12 +326,16 @@ impl MessageHistory {
         self.imp().window.borrow_mut().insert(position, run);
         self.update_layout(position..position + count + 1);
         self.items_changed(model_index(position), 0, model_index(count));
+        self.place_sponsored();
     }
 
     fn remove(&self, position: usize) -> Message {
         let message = self.imp().window.borrow_mut().remove(position);
         self.update_layout(position..position + 1);
         self.items_changed(model_index(position), 1, 0);
+        // The row that goes loses its sponsored message: the object can come back.
+        message.set_sponsored(None);
+        self.place_sponsored();
         message
     }
 
@@ -384,6 +391,7 @@ impl MessageHistory {
             if let Some(message) = self.message(old_id) {
                 message.change(|old| *old = data);
                 self.update_layout(position..position + 2);
+                self.place_sponsored();
             }
             return;
         }
@@ -427,6 +435,7 @@ impl MessageHistory {
 
     fn set_has_newer(&self, has_newer: bool) {
         if self.imp().has_newer.replace(has_newer) != has_newer {
+            self.place_sponsored();
             self.notify_has_newer();
         }
     }

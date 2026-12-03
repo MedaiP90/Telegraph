@@ -12,6 +12,7 @@ data/resources/ui/chat_header.ui
 data/resources/ui/chat_page.ui
 data/resources/ui/history_view.ui
 data/resources/ui/message_bubble.ui
+data/resources/ui/sponsored_message_row.ui
 data/resources/ui/reply_preview.ui
 data/resources/ui/unread_separator_row.ui
 src/ui/date_separator/mod.rs
@@ -26,6 +27,8 @@ src/ui/message_row/headers.rs
 src/ui/message_bubble/forward.rs
 src/ui/reply_preview/mod.rs
 src/ui/message_row/imp.rs
+src/ui/sponsored_message_row/imp.rs
+src/ui/sponsored_message_row/report.rs
 data/resources/ui/primary_menu_button.ui
 data/resources/ui/preferences_dialog.ui
 data/resources/ui/proxy_dialog/proxy_dialog.ui

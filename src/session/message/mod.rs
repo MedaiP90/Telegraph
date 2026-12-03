@@ -12,7 +12,7 @@ use gtk::subclass::prelude::*;
 use telegraph_core::tdlib::{enums, types};
 use telegraph_core::{
     GroupPosition, ItemLayout, LayoutEntry, LocalInstant, MessageContentData, MessageData,
-    SendState, Summary,
+    SendState, SponsoredData, Summary,
 };
 
 use super::local_time::local_instant;
@@ -84,6 +84,11 @@ pub enum Replied {
     },
     Deleted,
 }
+
+/// The sponsored message that shows below a message.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphSponsored", nullable)]
+pub struct Sponsored(pub SponsoredData);
 
 /// Views, forwards, replies, and reactions of a message.
 #[derive(Clone, Debug, PartialEq, glib::Boxed)]
@@ -158,6 +163,14 @@ impl Message {
         if *self.imp().replied.borrow() != replied {
             self.imp().replied.replace(replied);
             self.notify_replied();
+        }
+    }
+
+    /// Sets the sponsored message below the row. The history sets it.
+    pub fn set_sponsored(&self, sponsored: Option<Sponsored>) {
+        if *self.imp().sponsored.borrow() != sponsored {
+            self.imp().sponsored.replace(sponsored);
+            self.notify_sponsored();
         }
     }
 

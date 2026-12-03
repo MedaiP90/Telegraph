@@ -27,4 +27,5 @@ mod reply_preview;
 mod request;
 mod service_message_row;
 mod sidebar;
+mod sponsored_message_row;
 mod unread_separator_row;

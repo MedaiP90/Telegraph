@@ -16,36 +16,47 @@
           </object>
         </child>
         <child>
-          <object class="GtkBox" id="message_line">
-            <property name="spacing">8</property>
+          <object class="GtkBox" id="message_area">
+            <property name="orientation">vertical</property>
             <child>
-              <!-- It keeps its width while the avatar is hidden. -->
-              <object class="GtkBox" id="avatar_column">
-                <property name="visible">false</property>
-                <property name="width-request">32</property>
+              <object class="GtkBox" id="message_line">
+                <property name="spacing">8</property>
                 <child>
-                  <object class="TelegraphAvatar" id="avatar">
-                    <property name="size">32</property>
-                    <property name="valign">end</property>
+                  <!-- It keeps its width while the avatar is hidden. -->
+                  <object class="GtkBox" id="avatar_column">
+                    <property name="visible">false</property>
+                    <property name="width-request">32</property>
+                    <child>
+                      <object class="TelegraphAvatar" id="avatar">
+                        <property name="size">32</property>
+                        <property name="valign">end</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="hexpand">true</property>
+                    <property name="layout-manager">
+                      <object class="TelegraphSideLayout"/>
+                    </property>
+                    <child>
+                      <object class="TelegraphMessageBubble" id="bubble"/>
+                    </child>
                   </object>
                 </child>
               </object>
             </child>
             <child>
-              <object class="GtkBox">
-                <property name="hexpand">true</property>
-                <property name="layout-manager">
-                  <object class="TelegraphSideLayout"/>
-                </property>
-                <child>
-                  <object class="TelegraphMessageBubble" id="bubble"/>
-                </child>
+              <object class="TelegraphServiceMessageRow" id="service">
+                <property name="visible">false</property>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="TelegraphServiceMessageRow" id="service">
+          <!-- The row creates the sponsored message only when it needs one. -->
+          <object class="AdwBin" id="sponsored_slot">
             <property name="visible">false</property>
           </object>
         </child>

@@ -16,11 +16,14 @@ use telegraph_core::{MessageData, MessageSender};
 
 use super::open_state::OpenState;
 use super::read_batch::ReadBatch;
+use super::sponsored_ads::SponsoredAds;
 use super::window::MessageWindow;
 use crate::session::{Chat, Message};
 
 /// Signal that tells the end of a page.
 pub(super) const LOAD_FINISHED: &str = "load-finished";
+/// Signal that tells that sponsored messages arrived.
+pub(super) const SPONSORED_LOADED: &str = "sponsored-loaded";
 
 /// Returns the `User` or `Chat` object of a sender.
 pub(super) struct SenderResolver(pub(super) Box<dyn Fn(MessageSender) -> Option<glib::Object>>);
@@ -65,6 +68,7 @@ pub struct MessageHistory {
     pub(super) generation: Cell<u32>,
     pub(super) open_state: OpenState,
     pub(super) read_batch: RefCell<ReadBatch>,
+    pub(super) sponsored: RefCell<SponsoredAds>,
 }
 
 #[glib::object_subclass]
@@ -78,7 +82,12 @@ impl ObjectSubclass for MessageHistory {
 impl ObjectImpl for MessageHistory {
     fn signals() -> &'static [Signal] {
         static SIGNALS: OnceLock<Vec<Signal>> = OnceLock::new();
-        SIGNALS.get_or_init(|| vec![Signal::builder(LOAD_FINISHED).build()])
+        SIGNALS.get_or_init(|| {
+            vec![
+                Signal::builder(LOAD_FINISHED).build(),
+                Signal::builder(SPONSORED_LOADED).build(),
+            ]
+        })
     }
 
     fn dispose(&self) {

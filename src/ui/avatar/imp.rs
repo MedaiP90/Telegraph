@@ -127,12 +127,29 @@ impl TelegraphAvatar {
             (Some(session), Some(item)) => AvatarContent::of(item, special_chats(session)),
             _ => AvatarContent::default(),
         };
-        self.show_content(&content);
+        self.show_loaded_content(session.as_ref(), &content);
+    }
+
+    pub(super) fn show_named_photo(&self, session: &Session, name: &str, photo: i32) {
+        self.unwatch_item();
+        self.unwatch_file();
+        self.item.replace(None);
+        self.session.replace(Some(session.clone()));
+        let content = AvatarContent {
+            name: name.to_owned(),
+            photo,
+            ..AvatarContent::default()
+        };
+        self.show_loaded_content(Some(session), &content);
+    }
+
+    fn show_loaded_content(&self, session: Option<&Session>, content: &AvatarContent) {
+        self.show_content(content);
         self.photo.set(content.photo);
         if let Some(session) = session
             && content.photo != 0
         {
-            self.show_photo(&session, content.photo);
+            self.show_photo(session, content.photo);
         }
     }
 

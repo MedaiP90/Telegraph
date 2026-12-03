@@ -19,7 +19,8 @@ Status values: `not started`, `partial`, `done`. Each milestone release task upd
 | Message history (read only, text) | not started | M3 |
 | Formatted text, replies, forwards | not started | M3 |
 | Read marks | not started | M3 |
-| Sponsored messages in channels | not started | M3 |
+| Sponsored messages in channels | partial: media shows as a description until M5 | M3 |
+| Sponsored messages in bot chats, video ads, and search results | not started | later |
 | Composer and sending text | not started | M4 |
 | Edit, delete, reply, forward messages | not started | M4 |
 | Drafts and link previews | not started | M4 |

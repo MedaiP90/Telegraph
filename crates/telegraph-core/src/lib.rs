@@ -24,6 +24,7 @@ pub mod proxy;
 pub mod qr;
 pub mod runtime;
 pub mod service;
+pub mod sponsored;
 pub mod status;
 pub mod summary;
 pub mod text;
@@ -74,6 +75,10 @@ pub use runtime::Runtime;
 pub use service::{
     BotEvent, CallEvent, ChatEvent, ExpiredMedia, GiftEvent, MemberEvent, PaymentEvent, PostEvent,
     ServiceKind, TopicEvent, service_kind,
+};
+pub use sponsored::{
+    SponsoredData, SponsoredMessages, SponsoredReport, opens_without_confirmation, public_username,
+    sponsored_placements,
 };
 pub use status::{PeerStatus, SERVICE_NOTIFICATIONS_USER_ID, peer_status};
 pub use summary::{CallKind, Summary, message_summary, visible_text};

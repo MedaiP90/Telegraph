@@ -21,6 +21,10 @@ pub(super) fn activate(text: &TelegraphFormattedText, links: &[LinkRange], href:
     let Some(first) = matching.peek() else {
         return;
     };
+    if first.link != Link::Spoiler {
+        // Only a sponsored message has this action: it reports the click.
+        let _ = text.activate_action("message.link-activated", None);
+    }
     match &first.link {
         // Two links can have one address. Ask if one of them needs it.
         Link::Url { url, .. } => {
@@ -33,11 +37,7 @@ pub(super) fn activate(text: &TelegraphFormattedText, links: &[LinkRange], href:
                     }
                 )
             });
-            if ask {
-                confirm(text, url.clone());
-            } else {
-                launch(text, url);
-            }
+            open_url(text, url, ask);
         }
         Link::Email(_) | Link::Phone(_) => launch(text, href),
         Link::User(id) => run_action(text, "win.open-user", &id.to_variant()),
@@ -51,6 +51,15 @@ pub(super) fn activate(text: &TelegraphFormattedText, links: &[LinkRange], href:
                 let _ = text.activate_action("message.reveal-spoilers", None);
             });
         }
+    }
+}
+
+/// Opens a web address, after a question if `ask` is set.
+pub(super) fn open_url(text: &TelegraphFormattedText, url: &str, ask: bool) {
+    if ask {
+        confirm(text, url.to_owned());
+    } else {
+        launch(text, url);
     }
 }
 

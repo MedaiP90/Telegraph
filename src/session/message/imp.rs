@@ -11,7 +11,7 @@ use telegraph_core::{ItemLayout, MessageData};
 
 use super::{
     ForwardInfo, InteractionInfo, MessageContent, MessageGroupPosition, MessageSendState, Replied,
-    ReplyTo,
+    ReplyTo, Sponsored,
 };
 
 #[derive(Debug, Default, glib::Properties)]
@@ -53,6 +53,9 @@ pub struct Message {
     /// The answered message. The history sets it.
     #[property(get, type = Option<Replied>)]
     pub(super) replied: RefCell<Option<Replied>>,
+    /// The sponsored message below the row. The history sets it.
+    #[property(get, type = Option<Sponsored>)]
+    pub(super) sponsored: RefCell<Option<Sponsored>>,
     /// The separators of the row. The history sets them.
     #[property(name = "starts-day", type = bool, get = |imp: &Self| imp.layout.get().starts_day)]
     #[property(name = "starts-unread", type = bool,

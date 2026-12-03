@@ -43,6 +43,11 @@ impl TelegraphFormattedText {
         }
     }
 
+    /// Opens a web address, after a question if `ask` is set.
+    pub fn open_url(&self, url: &str, ask: bool) {
+        links::open_url(self, url, ask);
+    }
+
     /// Returns the label of the last block, if that block is a paragraph.
     pub fn last_paragraph(&self) -> Option<gtk::Label> {
         self.last_child().and_downcast::<SpoilerLabel>()?.label()

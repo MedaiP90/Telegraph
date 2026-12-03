@@ -7,6 +7,7 @@ mod headers;
 mod imp;
 mod side_layout;
 
+pub(super) use content::accent_class;
 use gtk::glib;
 use gtk::subclass::prelude::*;
 
@@ -31,6 +32,16 @@ impl TelegraphMessageRow {
     /// Returns the bound message.
     pub fn message(&self) -> Option<Message> {
         self.imp().bound_message()
+    }
+
+    /// Returns the part of the row that shows the message itself.
+    pub fn message_area(&self) -> gtk::Box {
+        self.imp().message_area.get()
+    }
+
+    /// Returns the ID and the text widget of the sponsored message below the message.
+    pub fn sponsored_text(&self) -> Option<(i64, gtk::Widget)> {
+        self.imp().sponsored_text()
     }
 
     /// Stops following the message.

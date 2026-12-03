@@ -248,7 +248,7 @@ pub(super) fn accent_color_id(sender: &glib::Object) -> i32 {
 
 // ponytail: IDs above 6 are custom colors of `updateAccentColors`; they take one of the
 // fixed colors here. Apply that update if the exact fallback color matters.
-pub(super) fn accent_class(accent_color_id: i32) -> &'static str {
+pub fn accent_class(accent_color_id: i32) -> &'static str {
     let index = usize::try_from(accent_color_id).unwrap_or_default();
     ACCENT_CLASSES[index % ACCENT_CLASSES.len()]
 }

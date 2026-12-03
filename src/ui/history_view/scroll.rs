@@ -12,6 +12,8 @@ const BOTTOM_TOLERANCE: f64 = 8.0;
 const ANIMATED_PAGES: f64 = 2.0;
 /// The user saw a message if this part of its row is in view.
 pub(super) const VIEWED_FRACTION: f32 = 0.5;
+/// The user saw the entire part. The margin covers rounding of the bounds.
+pub(super) const WHOLE_FRACTION: f32 = 0.999;
 
 /// What the view knows about its position.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

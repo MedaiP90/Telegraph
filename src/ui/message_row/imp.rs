@@ -4,9 +4,9 @@
 
 use std::cell::RefCell;
 
+use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
-use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use super::content::{AvatarSlot, RowContent, service_line};
@@ -16,6 +16,7 @@ use crate::ui::avatar::TelegraphAvatar;
 use crate::ui::date_separator::TelegraphDateSeparator;
 use crate::ui::message_bubble::TelegraphMessageBubble;
 use crate::ui::service_message_row::TelegraphServiceMessageRow;
+use crate::ui::sponsored_message_row::TelegraphSponsoredMessageRow;
 use crate::ui::unread_separator_row::TelegraphUnreadSeparatorRow;
 
 #[derive(Clone, Debug)]
@@ -43,6 +44,10 @@ pub struct TelegraphMessageRow {
     avatar: TemplateChild<TelegraphAvatar>,
     #[template_child]
     bubble: TemplateChild<TelegraphMessageBubble>,
+    #[template_child]
+    pub(super) message_area: TemplateChild<gtk::Box>,
+    #[template_child]
+    sponsored_slot: TemplateChild<adw::Bin>,
     /// What a screen reader reads for the row.
     #[property(get)]
     accessible_text: RefCell<String>,
@@ -177,8 +182,38 @@ impl TelegraphMessageRow {
             Some(text) => self.show_service(text),
             None => self.show_bubble(&binding),
         });
+        labels.extend(self.show_sponsored(&binding));
         self.accessible_text.replace(labels.join(", "));
         self.obj().notify_accessible_text();
+    }
+
+    /// Shows the sponsored message below the row, if there is one. Returns what a
+    /// screen reader reads for it.
+    fn show_sponsored(&self, binding: &Binding) -> Option<String> {
+        let sponsored = binding.message.sponsored();
+        self.sponsored_slot.set_visible(sponsored.is_some());
+        let sponsored = sponsored?;
+        let row = self
+            .sponsored_slot
+            .child()
+            .and_downcast::<TelegraphSponsoredMessageRow>()
+            .unwrap_or_else(|| {
+                let row: TelegraphSponsoredMessageRow = glib::Object::new();
+                self.sponsored_slot.set_child(Some(&row));
+                row
+            });
+        Some(row.show(&binding.session, binding.chat.id(), &sponsored.0))
+    }
+
+    /// Returns the ID and the text widget of the shown sponsored message.
+    pub(super) fn sponsored_text(&self) -> Option<(i64, gtk::Widget)> {
+        if !self.sponsored_slot.is_visible() {
+            return None;
+        }
+        self.sponsored_slot
+            .child()
+            .and_downcast::<TelegraphSponsoredMessageRow>()?
+            .text_area()
     }
 
     /// Marks the target of a jump.

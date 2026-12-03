@@ -7,7 +7,9 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use telegraph_core::tdlib::{enums, types};
-use telegraph_core::{ChatData, MessageContentData, MessagePreviewData, Summary};
+use telegraph_core::{
+    ChatData, MessageContentData, MessagePreviewData, SponsoredData, SponsoredMessages, Summary,
+};
 
 use super::*;
 use crate::session::Replied;
@@ -313,4 +315,30 @@ fn the_end_of_a_page_is_reported() {
     history.begin_load();
     history.finish_load();
     assert_eq!(*count.borrow(), 1);
+}
+
+#[test]
+fn a_sponsored_message_stays_below_the_newest_message() {
+    let history = history();
+    history.apply_page(HistoryPage::Older, messages(&[10]));
+    let open_count = history
+        .imp()
+        .sponsored
+        .borrow_mut()
+        .begin_request()
+        .expect("a new history has no request");
+    let answer = SponsoredMessages {
+        messages: vec![SponsoredData::default()],
+        messages_between: 0,
+    };
+    history.apply_sponsored(open_count, Some(answer));
+    let first = item(&history, 0);
+    assert!(first.sponsored().is_some());
+
+    history.apply_change(MessageChange::New(Box::new(message(20))));
+    assert!(first.sponsored().is_none());
+    assert!(item(&history, 1).sponsored().is_some());
+
+    history.close_chat();
+    assert!(item(&history, 1).sponsored().is_none());
 }

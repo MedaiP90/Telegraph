@@ -61,6 +61,7 @@
           <li>The view stays at the bottom for new messages, and does not move while you read older ones.</li>
           <li>After a jump to a message, the message is highlighted.</li>
           <li>Photos and other content show as a short description for now.</li>
+          <li>Channels show the official Telegram ads below their newest message. You can open them, read about them, and report them.</li>
         </ul>
       </description>
     </release>
