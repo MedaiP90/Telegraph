@@ -2,7 +2,9 @@
 
 //! The requests for chat lists and the state of their paging.
 
-use tdlib_rs::functions;
+use std::time::Duration;
+
+use tdlib_rs::{enums, functions};
 
 use crate::client::Client;
 use crate::error::{Error, Result};
@@ -13,6 +15,9 @@ const FIRST_PAGE_LIMIT: i32 = 30;
 
 /// Chats of each next page.
 const NEXT_PAGE_LIMIT: i32 = 50;
+
+/// More chats than an account can have, to get a full list.
+const ALL_CHATS_LIMIT: i32 = 100_000;
 
 impl Client {
     /// Asks `TDLib` to load more chats of the list. The chats arrive as updates.
@@ -25,6 +30,31 @@ impl Client {
         functions::load_chats(Some(list.into()), limit, self.id())
             .await
             .map_err(Error::from)
+    }
+
+    /// Returns all chat IDs of the list in the order of `TDLib`, for a consistency check.
+    ///
+    /// The first request loads the chats. The second one runs after `settle_time`, so
+    /// that the caller can apply the updates of these chats first. Use
+    /// [`Self::load_chats`] and the updates to fill the lists.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects a request.
+    pub async fn settled_chat_ids(
+        &self,
+        list: ChatListId,
+        settle_time: Duration,
+    ) -> Result<Vec<i64>> {
+        self.chat_ids(list).await?;
+        tokio::time::sleep(settle_time).await;
+        self.chat_ids(list).await
+    }
+
+    async fn chat_ids(&self, list: ChatListId) -> Result<Vec<i64>> {
+        let enums::Chats::Chats(chats) =
+            functions::get_chats(Some(list.into()), ALL_CHATS_LIMIT, self.id()).await?;
+        Ok(chats.chat_ids)
     }
 }
 

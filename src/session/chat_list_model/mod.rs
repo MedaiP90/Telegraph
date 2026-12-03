@@ -4,12 +4,20 @@
 
 mod imp;
 
+use std::time::Duration;
+
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
-use telegraph_core::{Change, ChatListId, ChatListPaging, Client, PageOutcome, Runtime};
+use telegraph_core::{
+    Change, ChatListId, ChatListPaging, Client, PageOutcome, Runtime, order_difference,
+};
 
 use super::Chat;
+
+/// Time to apply the updates of the chats that the consistency check loads.
+// ponytail: fixed wait. Increase it if big accounts show false differences.
+const CHECK_SETTLE_TIME: Duration = Duration::from_secs(3);
 
 glib::wrapper! {
     /// A sorted `gio::ListModel` of `Chat` objects.
@@ -69,6 +77,44 @@ impl ChatListModel {
             PageOutcome::NoMore => self.notify_is_fully_loaded(),
             // No notification: a view would ask again at once.
             PageOutcome::Failed => {}
+        }
+    }
+
+    /// Debug check: compares this model with the order of `TDLib` and logs the result.
+    ///
+    /// It loads all chats of the list. A chat that moves during the check can show as
+    /// a difference, so run the check again to confirm a difference.
+    pub fn check_order(&self, client: Client) {
+        let Some(list) = self.imp().id.get() else {
+            return;
+        };
+        let model = self.downgrade();
+        glib::spawn_future_local(async move {
+            let request = async move { client.settled_chat_ids(list, CHECK_SETTLE_TIME).await };
+            match Runtime::global().spawn(request).await {
+                Ok(Ok(expected)) => {
+                    if let Some(model) = model.upgrade() {
+                        model.log_difference(&expected);
+                    }
+                }
+                Ok(Err(error)) => tracing::warn!("cannot check the chat list: {error}"),
+                Err(error) => tracing::warn!("check task failed: {error}"),
+            }
+        });
+    }
+
+    /// Logs counts and indexes only: chat IDs are user data.
+    fn log_difference(&self, expected: &[i64]) {
+        let actual: Vec<i64> = self.imp().chats.borrow().iter().map(Chat::id).collect();
+        let chats = actual.len();
+        match order_difference(expected, &actual) {
+            None => tracing::info!(chats, "chat list check: no differences"),
+            Some(difference) => tracing::warn!(
+                chats,
+                expected_chats = expected.len(),
+                ?difference,
+                "chat list check: differences found"
+            ),
         }
     }
 

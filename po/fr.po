@@ -1164,7 +1164,7 @@ msgstr "Aucune adresse de récupération"
 msgid "Without a recovery email, you can only reset your account from another device."
 msgstr "Sans adresse e-mail de récupération, tu ne peux réinitialiser ton compte que depuis un autre appareil."
 
-#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:104
+#: src/ui/login/password_page/mod.rs:118 src/ui/window/mod.rs:111
 msgid "_Close"
 msgstr "_Fermer"
 
@@ -1298,19 +1298,19 @@ msgstr "_Retirer aussi de la liste des discussions"
 msgid "Delete for all _members"
 msgstr "Supprimer pour tous les _membres"
 
-#: src/ui/sidebar/removal.rs:102 src/ui/window/mod.rs:88
+#: src/ui/sidebar/removal.rs:102 src/ui/window/mod.rs:95
 msgid "_Cancel"
 msgstr "A_nnuler"
 
-#: src/ui/window/mod.rs:82
+#: src/ui/window/mod.rs:89
 msgid "Log out of Telegraph?"
 msgstr "Se déconnecter de Telegraph ?"
 
-#: src/ui/window/mod.rs:84
+#: src/ui/window/mod.rs:91
 msgid "Telegraph removes the data of this account from this device."
 msgstr "Telegraph supprime de cet appareil les données de ce compte."
 
-#: src/ui/window/mod.rs:89
+#: src/ui/window/mod.rs:96
 msgid "Log _Out"
 msgstr "Se _déconnecter"
 

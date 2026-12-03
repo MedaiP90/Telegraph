@@ -47,7 +47,9 @@ pub use model::chat::{
     NotificationSettings, SendState, draft_text, photo_file_id, positions_by_list,
 };
 pub use model::chat_folder::{ChatFolderData, chat_folders};
-pub use model::chat_list::{Change, ChatListId, ChatPosition, SortedIds, sort_key};
+pub use model::chat_list::{
+    Change, ChatListId, ChatPosition, OrderDifference, SortedIds, order_difference, sort_key,
+};
 pub use model::group::{
     BasicGroupData, MemberStatus, SecretChatData, SecretChatState, SupergroupData,
 };

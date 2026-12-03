@@ -81,13 +81,17 @@ impl ObjectImpl for TelegraphWindow {
             previous_chat,
             show_folder,
         ]);
+        if config::PROFILE == "development" {
+            window.add_css_class("devel");
+            let check_chat_list = gio::ActionEntry::builder("debug-check-chat-list")
+                .activate(|window: &super::TelegraphWindow, _, _| window.check_chat_list())
+                .build();
+            window.add_action_entries([check_chat_list]);
+        }
         // `bind_session` enables them while the account is logged in.
         window.set_account_actions_enabled(false);
 
         window.set_icon_name(Some(config::APP_ID));
-        if config::PROFILE == "development" {
-            window.add_css_class("devel");
-        }
 
         let settings = gio::Settings::new(config::APP_ID);
         window.set_default_size(settings.int("window-width"), settings.int("window-height"));

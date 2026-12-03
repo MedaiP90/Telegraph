@@ -47,6 +47,8 @@ impl ApplicationImpl for TelegraphApplication {
         app.set_accels_for_action("app.preferences", &["<Ctrl>comma"]);
         app.set_accels_for_action("win.next-chat", &["<Ctrl>Tab", "<Alt>Down"]);
         app.set_accels_for_action("win.previous-chat", &["<Ctrl><Shift>Tab", "<Alt>Up"]);
+        // Only a development build has this action.
+        app.set_accels_for_action("win.debug-check-chat-list", &["<Ctrl><Shift>K"]);
         for (position, key) in (0..FOLDER_SHORTCUTS).zip(1..) {
             app.set_accels_for_action(
                 &format!("win.show-folder(uint32 {position})"),
