@@ -17,13 +17,14 @@ use crate::ui::proxy_dialog::TelegraphProxyDialog;
 use crate::ui::request::run_on_runtime;
 
 /// Actions that need a logged in account. Only the development profile has the debug action.
-const ACCOUNT_ACTIONS: [&str; 7] = [
+const ACCOUNT_ACTIONS: [&str; 8] = [
     "log-out",
     "next-chat",
     "previous-chat",
     "show-folder",
     "open-username",
     "open-user",
+    "open-chat",
     "debug-check-chat-list",
 ];
 
@@ -145,6 +146,13 @@ impl TelegraphWindow {
             session,
             async move { client.create_private_chat(user_id).await },
         );
+    }
+
+    /// Opens the chat with the identifier.
+    fn open_chat_by_id(&self, chat_id: i64) {
+        if let Some(session) = self.imp().login_view.session() {
+            self.open_found_chat(session, std::future::ready(Ok(chat_id)));
+        }
     }
 
     /// Selects the chat of the identifier that the request returns.

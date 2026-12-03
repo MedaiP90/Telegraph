@@ -26,6 +26,9 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | muted | silenziata |
 | pinned | fissata |
 | Saved Messages | Messaggi salvati |
+| reply | rispondere / risposta |
+| forward (a message) | inoltrare |
+| quote | citazione |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

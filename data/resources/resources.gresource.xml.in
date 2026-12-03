@@ -10,6 +10,7 @@
     <file preprocess="xml-stripblanks">ui/chat_page.ui</file>
     <file preprocess="xml-stripblanks">ui/message_row.ui</file>
     <file preprocess="xml-stripblanks">ui/message_bubble.ui</file>
+    <file preprocess="xml-stripblanks">ui/reply_preview.ui</file>
     <file preprocess="xml-stripblanks">ui/date_separator.ui</file>
     <file preprocess="xml-stripblanks">ui/unread_separator_row.ui</file>
     <file preprocess="xml-stripblanks">ui/service_message_row.ui</file>

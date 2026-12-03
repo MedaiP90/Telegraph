@@ -22,6 +22,7 @@ mod message_row;
 mod page_session;
 mod primary_menu_button;
 mod proxy_dialog;
+mod reply_preview;
 mod request;
 mod service_message_row;
 mod sidebar;

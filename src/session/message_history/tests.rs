@@ -6,9 +6,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
+use telegraph_core::tdlib::{enums, types};
 use telegraph_core::{ChatData, MessageContentData, MessagePreviewData, Summary};
 
 use super::*;
+use crate::session::Replied;
 
 /// A change of the model: position, removed items, and added items.
 type Signal = (u32, u32, u32);
@@ -228,4 +230,63 @@ fn the_store_returns_the_same_history_while_a_view_holds_it() {
     store.clear();
     assert_eq!(first.n_items(), 0);
     assert_ne!(store.open(1, history), first);
+}
+
+/// A message of chat 0 that answers a message of the same chat.
+fn reply(id: i64, target: i64) -> MessageData {
+    let reply = types::MessageReplyToMessage {
+        chat_id: 0,
+        message_id: target,
+        quote: None,
+        checklist_task_id: 0,
+        origin: None,
+        origin_send_date: 0,
+        content: None,
+    };
+    MessageData {
+        reply_to: Some(enums::MessageReplyTo::Message(reply)),
+        ..message(id)
+    }
+}
+
+fn replied_content(message: &Message) -> Option<MessageContentData> {
+    match message.replied() {
+        Some(Replied::Found { data, .. }) => Some(data.content),
+        _ => None,
+    }
+}
+
+#[test]
+fn a_loaded_target_fills_the_reply_and_follows_its_changes() {
+    let history = history();
+    history.apply_page(HistoryPage::Older, vec![message(1), reply(2, 1)]);
+    let answer = item(&history, 1);
+
+    assert!(history.fill_replied_from_window(&answer));
+    assert_eq!(
+        replied_content(&answer),
+        Some(MessageContentData::default())
+    );
+
+    let content = MessageContentData::Unsupported(Summary::Voice);
+    history.apply_change(MessageChange::Content {
+        id: 1,
+        content: content.clone(),
+    });
+    assert_eq!(replied_content(&answer), Some(content));
+
+    history.apply_change(MessageChange::Deleted { ids: vec![1] });
+    assert_eq!(answer.replied(), Some(Replied::Deleted));
+}
+
+#[test]
+fn a_target_outside_the_window_is_not_filled() {
+    let history = history();
+    history.apply_page(HistoryPage::Older, vec![reply(2, 1)]);
+    let answer = item(&history, 0);
+
+    assert!(!history.fill_replied_from_window(&answer));
+    assert_eq!(answer.replied(), None);
+    assert_eq!(history.position_of(1), None);
+    assert_eq!(history.position_of(2), Some(0));
 }

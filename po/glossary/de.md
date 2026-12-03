@@ -26,6 +26,9 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | muted | stummgeschaltet |
 | pinned | angeheftet |
 | Saved Messages | Gespeicherte Nachrichten |
+| reply | antworten / Antwort |
+| forward (a message) | weiterleiten |
+| quote | Zitat |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

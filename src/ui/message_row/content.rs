@@ -10,12 +10,17 @@ use telegraph_core::{
     to_blocks,
 };
 
+use super::headers::{forward_header, reply_content};
 use crate::session::{
     Actor, Chat, ChatType, Message, MessageGroupPosition, Session, User, service_text, summary_text,
 };
 use crate::ui::chat_row::{chat_title, clock_time};
 use crate::ui::delivery::Delivery;
-use crate::ui::message_bubble::BubbleContent;
+use crate::ui::message_bubble::{BubbleContent, ForwardHeader};
+use crate::ui::reply_preview::ReplyContent;
+
+/// Returns the `User` or `Chat` of a sender, if `TDLib` sent it.
+pub(super) type PeerLookup<'a> = dyn Fn(MessageSender) -> Option<glib::Object> + 'a;
 
 /// The style classes of the libadwaita colors, by Telegram accent color ID.
 ///
@@ -71,7 +76,7 @@ pub(super) struct RowContent {
 
 impl RowContent {
     /// Reads the row values. `my_id` is the user ID of the account.
-    pub(super) fn of(chat: &Chat, message: &Message, my_id: i64) -> Self {
+    pub(super) fn of(chat: &Chat, message: &Message, my_id: i64, peer: &PeerLookup) -> Self {
         let data = message.data();
         let sender = message.sender();
         let group = message.group_position();
@@ -90,6 +95,8 @@ impl RowContent {
             group,
             spoilers_revealed: message.spoilers_revealed(),
             expanded_quotes: message.expanded_quotes(),
+            forward: forward_header(&data, peer),
+            reply: reply_content(&data, message.replied().as_ref(), peer),
             ..message_values(&data, chat, facts)
         };
         Self {
@@ -103,7 +110,15 @@ impl RowContent {
     pub(super) fn accessible_label(&self) -> String {
         let bubble = &self.bubble;
         let hidden = (!bubble.spoilers_revealed).then(|| gettext("spoiler"));
-        let text = plain_text(&bubble.blocks, hidden.as_deref());
+        let forward = bubble.forward.as_ref().map(ForwardHeader::description);
+        let reply = bubble.reply.as_ref().map(ReplyContent::description);
+        let body = plain_text(&bubble.blocks, hidden.as_deref());
+        let text = forward
+            .into_iter()
+            .chain(reply)
+            .chain([body])
+            .collect::<Vec<_>>()
+            .join(", ");
         // The text goes last: it can contain a placeholder.
         let mut label = gettext("{sender}, {time}: {text}")
             .replace("{sender}", &self.author)
@@ -126,13 +141,10 @@ pub(super) fn service_line(session: &Session, chat: &Chat, message: &Message) ->
         return None;
     };
     // ponytail: the row does not follow a name change of a user that the sentence names.
-    let name_of = |sender| match sender {
-        MessageSender::User(id) => session
-            .user(id)
-            .map_or_else(String::new, |user| user.display_name()),
-        MessageSender::Chat(id) => session
-            .chat(id)
-            .map_or_else(String::new, |chat| chat.title()),
+    let name_of = |sender| {
+        session
+            .peer(sender)
+            .map_or_else(String::new, |peer| sender_name(&peer))
     };
     let actor = Actor {
         sender: data.sender,
@@ -216,7 +228,7 @@ fn views(data: &MessageData) -> Option<i32> {
 }
 
 /// A sender is a `User`, or a `Chat` for a channel or an anonymous administrator.
-fn sender_name(sender: &glib::Object) -> String {
+pub(super) fn sender_name(sender: &glib::Object) -> String {
     if let Some(user) = sender.downcast_ref::<User>() {
         user.display_name()
     } else {
@@ -226,7 +238,7 @@ fn sender_name(sender: &glib::Object) -> String {
     }
 }
 
-fn accent_color_id(sender: &glib::Object) -> i32 {
+pub(super) fn accent_color_id(sender: &glib::Object) -> i32 {
     sender
         .downcast_ref::<User>()
         .map(User::accent_color_id)
@@ -236,7 +248,7 @@ fn accent_color_id(sender: &glib::Object) -> i32 {
 
 // ponytail: IDs above 6 are custom colors of `updateAccentColors`; they take one of the
 // fixed colors here. Apply that update if the exact fallback color matters.
-fn accent_class(accent_color_id: i32) -> &'static str {
+pub(super) fn accent_class(accent_color_id: i32) -> &'static str {
     let index = usize::try_from(accent_color_id).unwrap_or_default();
     ACCENT_CLASSES[index % ACCENT_CLASSES.len()]
 }
@@ -292,7 +304,7 @@ mod tests {
             (GroupPosition::Single, true, AvatarSlot::Avatar),
         ];
         for (group, has_name, avatar) in cases {
-            let row = RowContent::of(&chat(GROUP), &message(false, group), MY_ID);
+            let row = RowContent::of(&chat(GROUP), &message(false, group), MY_ID, &|_| None);
             let name = has_name.then(|| ("Ada".to_owned(), "accent-blue"));
             assert_eq!((row.bubble.sender, row.avatar), (name, avatar), "{group:?}");
         }
@@ -300,7 +312,12 @@ mod tests {
 
     #[test]
     fn an_outgoing_message_has_no_name_and_no_avatar() {
-        let row = RowContent::of(&chat(GROUP), &message(true, GroupPosition::Single), MY_ID);
+        let row = RowContent::of(
+            &chat(GROUP),
+            &message(true, GroupPosition::Single),
+            MY_ID,
+            &|_| None,
+        );
         assert_eq!((row.bubble.sender, row.avatar), (None, AvatarSlot::None));
         assert!(row.bubble.is_outgoing);
         assert_eq!(row.bubble.delivery, Some(Delivery::Sent));
@@ -309,7 +326,12 @@ mod tests {
 
     #[test]
     fn a_channel_post_is_on_the_start_side_with_its_signature() {
-        let row = RowContent::of(&chat(CHANNEL), &message(true, GroupPosition::Single), MY_ID);
+        let row = RowContent::of(
+            &chat(CHANNEL),
+            &message(true, GroupPosition::Single),
+            MY_ID,
+            &|_| None,
+        );
         assert!(!row.bubble.is_outgoing);
         assert_eq!(row.avatar, AvatarSlot::None);
         assert_eq!(row.bubble.delivery, None);

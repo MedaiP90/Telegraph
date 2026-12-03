@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphChatPage`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use adw::subclass::prelude::*;
 use gtk::prelude::*;
@@ -34,6 +34,8 @@ pub struct TelegraphChatPage {
     #[property(get, set = Self::set_chat, nullable, explicit_notify)]
     chat: RefCell<Option<Chat>>,
     history: RefCell<Option<MessageHistory>>,
+    /// The message to scroll to after the history loads it.
+    jump_target: Cell<Option<i64>>,
     pub(super) session: RefCell<Option<Session>>,
 }
 
@@ -48,6 +50,15 @@ impl ObjectSubclass for TelegraphChatPage {
         TelegraphMessageRow::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
+        klass.install_action(
+            "chat.jump-to-message",
+            Some(glib::VariantTy::INT64),
+            |page, _, parameter| {
+                if let Some(message_id) = parameter.and_then(glib::Variant::get::<i64>) {
+                    page.imp().jump_to(message_id);
+                }
+            },
+        );
         klass.install_action(
             "chat.show-toast",
             Some(glib::VariantTy::STRING),
@@ -92,6 +103,9 @@ impl TelegraphChatPage {
         ) else {
             return;
         };
+        if let Some(history) = self.history.borrow().as_ref() {
+            history.load_replied(session.client(), &message);
+        }
         row.bind(&session, &chat, &message);
     }
 
@@ -103,12 +117,40 @@ impl TelegraphChatPage {
         }
     }
 
-    /// The first messages of an opened chat arrived: show the newest one (D-024).
+    /// Scrolls to the target of a jump when it arrives. Without a jump, the first
+    /// messages of an opened chat show the newest one (D-024).
     #[template_callback]
     fn on_items_changed(&self, _position: u32, removed: u32, added: u32) {
-        if removed == 0 && added > 0 && added == self.selection.n_items() {
-            self.scroll_to_end();
+        if let Some(target) = self.jump_target.get() {
+            if self.position_of(target).is_some() {
+                self.jump_target.set(None);
+                self.scroll_when_allocated(move |page| page.position_of(target));
+            }
+        } else if removed == 0 && added > 0 && added == self.selection.n_items() {
+            self.scroll_when_allocated(|page| page.selection.n_items().checked_sub(1));
         }
+    }
+
+    fn jump_to(&self, message_id: i64) {
+        let (Some(history), Some(session)) =
+            (self.history.borrow().clone(), self.session.borrow().clone())
+        else {
+            return;
+        };
+        self.jump_target.set(None);
+        match history.jump_to(session.client(), message_id) {
+            Some(position) => self.scroll_to(position),
+            None => self.jump_target.set(Some(message_id)),
+        }
+    }
+
+    fn position_of(&self, message_id: i64) -> Option<u32> {
+        self.history.borrow().as_ref()?.position_of(message_id)
+    }
+
+    fn scroll_to(&self, position: u32) {
+        self.list_view
+            .scroll_to(position, gtk::ListScrollFlags::NONE, None);
     }
 
     pub(super) fn show_toast(&self, message: &str) {
@@ -154,6 +196,7 @@ impl TelegraphChatPage {
 
     /// Closes the chat and drops the history, so that its memory is free.
     fn close_history(&self) {
+        self.jump_target.set(None);
         self.selection.set_model(None::<&gio::ListModel>);
         if let Some(history) = self.history.take() {
             history.close_chat();
@@ -161,14 +204,18 @@ impl TelegraphChatPage {
     }
 
     /// `GtkListView` can scroll only after its allocation, so wait for a frame.
-    fn scroll_to_end(&self) {
-        self.list_view.add_tick_callback(|list_view, _| {
+    /// `position` runs then: more messages can arrive before.
+    fn scroll_when_allocated(&self, position: impl Fn(&Self) -> Option<u32> + 'static) {
+        let page = self.obj().downgrade();
+        self.list_view.add_tick_callback(move |list_view, _| {
             if list_view.height() == 0 {
                 return glib::ControlFlow::Continue;
             }
-            let count = list_view.model().map_or(0, |model| model.n_items());
-            if let Some(last) = count.checked_sub(1) {
-                list_view.scroll_to(last, gtk::ListScrollFlags::NONE, None);
+            if let Some(page) = page.upgrade() {
+                let imp = page.imp();
+                if let Some(position) = position(imp) {
+                    imp.scroll_to(position);
+                }
             }
             glib::ControlFlow::Break
         });

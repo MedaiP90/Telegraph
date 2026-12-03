@@ -2,6 +2,7 @@
 
 //! The `TelegraphMessageBubble` widget: the sender, content, and metadata of a message.
 
+mod forward;
 mod imp;
 mod trailing_layout;
 
@@ -11,12 +12,18 @@ use telegraph_core::Block;
 
 use crate::session::MessageGroupPosition;
 use crate::ui::delivery::Delivery;
+use crate::ui::reply_preview::ReplyContent;
+pub use forward::{ForwardHeader, ForwardLink};
 
 /// All the values that a bubble shows.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct BubbleContent {
     /// Name above the text, and the style class of its color.
     pub(super) sender: Option<(String, &'static str)>,
+    /// First author of a forwarded message.
+    pub(super) forward: Option<ForwardHeader>,
+    /// The answered message.
+    pub(super) reply: Option<ReplyContent>,
     pub(super) blocks: Vec<Block>,
     pub(super) spoilers_revealed: bool,
     /// One bit for each expandable quote.

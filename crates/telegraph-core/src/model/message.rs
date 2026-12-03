@@ -6,7 +6,7 @@ use tdlib_rs::enums::{self, Update};
 use tdlib_rs::types;
 
 use super::chat::{MessageSender, SendState};
-use crate::summary::{Summary, message_summary};
+use crate::summary::{Summary, message_summary, visible_text};
 
 /// The data of one message. IDs and dates that are 0 mean "none".
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -31,6 +31,8 @@ pub struct MessageData {
     pub reply_to: Option<enums::MessageReplyTo>,
     /// Where a forwarded message comes from.
     pub forward_info: Option<types::MessageForwardInfo>,
+    /// Where a message of another application comes from.
+    pub import_info: Option<types::MessageImportInfo>,
     /// Views, forwards, replies, and reactions.
     pub interaction_info: Option<types::MessageInteractionInfo>,
     /// Messages with the same album identifier show together.
@@ -96,6 +98,32 @@ pub enum MessageChange {
     },
 }
 
+impl MessageData {
+    /// Returns the identifier of the answered message, if it is in the same chat.
+    #[must_use]
+    pub fn reply_target(&self) -> Option<i64> {
+        match &self.reply_to {
+            Some(enums::MessageReplyTo::Message(reply))
+                if reply.chat_id == self.chat_id && reply.message_id != 0 =>
+            {
+                Some(reply.message_id)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl MessageContentData {
+    /// Returns the short form of the content. It hides the text of spoilers.
+    #[must_use]
+    pub fn summary(&self) -> Summary {
+        match self {
+            Self::Text(text) => Summary::Text(visible_text(text)),
+            Self::Unsupported(summary) => summary.clone(),
+        }
+    }
+}
+
 impl Default for MessageContentData {
     fn default() -> Self {
         Self::Unsupported(Summary::Unsupported)
@@ -124,6 +152,7 @@ impl From<types::Message> for MessageData {
             content: MessageContentData::from(&message.content),
             reply_to: message.reply_to,
             forward_info: message.forward_info,
+            import_info: message.import_info,
             interaction_info: message.interaction_info,
             media_album_id: message.media_album_id,
             is_pinned: message.is_pinned,
@@ -256,6 +285,29 @@ mod tests {
             panic!("expected a text: {content:?}");
         };
         assert_eq!(text.text, "Hi");
+    }
+
+    #[test]
+    fn only_a_reply_in_the_same_chat_has_a_target() {
+        let reply = |chat_id, message_id| MessageData {
+            chat_id: 7,
+            reply_to: Some(enums::MessageReplyTo::Message(
+                types::MessageReplyToMessage {
+                    chat_id,
+                    message_id,
+                    quote: None,
+                    checklist_task_id: 0,
+                    origin: None,
+                    origin_send_date: 0,
+                    content: None,
+                },
+            )),
+            ..MessageData::default()
+        };
+        assert_eq!(reply(7, 3).reply_target(), Some(3));
+        assert_eq!(reply(8, 3).reply_target(), None);
+        assert_eq!(reply(7, 0).reply_target(), None);
+        assert_eq!(MessageData::default().reply_target(), None);
     }
 
     #[test]

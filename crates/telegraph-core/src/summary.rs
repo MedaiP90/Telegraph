@@ -146,7 +146,8 @@ fn contact_name(contact: &types::Contact) -> String {
 }
 
 /// Returns the text with each spoiler covered. `TDLib` counts offsets in UTF-16 units.
-fn visible_text(formatted: &types::FormattedText) -> String {
+#[must_use]
+pub fn visible_text(formatted: &types::FormattedText) -> String {
     let spoilers: Vec<_> = formatted
         .entities
         .iter()

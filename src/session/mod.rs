@@ -44,7 +44,7 @@ pub use i18n_service::{Actor, service_text};
 pub use i18n_summary::summary_text;
 pub use local_time::local_instant;
 pub use member_status::MemberStatus;
-pub use message::{Message, MessageGroupPosition};
+pub use message::{Message, MessageGroupPosition, Replied};
 pub use message_history::{HistoryStore, MessageHistory};
 pub use message_preview::MessagePreview;
 pub use secret_chat::SecretChat;

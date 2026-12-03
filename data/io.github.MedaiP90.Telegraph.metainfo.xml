@@ -49,6 +49,8 @@
           <li>Messages show their formatting, such as bold text, code blocks, and quotes.</li>
           <li>Open links, email addresses, phone numbers, and mentions. The application asks first if a link hides its address.</li>
           <li>Spoilers stay blurred until you select them.</li>
+          <li>Replies show the answered message. Select it to go to the original.</li>
+          <li>Forwarded messages show who wrote them first.</li>
           <li>Each day starts with its date, and a bar marks the first unread message.</li>
           <li>Events, such as a new member or a pinned message, show as a short sentence.</li>
           <li>Photos and other content show as a short description for now.</li>

@@ -14,6 +14,7 @@ pub mod countries;
 pub mod date_separator;
 pub mod error;
 pub mod files;
+pub mod forward;
 pub mod grouping;
 pub mod history;
 pub mod log;
@@ -47,6 +48,7 @@ pub use countries::{
 pub use date_separator::{DateLabel, date_label};
 pub use error::{Error, Result};
 pub use files::FileData;
+pub use forward::{Origin, forward_origin};
 pub use grouping::{GroupPosition, group_position};
 pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
 pub use model::chat::{
@@ -74,7 +76,7 @@ pub use service::{
     ServiceKind, TopicEvent, service_kind,
 };
 pub use status::{PeerStatus, SERVICE_NOTIFICATIONS_USER_ID, peer_status};
-pub use summary::{CallKind, Summary, message_summary};
+pub use summary::{CallKind, Summary, message_summary, visible_text};
 pub use text::{Block, Link, LinkRange, Span, Style, plain_text, to_blocks, to_pango_markup};
 pub use time_format::{LocalInstant, TimeStyle, time_style};
 

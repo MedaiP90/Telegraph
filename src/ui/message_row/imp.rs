@@ -205,7 +205,10 @@ impl TelegraphMessageRow {
 
     /// Returns what a screen reader reads for the message.
     fn show_bubble(&self, binding: &Binding) -> String {
-        let content = RowContent::of(&binding.chat, &binding.message, binding.session.my_id());
+        let session = &binding.session;
+        let content = RowContent::of(&binding.chat, &binding.message, session.my_id(), &|id| {
+            session.peer(id)
+        });
         self.show_avatar(content.avatar, &binding.message);
         self.show_side(&content);
         self.bubble.show_content(&content.bubble);

@@ -39,6 +39,15 @@ impl MessageWindow {
         self.get(self.position(id)?)
     }
 
+    /// Returns the messages that answer one of these messages of the chat.
+    pub(super) fn replies_to(&self, ids: &[i64]) -> Vec<Message> {
+        self.0
+            .iter()
+            .filter(|message| message.reply_target().is_some_and(|id| ids.contains(&id)))
+            .cloned()
+            .collect()
+    }
+
     /// Returns where a message of this ID goes, and the ID of the message that is
     /// there now. That ID is `i64::MAX` at the end.
     pub(super) fn insertion_point(&self, id: i64) -> (usize, i64) {

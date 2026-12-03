@@ -4,6 +4,7 @@
 
 mod imp;
 mod open_state;
+mod replies;
 mod store;
 #[cfg(test)]
 mod tests;
@@ -79,6 +80,21 @@ impl MessageHistory {
         self.load(client, HistoryPage::Around(message_id));
     }
 
+    /// Returns the position of a loaded message. For a message outside the window, it
+    /// loads the messages around it and returns `None`.
+    pub fn jump_to(&self, client: Client, message_id: i64) -> Option<u32> {
+        let position = self.position_of(message_id);
+        if position.is_none() {
+            self.open_at(client, message_id);
+        }
+        position
+    }
+
+    /// Returns the position of a loaded message.
+    pub fn position_of(&self, message_id: i64) -> Option<u32> {
+        self.position(message_id).map(model_index)
+    }
+
     /// Loads the page before the window. It does nothing while a page loads.
     pub fn load_older(&self, client: Client) {
         if self.has_older() {
@@ -99,6 +115,7 @@ impl MessageHistory {
             MessageChange::New(message) => self.add_new(*message),
             MessageChange::Sent { old_id, message } => self.replace_id(old_id, *message),
             MessageChange::Content { id, content } => {
+                self.edit_replied_content(id, &content);
                 self.edit(id, |message| message.content = content);
             }
             MessageChange::Edited { id, edit_date } => {
@@ -255,12 +272,15 @@ impl MessageHistory {
     }
 
     fn create_message(&self, data: MessageData) -> Message {
-        let sender = self
-            .imp()
+        let sender = self.sender_object(data.sender);
+        Message::new(data, sender)
+    }
+
+    fn sender_object(&self, sender: MessageSender) -> Option<glib::Object> {
+        self.imp()
             .resolve_sender
             .get()
-            .and_then(|resolver| (resolver.0)(data.sender));
-        Message::new(data, sender)
+            .and_then(|resolver| (resolver.0)(sender))
     }
 
     fn insert(&self, position: usize, run: Vec<Message>) {
@@ -351,6 +371,7 @@ impl MessageHistory {
                 self.remove(position);
             }
         }
+        self.mark_replied_deleted(ids);
     }
 
     fn chat(&self) -> &Chat {

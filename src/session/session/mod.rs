@@ -65,6 +65,14 @@ impl Session {
         self.imp().chats.chat(id)
     }
 
+    /// Returns the `User` or `Chat` of a message sender, if `TDLib` sent it.
+    pub fn peer(&self, sender: MessageSender) -> Option<glib::Object> {
+        match sender {
+            MessageSender::User(id) => self.user(id).map(Cast::upcast),
+            MessageSender::Chat(id) => self.chat(id).map(Cast::upcast),
+        }
+    }
+
     /// Returns the message history of a chat. `None` if `TDLib` did not send the chat.
     ///
     /// Views of the same chat get the same object. The history closes when the last

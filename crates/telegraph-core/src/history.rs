@@ -15,6 +15,9 @@ pub const HISTORY_PAGE_LIMIT: usize = 50;
 /// [`HISTORY_PAGE_LIMIT`] in the type of `TDLib`.
 const REQUEST_LIMIT: i32 = 50;
 
+/// `TDLib` error code of a message that does not exist.
+const NOT_FOUND_CODE: i32 = 404;
+
 /// Newer messages that a page around a message asks for.
 const AROUND_NEWER_COUNT: i32 = 25;
 
@@ -84,6 +87,24 @@ impl Client {
             .flatten()
             .map(MessageData::from)
             .collect())
+    }
+
+    /// Returns the message that the message answers. `None` if it is deleted or the
+    /// account cannot see it.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the request fails for a different reason.
+    pub async fn replied_message(
+        &self,
+        chat_id: i64,
+        message_id: i64,
+    ) -> Result<Option<MessageData>> {
+        match functions::get_replied_message(chat_id, message_id, self.id()).await {
+            Ok(enums::Message::Message(message)) => Ok(Some(message.into())),
+            Err(error) if error.code == NOT_FOUND_CODE => Ok(None),
+            Err(error) => Err(error.into()),
+        }
     }
 
     /// Tells `TDLib` that the user looks at the chat. Some chats send updates only then.

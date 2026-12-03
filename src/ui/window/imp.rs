@@ -89,6 +89,14 @@ impl ObjectImpl for TelegraphWindow {
                 }
             })
             .build();
+        let open_chat = gio::ActionEntry::builder("open-chat")
+            .parameter_type(Some(glib::VariantTy::INT64))
+            .activate(|window: &super::TelegraphWindow, _, parameter| {
+                if let Some(chat_id) = parameter.and_then(glib::Variant::get::<i64>) {
+                    window.open_chat_by_id(chat_id);
+                }
+            })
+            .build();
         // The chat header and menu use it. The chat info view enables it later.
         let show_chat_info = gio::SimpleAction::new("show-chat-info", None);
         show_chat_info.set_enabled(false);
@@ -102,6 +110,7 @@ impl ObjectImpl for TelegraphWindow {
             show_folder,
             open_username,
             open_user,
+            open_chat,
         ]);
         if config::PROFILE == "development" {
             window.add_css_class("devel");

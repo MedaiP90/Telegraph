@@ -167,6 +167,20 @@
   color: oklab(from var(--accent-purple) var(--standalone-color-oklab));
 }
 
+/* Reply preview: the bar and the name have the color of the sender. */
+.reply-preview {
+  min-height: 44px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: normal;
+}
+
+.reply-bar {
+  min-width: 3px;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
 /* Formatted text */
 
 .code-block {

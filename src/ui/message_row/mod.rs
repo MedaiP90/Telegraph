@@ -3,6 +3,7 @@
 //! The `TelegraphMessageRow` widget: one message of the history with its avatar.
 
 mod content;
+mod headers;
 mod imp;
 mod side_layout;
 

@@ -70,6 +70,19 @@ pub struct ReplyTo(pub enums::MessageReplyTo);
 #[boxed_type(name = "TelegraphForwardInfo", nullable)]
 pub struct ForwardInfo(pub types::MessageForwardInfo);
 
+/// The answered message of a reply, as far as the history knows it.
+#[derive(Clone, Debug, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphReplied", nullable)]
+pub enum Replied {
+    Loading,
+    Found {
+        data: Box<MessageData>,
+        /// The `User` or `Chat` that sent it.
+        sender: Option<glib::Object>,
+    },
+    Deleted,
+}
+
 /// Views, forwards, replies, and reactions of a message.
 #[derive(Clone, Debug, PartialEq, glib::Boxed)]
 #[boxed_type(name = "TelegraphInteractionInfo", nullable)]
@@ -112,10 +125,26 @@ impl Message {
         if old.content != self.imp().data.borrow().content {
             self.set_spoilers_revealed(false);
         }
+        if old.reply_to != self.imp().data.borrow().reply_to {
+            self.set_replied(None);
+        }
         // The handlers run when `_freeze` drops, after the borrow of the data ends.
         let _freeze = self.freeze_notify();
         let new = self.imp().data.borrow();
         notify_changed(self, &changed_properties(&old, &new));
+    }
+
+    /// Sets what the history knows about the answered message.
+    pub fn set_replied(&self, replied: Option<Replied>) {
+        if *self.imp().replied.borrow() != replied {
+            self.imp().replied.replace(replied);
+            self.notify_replied();
+        }
+    }
+
+    /// Returns the identifier of the answered message, if it is in the same chat.
+    pub fn reply_target(&self) -> Option<i64> {
+        self.imp().data.borrow().reply_target()
     }
 
     /// Sets the separators of the row.

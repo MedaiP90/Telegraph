@@ -7,17 +7,22 @@ use gettextrs::ngettext;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use super::BubbleContent;
 use super::trailing_layout::TrailingLayout;
+use super::{BubbleContent, ForwardHeader, ForwardLink};
 use crate::session::MessageGroupPosition;
 use crate::ui::delivery::Delivery;
 use crate::ui::formatted_text::TelegraphFormattedText;
+use crate::ui::reply_preview::TelegraphReplyPreview;
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/message_bubble.ui")]
 pub struct TelegraphMessageBubble {
     #[template_child]
     sender_label: TemplateChild<gtk::Label>,
+    #[template_child]
+    forward_label: TemplateChild<gtk::Label>,
+    #[template_child]
+    reply_preview: TemplateChild<TelegraphReplyPreview>,
     #[template_child]
     text: TemplateChild<TelegraphFormattedText>,
     #[template_child]
@@ -43,8 +48,10 @@ impl ObjectSubclass for TelegraphMessageBubble {
     fn class_init(klass: &mut Self::Class) {
         TelegraphFormattedText::ensure_type();
         TrailingLayout::ensure_type();
+        TelegraphReplyPreview::ensure_type();
         klass.set_accessible_role(gtk::AccessibleRole::Group);
         klass.bind_template();
+        klass.bind_template_callbacks();
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -56,9 +63,24 @@ impl ObjectImpl for TelegraphMessageBubble {}
 impl WidgetImpl for TelegraphMessageBubble {}
 impl BoxImpl for TelegraphMessageBubble {}
 
+#[gtk::template_callbacks]
 impl TelegraphMessageBubble {
+    /// Opens the first author of a forwarded message.
+    #[template_callback]
+    fn on_forward_link(&self, href: &str) -> glib::Propagation {
+        if let Some(link) = ForwardLink::from_href(href) {
+            let (action, id) = link.action();
+            if let Err(error) = self.obj().activate_action(action, Some(&id.to_variant())) {
+                tracing::debug!("cannot activate {action}: {error}");
+            }
+        }
+        glib::Propagation::Stop
+    }
+
     pub(super) fn show_content(&self, content: &BubbleContent) {
         self.show_sender(content.sender.as_ref());
+        self.show_forward(content.forward.as_ref());
+        self.reply_preview.set_content(content.reply.as_ref());
         self.text.set_blocks(
             &content.blocks,
             content.spoilers_revealed,
@@ -76,6 +98,13 @@ impl TelegraphMessageBubble {
         self.sender_label.set_label(name);
         self.sender_label
             .set_css_classes(&["message-sender", "caption-heading", color]);
+    }
+
+    fn show_forward(&self, forward: Option<&ForwardHeader>) {
+        self.forward_label.set_visible(forward.is_some());
+        if let Some(forward) = forward {
+            self.forward_label.set_markup(&forward.markup());
+        }
     }
 
     fn show_metadata(&self, content: &BubbleContent) {

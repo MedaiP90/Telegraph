@@ -10,7 +10,8 @@ use gtk::glib::subclass::prelude::*;
 use telegraph_core::{ItemLayout, MessageData};
 
 use super::{
-    ForwardInfo, InteractionInfo, MessageContent, MessageGroupPosition, MessageSendState, ReplyTo,
+    ForwardInfo, InteractionInfo, MessageContent, MessageGroupPosition, MessageSendState, Replied,
+    ReplyTo,
 };
 
 #[derive(Debug, Default, glib::Properties)]
@@ -49,6 +50,9 @@ pub struct Message {
     /// The `User` or `Chat` that sent the message. `None` if `TDLib` did not send it.
     #[property(get, type = Option<glib::Object>)]
     pub(super) sender: OnceCell<Option<glib::Object>>,
+    /// The answered message. The history sets it.
+    #[property(get, type = Option<Replied>)]
+    pub(super) replied: RefCell<Option<Replied>>,
     /// The separators of the row. The history sets them.
     #[property(name = "starts-day", type = bool, get = |imp: &Self| imp.layout.get().starts_day)]
     #[property(name = "starts-unread", type = bool,
