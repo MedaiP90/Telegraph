@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Private implementation of `TelegraphComposer`.
+
+use std::cell::RefCell;
+use std::sync::OnceLock;
+use std::time::Instant;
+
+use adw::subclass::prelude::*;
+use gettextrs::gettext;
+use gtk::glib::subclass::Signal;
+use gtk::prelude::*;
+use gtk::{CompositeTemplate, glib};
+use telegraph_core::{CanSend, NoSendReason, Runtime, TypingThrottle};
+
+use crate::session::{Chat, Session};
+use crate::ui::chat_row::FOREVER_SECONDS;
+use crate::ui::composer_input::TelegraphComposerInput;
+use crate::ui::request::run_on_runtime;
+
+/// The input grows to this number of lines, then it scrolls.
+const MAX_INPUT_LINES: usize = 8;
+const MESSAGE_SENT_SIGNAL: &str = "message-sent";
+
+#[derive(CompositeTemplate, Debug, Default)]
+#[template(resource = "/io/github/MedaiP90/Telegraph/ui/composer.ui")]
+pub struct TelegraphComposer {
+    #[template_child]
+    stack: TemplateChild<gtk::Stack>,
+    #[template_child]
+    scrolled_window: TemplateChild<gtk::ScrolledWindow>,
+    #[template_child]
+    input: TemplateChild<TelegraphComposerInput>,
+    #[template_child]
+    placeholder: TemplateChild<gtk::Label>,
+    #[template_child]
+    mute_button: TemplateChild<gtk::Button>,
+    bound: RefCell<Option<(Session, Chat)>>,
+    /// Handlers on the chat and on the user or group behind it.
+    handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
+    typing: RefCell<TypingThrottle>,
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for TelegraphComposer {
+    const NAME: &'static str = "TelegraphComposer";
+    type Type = super::TelegraphComposer;
+    type ParentType = adw::Bin;
+
+    fn class_init(klass: &mut Self::Class) {
+        TelegraphComposerInput::ensure_type();
+        klass.bind_template();
+        klass.bind_template_callbacks();
+        klass.install_action("composer.send", None, |composer, _, _| {
+            composer.imp().send();
+        });
+    }
+
+    fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
+        obj.init_template();
+    }
+}
+
+impl ObjectImpl for TelegraphComposer {
+    fn signals() -> &'static [Signal] {
+        static SIGNALS: OnceLock<Vec<Signal>> = OnceLock::new();
+        SIGNALS.get_or_init(|| vec![Signal::builder(MESSAGE_SENT_SIGNAL).build()])
+    }
+
+    fn constructed(&self) {
+        self.parent_constructed();
+        let composer = self.obj().downgrade();
+        self.input.buffer().connect_changed(move |_| {
+            if let Some(composer) = composer.upgrade() {
+                composer.imp().on_text_changed();
+            }
+        });
+        self.on_text_changed();
+    }
+
+    fn dispose(&self) {
+        self.send_typing(false);
+        // The chat lives longer than the widget.
+        self.unwatch();
+    }
+}
+
+impl WidgetImpl for TelegraphComposer {
+    /// The height of a line depends on the font settings, which are known here.
+    fn map(&self) {
+        let lines = "\n".repeat(MAX_INPUT_LINES - 1);
+        let (_, text_height) = self.input.create_pango_layout(Some(&lines)).pixel_size();
+        let margins = self.input.top_margin() + self.input.bottom_margin();
+        self.scrolled_window
+            .set_max_content_height(text_height + margins);
+        self.parent_map();
+    }
+}
+impl BinImpl for TelegraphComposer {}
+
+#[gtk::template_callbacks]
+impl TelegraphComposer {
+    pub(super) fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
+        // The old chat is still bound here.
+        self.send_typing(false);
+        self.unwatch();
+        self.bound
+            .replace(chat.map(|(session, chat)| (session.clone(), chat.clone())));
+        self.typing.take();
+        // ponytail: the text is lost on a chat change. M4-08 keeps it as a draft.
+        self.input.set_text("");
+        if let Some((_, chat)) = chat {
+            self.watch(chat);
+            self.refresh();
+        }
+    }
+
+    fn watch(&self, chat: &Chat) {
+        let handlers = [chat.clone().upcast::<glib::Object>(), chat.related_object()]
+            .into_iter()
+            .map(|object| {
+                let composer = self.obj().downgrade();
+                let handler = object.connect_notify_local(None, move |_, _| {
+                    if let Some(composer) = composer.upgrade() {
+                        composer.imp().refresh();
+                    }
+                });
+                (object, handler)
+            })
+            .collect();
+        self.handlers.replace(handlers);
+    }
+
+    fn unwatch(&self) {
+        for (object, handler) in self.handlers.take() {
+            object.disconnect(handler);
+        }
+    }
+
+    fn bound(&self) -> Option<(Session, Chat)> {
+        self.bound.borrow().clone()
+    }
+
+    /// Shows the input or the bar that tells why the account cannot write.
+    fn refresh(&self) {
+        let Some((_, chat)) = self.bound() else {
+            return;
+        };
+        let page = match chat.can_send() {
+            CanSend::Yes => "input",
+            CanSend::No(NoSendReason::Forbidden) => "forbidden",
+            CanSend::No(NoSendReason::ChannelReader) => "mute",
+            CanSend::No(NoSendReason::NotJoined) => "join",
+        };
+        self.stack.set_visible_child_name(page);
+        self.mute_button.set_label(&if chat.is_muted() {
+            gettext("Un_mute")
+        } else {
+            gettext("_Mute")
+        });
+    }
+
+    fn has_text(&self) -> bool {
+        !self.input.text().trim().is_empty()
+    }
+
+    fn on_text_changed(&self) {
+        let has_text = self.has_text();
+        self.placeholder
+            .set_visible(self.input.buffer().char_count() == 0);
+        self.obj().action_set_enabled("composer.send", has_text);
+        self.send_typing(has_text);
+    }
+
+    /// Tells the chat that the user writes or stopped, if it is time to do so.
+    fn send_typing(&self, has_text: bool) {
+        let Some((session, chat)) = self.bound() else {
+            return;
+        };
+        let Some(signal) = self
+            .typing
+            .borrow_mut()
+            .input_changed(has_text, Instant::now())
+        else {
+            return;
+        };
+        let (client, chat_id) = (session.client(), chat.id());
+        Runtime::global().spawn(async move {
+            if let Err(error) = client.send_typing(chat_id, signal).await {
+                tracing::debug!("cannot send the typing status: {error}");
+            }
+        });
+    }
+
+    fn send(&self) {
+        let Some((session, chat)) = self.bound() else {
+            return;
+        };
+        if !self.has_text() || chat.can_send() != CanSend::Yes {
+            return;
+        }
+        let text = self.input.text();
+        let (client, chat_id) = (session.client(), chat.id());
+        let composer = self.obj().downgrade();
+        glib::spawn_future_local(async move {
+            let sent_text = text.clone();
+            let request = async move { client.send_text(chat_id, sent_text).await };
+            if let Err(failure) = run_on_runtime(request).await
+                && let Some(composer) = composer.upgrade()
+            {
+                composer.imp().restore_text(chat_id, &text);
+                composer.imp().show_toast(&failure.message);
+            }
+        });
+        self.input.set_text("");
+        self.obj().emit_by_name::<()>(MESSAGE_SENT_SIGNAL, &[]);
+    }
+
+    /// Gives back the text of a rejected message, if the user did not write more.
+    fn restore_text(&self, chat_id: i64, text: &str) {
+        let is_same_chat = self.bound().is_some_and(|(_, chat)| chat.id() == chat_id);
+        if is_same_chat && self.input.buffer().char_count() == 0 {
+            self.input.set_text(text);
+        }
+    }
+
+    fn show_toast(&self, message: &str) {
+        // Only the chat page can show a toast.
+        let _ = WidgetExt::activate_action(
+            &*self.obj(),
+            "chat.show-toast",
+            Some(&message.to_variant()),
+        );
+    }
+
+    #[template_callback]
+    fn on_mute_clicked(&self) {
+        let Some((session, chat)) = self.bound() else {
+            return;
+        };
+        let seconds = if chat.is_muted() { 0 } else { FOREVER_SECONDS };
+        let (client, chat_id) = (session.client(), chat.id());
+        self.run_command(async move { client.mute_chat(chat_id, seconds).await });
+    }
+
+    #[template_callback]
+    fn on_join_clicked(&self) {
+        let Some((session, chat)) = self.bound() else {
+            return;
+        };
+        let (client, chat_id) = (session.client(), chat.id());
+        self.run_command(async move { client.join_chat(chat_id).await });
+    }
+
+    /// Runs a request of a bar button. The bar changes when the updates arrive.
+    fn run_command(
+        &self,
+        request: impl Future<Output = telegraph_core::Result<()>> + Send + 'static,
+    ) {
+        let composer = self.obj().downgrade();
+        glib::spawn_future_local(async move {
+            if let Err(failure) = run_on_runtime(request).await
+                && let Some(composer) = composer.upgrade()
+            {
+                composer.imp().show_toast(&failure.message);
+            }
+        });
+    }
+}

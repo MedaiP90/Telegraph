@@ -23,6 +23,11 @@ impl Supergroup {
         group
     }
 
+    /// Returns a copy of the data.
+    pub fn data(&self) -> SupergroupData {
+        self.imp().data.borrow().clone()
+    }
+
     /// Replaces the data and notifies the properties that changed.
     ///
     /// A member count of 0 is unknown: it keeps the count that the full information gave.
@@ -41,7 +46,11 @@ impl Supergroup {
                 ("is-scam", old.is_scam != new.is_scam),
                 ("is-fake", old.is_fake != new.is_fake),
                 ("member-count", old.member_count != new.member_count),
-                ("status", old.status != new.status),
+                // Also tells the listeners that the permitted actions changed.
+                (
+                    "status",
+                    old.status != new.status || old.membership != new.membership,
+                ),
                 ("is-forum", old.is_forum != new.is_forum),
             ]
         };

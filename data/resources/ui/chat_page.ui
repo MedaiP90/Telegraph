@@ -33,6 +33,12 @@
             </child>
           </object>
         </child>
+        <child type="bottom">
+          <object class="TelegraphComposer" id="composer">
+            <property name="visible">false</property>
+            <signal name="message-sent" handler="on_message_sent" swapped="true"/>
+          </object>
+        </child>
         <property name="content">
           <object class="AdwToastOverlay" id="toast_overlay">
             <property name="child">

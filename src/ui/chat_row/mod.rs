@@ -8,7 +8,7 @@ mod menu;
 mod time;
 
 pub use content::{Marks, chat_marks, chat_title, peer_user, unread_badge};
-pub use menu::{ACTION_GROUP, ChatAction, member_status};
+pub use menu::{ACTION_GROUP, ChatAction, FOREVER_SECONDS, member_status};
 pub use time::{clock_time, day_number, message_time};
 
 use adw::subclass::prelude::*;

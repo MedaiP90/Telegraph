@@ -9,6 +9,7 @@
     <file preprocess="xml-stripblanks">ui/chat_header.ui</file>
     <file preprocess="xml-stripblanks">ui/chat_page.ui</file>
     <file preprocess="xml-stripblanks">ui/history_view.ui</file>
+    <file preprocess="xml-stripblanks">ui/composer.ui</file>
     <file preprocess="xml-stripblanks">ui/message_row.ui</file>
     <file preprocess="xml-stripblanks">ui/message_bubble.ui</file>
     <file preprocess="xml-stripblanks">ui/sponsored_message_row.ui</file>

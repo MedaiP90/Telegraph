@@ -41,9 +41,12 @@
   <releases>
     <release version="0.3.0-alpha.1" date="2026-12-03" type="development">
       <description>
-        <p>Development build that shows the message history. You cannot send messages yet, so keep an official Telegram app.</p>
+        <p>Development build that shows the message history and sends text messages. Keep an official Telegram app for everything else.</p>
         <ul>
           <li>Select a chat to see its name, picture, and live status.</li>
+          <li>Write and send text messages. Enter sends, and Shift+Enter starts a new line.</li>
+          <li>The other people see that you are typing.</li>
+          <li>If you cannot write in a chat, a bar tells you why. In a channel it mutes or unmutes, and in a public group or channel you can join.</li>
           <li>Read messages as bubbles with the sender, the time, and the read status.</li>
           <li>Select and copy the text of a message.</li>
           <li>Messages show their formatting, such as bold text, code blocks, and quotes.</li>

@@ -10,6 +10,7 @@ use gtk::{CompositeTemplate, glib};
 
 use crate::session::{Chat, Session};
 use crate::ui::chat_header::TelegraphChatHeader;
+use crate::ui::composer::TelegraphComposer;
 use crate::ui::history_view::TelegraphHistoryView;
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
@@ -28,6 +29,8 @@ pub struct TelegraphChatPage {
     toast_overlay: TemplateChild<adw::ToastOverlay>,
     #[template_child]
     history_view: TemplateChild<TelegraphHistoryView>,
+    #[template_child]
+    composer: TemplateChild<TelegraphComposer>,
     /// The chat that the page shows.
     #[property(get, set = Self::set_chat, nullable, explicit_notify)]
     chat: RefCell<Option<Chat>>,
@@ -42,8 +45,10 @@ impl ObjectSubclass for TelegraphChatPage {
 
     fn class_init(klass: &mut Self::Class) {
         TelegraphChatHeader::ensure_type();
+        TelegraphComposer::ensure_type();
         TelegraphHistoryView::ensure_type();
         klass.bind_template();
+        klass.bind_template_callbacks();
         klass.install_action(
             "chat.show-toast",
             Some(glib::VariantTy::STRING),
@@ -65,7 +70,13 @@ impl ObjectImpl for TelegraphChatPage {}
 impl WidgetImpl for TelegraphChatPage {}
 impl BinImpl for TelegraphChatPage {}
 
+#[gtk::template_callbacks]
 impl TelegraphChatPage {
+    #[template_callback]
+    fn on_message_sent(&self) {
+        self.history_view.jump_to_bottom();
+    }
+
     pub(super) fn show_toast(&self, message: &str) {
         // A toast reads its title as markup.
         let toast = adw::Toast::builder()
@@ -89,6 +100,8 @@ impl TelegraphChatPage {
         self.stack
             .set_visible_child_name(if shown.is_some() { "history" } else { "empty" });
         self.history_view.set_chat(shown);
+        self.composer.set_visible(shown.is_some());
+        self.composer.set_chat(shown);
         if let Some((session, chat)) = shown {
             session.load_full_info(chat);
         }

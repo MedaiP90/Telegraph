@@ -36,6 +36,16 @@ pub enum SecretChatState {
     Closed,
 }
 
+/// What the status of the current user permits.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Membership {
+    /// The user is in the group or channel.
+    pub is_member: bool,
+    /// The status gives the right to write. It is `false` for an administrator who
+    /// cannot post in a channel, and for a restricted user who cannot send messages.
+    pub status_allows_messages: bool,
+}
+
 /// The data of one basic group.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct BasicGroupData {
@@ -45,6 +55,8 @@ pub struct BasicGroupData {
     pub member_count: i32,
     /// Status of the current user.
     pub status: MemberStatus,
+    /// What the status permits.
+    pub membership: Membership,
 }
 
 /// The data of one supergroup or channel.
@@ -70,6 +82,8 @@ pub struct SupergroupData {
     pub member_count: i32,
     /// Status of the current user.
     pub status: MemberStatus,
+    /// What the status permits.
+    pub membership: Membership,
     /// The messages are in topics.
     pub is_forum: bool,
 }
@@ -102,6 +116,27 @@ impl From<&enums::ChatMemberStatus> for MemberStatus {
     }
 }
 
+impl From<&enums::ChatMemberStatus> for Membership {
+    fn from(status: &enums::ChatMemberStatus) -> Self {
+        use enums::ChatMemberStatus as Td;
+
+        let (is_member, status_allows_messages) = match status {
+            Td::Creator(creator) => (creator.is_member, true),
+            Td::Administrator(admin) => (true, admin.rights.can_post_messages),
+            Td::Member(_) => (true, true),
+            Td::Restricted(restricted) => (
+                restricted.is_member,
+                restricted.permissions.can_send_basic_messages,
+            ),
+            Td::Left | Td::Banned(_) => (false, false),
+        };
+        Self {
+            is_member,
+            status_allows_messages,
+        }
+    }
+}
+
 impl From<&enums::SecretChatState> for SecretChatState {
     fn from(state: &enums::SecretChatState) -> Self {
         match state {
@@ -118,6 +153,7 @@ impl From<types::BasicGroup> for BasicGroupData {
             id: group.id,
             member_count: group.member_count,
             status: MemberStatus::from(&group.status),
+            membership: Membership::from(&group.status),
         }
     }
 }
@@ -134,6 +170,7 @@ impl From<types::Supergroup> for SupergroupData {
             is_fake: verification.is_fake,
             member_count: group.member_count,
             status: MemberStatus::from(&group.status),
+            membership: Membership::from(&group.status),
             is_forum: group.is_forum,
         }
     }
@@ -169,7 +206,28 @@ mod tests {
                 id: 3,
                 member_count: 5,
                 status: MemberStatus::Left,
+                membership: Membership::default(),
             }
+        );
+    }
+
+    #[test]
+    fn membership_reads_the_flags_of_the_status() {
+        let restricted = enums::ChatMemberStatus::Restricted(types::ChatMemberStatusRestricted {
+            is_member: true,
+            restricted_until_date: 0,
+            permissions: types::ChatPermissions::default(),
+        });
+        assert_eq!(
+            Membership::from(&restricted),
+            Membership {
+                is_member: true,
+                status_allows_messages: false,
+            }
+        );
+        assert_eq!(
+            Membership::from(&enums::ChatMemberStatus::Left),
+            Membership::default()
         );
     }
 

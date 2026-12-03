@@ -106,6 +106,14 @@ impl ObjectImpl for TelegraphHistoryView {
             move |_| on_scroll()
         ));
         adjustment.connect_changed(move |_| on_scroll());
+        // The composer or an on-screen keyboard can make the view lower. A view at the
+        // bottom must then stay there.
+        let view = self.obj().downgrade();
+        adjustment.connect_page_size_notify(move |_| {
+            if let Some(view) = view.upgrade() {
+                view.imp().follow();
+            }
+        });
     }
 
     fn dispose(&self) {
@@ -421,7 +429,7 @@ impl TelegraphHistoryView {
         });
     }
 
-    fn jump_to_bottom(&self) {
+    pub(super) fn jump_to_bottom(&self) {
         let Some(shown) = self.shown() else {
             return;
         };

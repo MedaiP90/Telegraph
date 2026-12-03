@@ -9,7 +9,7 @@ use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
 use telegraph_core::{ChatActions, ChatData};
 
-use super::{BlockList, ChatNotificationSettings, ChatPositions, ChatType};
+use super::{BlockList, ChatNotificationSettings, ChatPermissions, ChatPositions, ChatType};
 use crate::session::MessagePreview;
 
 #[derive(Debug, Default, glib::Properties)]
@@ -28,6 +28,8 @@ pub struct Chat {
     // The chat list shows the pin of the list that it displays.
     #[property(name = "positions", type = ChatPositions,
         get = |imp: &Self| ChatPositions(imp.data.borrow().positions.clone()))]
+    #[property(name = "permissions", type = ChatPermissions,
+        get = |imp: &Self| ChatPermissions(imp.data.borrow().permissions.clone()))]
     #[property(name = "last-message", type = Option<MessagePreview>, get = Self::last_message)]
     #[property(name = "unread-count", type = i32,
         get = |imp: &Self| imp.data.borrow().unread_count)]

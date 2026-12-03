@@ -11,6 +11,8 @@ mod chat_header;
 mod chat_list_page;
 mod chat_page;
 mod chat_row;
+mod composer;
+mod composer_input;
 mod connection_banner;
 mod date_separator;
 mod delivery;

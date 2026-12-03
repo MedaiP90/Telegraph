@@ -20,9 +20,11 @@ pub mod history;
 pub mod log;
 pub mod model;
 pub mod parameters;
+pub mod permissions;
 pub mod proxy;
 pub mod qr;
 pub mod runtime;
+pub mod send;
 pub mod service;
 pub mod sponsored;
 pub mod status;
@@ -61,7 +63,7 @@ pub use model::chat_list::{
     Change, ChatListId, ChatPosition, OrderDifference, SortedIds, order_difference, sort_key,
 };
 pub use model::group::{
-    BasicGroupData, MemberStatus, SecretChatData, SecretChatState, SupergroupData,
+    BasicGroupData, MemberStatus, Membership, SecretChatData, SecretChatState, SupergroupData,
 };
 pub use model::history_layout::{
     ItemLayout, LayoutContext, LayoutEntry, item_layout, layout_items,
@@ -69,9 +71,11 @@ pub use model::history_layout::{
 pub use model::message::{MessageChange, MessageContentData, MessageData, message_change};
 pub use model::user::{UserData, UserKind, UserStatus};
 pub use parameters::TdlibParameters;
+pub use permissions::{CanSend, NoSendReason, Peer, can_send};
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
+pub use send::{TypingSignal, TypingThrottle};
 pub use service::{
     BotEvent, CallEvent, ChatEvent, ExpiredMedia, GiftEvent, MemberEvent, PaymentEvent, PostEvent,
     ServiceKind, TopicEvent, service_kind,

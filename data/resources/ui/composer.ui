@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphComposer" parent="AdwBin">
+    <property name="child">
+      <object class="GtkStack" id="stack">
+        <property name="vhomogeneous">false</property>
+        <property name="margin-start">6</property>
+        <property name="margin-end">6</property>
+        <property name="margin-top">6</property>
+        <property name="margin-bottom">6</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">input</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <child>
+                  <!-- Attachments come with milestone 5. -->
+                  <object class="GtkButton">
+                    <property name="icon-name">mail-attachment-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Attach File</property>
+                    <property name="sensitive">false</property>
+                    <property name="valign">end</property>
+                    <property name="width-request">44</property>
+                    <property name="height-request">44</property>
+                    <style>
+                      <class name="flat"/>
+                      <class name="circular"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwBin">
+                    <property name="hexpand">true</property>
+                    <style>
+                      <class name="composer-input"/>
+                    </style>
+                    <property name="child">
+                      <object class="GtkOverlay">
+                        <property name="child">
+                          <object class="GtkScrolledWindow" id="scrolled_window">
+                            <property name="hscrollbar-policy">never</property>
+                            <property name="propagate-natural-height">true</property>
+                            <property name="valign">center</property>
+                            <property name="child">
+                              <object class="TelegraphComposerInput" id="input">
+                                <property name="wrap-mode">word-char</property>
+                                <property name="accepts-tab">false</property>
+                                <property name="top-margin">10</property>
+                                <property name="bottom-margin">10</property>
+                                <property name="left-margin">14</property>
+                                <property name="right-margin">14</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Message</property>
+                                </accessibility>
+                              </object>
+                            </property>
+                          </object>
+                        </property>
+                        <child type="overlay">
+                          <!-- GtkTextView has no placeholder. The input has the label for it. -->
+                          <object class="GtkLabel" id="placeholder">
+                            <property name="label" translatable="yes">Message</property>
+                            <property name="halign">start</property>
+                            <property name="valign">center</property>
+                            <property name="margin-start">14</property>
+                            <property name="margin-end">14</property>
+                            <property name="ellipsize">end</property>
+                            <property name="can-target">false</property>
+                            <property name="accessible-role">presentation</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <!-- The emoji chooser comes with task M4-10. -->
+                  <object class="GtkButton">
+                    <property name="icon-name">face-smile-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Insert Emoji</property>
+                    <property name="sensitive">false</property>
+                    <property name="valign">end</property>
+                    <property name="width-request">44</property>
+                    <property name="height-request">44</property>
+                    <style>
+                      <class name="flat"/>
+                      <class name="circular"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">go-up-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Send Message</property>
+                    <property name="action-name">composer.send</property>
+                    <property name="valign">end</property>
+                    <property name="width-request">44</property>
+                    <property name="height-request">44</property>
+                    <style>
+                      <class name="suggested-action"/>
+                      <class name="circular"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">forbidden</property>
+            <property name="child">
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">You cannot send messages in this chat</property>
+                <property name="wrap">true</property>
+                <property name="justify">center</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">mute</property>
+            <property name="child">
+              <object class="GtkButton" id="mute_button">
+                <property name="use-underline">true</property>
+                <property name="height-request">44</property>
+                <signal name="clicked" handler="on_mute_clicked" swapped="true"/>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">join</property>
+            <property name="child">
+              <object class="GtkButton">
+                <property name="label" translatable="yes">_Join</property>
+                <property name="use-underline">true</property>
+                <property name="height-request">44</property>
+                <signal name="clicked" handler="on_join_clicked" swapped="true"/>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

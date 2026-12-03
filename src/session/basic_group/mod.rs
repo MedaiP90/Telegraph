@@ -23,6 +23,11 @@ impl BasicGroup {
         group
     }
 
+    /// Returns a copy of the data.
+    pub fn data(&self) -> BasicGroupData {
+        self.imp().data.borrow().clone()
+    }
+
     /// Replaces the data and notifies the properties that changed.
     pub fn apply(&self, new: BasicGroupData) {
         let old = self.imp().data.replace(new);
@@ -31,7 +36,11 @@ impl BasicGroup {
             [
                 ("id", old.id != new.id),
                 ("member-count", old.member_count != new.member_count),
-                ("status", old.status != new.status),
+                // Also tells the listeners that the permitted actions changed.
+                (
+                    "status",
+                    old.status != new.status || old.membership != new.membership,
+                ),
             ]
         };
         notify_changed(self, &changes);

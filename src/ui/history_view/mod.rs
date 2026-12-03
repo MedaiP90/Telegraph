@@ -25,4 +25,9 @@ impl TelegraphHistoryView {
     pub fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
         self.imp().set_chat(chat);
     }
+
+    /// Moves to the newest message of the chat and follows new ones.
+    pub fn jump_to_bottom(&self) {
+        self.imp().jump_to_bottom();
+    }
 }

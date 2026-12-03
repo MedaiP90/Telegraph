@@ -14,7 +14,7 @@ pub const ACTION_GROUP: &str = "chat";
 
 const HOUR_SECONDS: i32 = 60 * 60;
 /// `TDLib` reads a mute time of more than 366 days as "forever".
-const FOREVER_SECONDS: i32 = i32::MAX;
+pub const FOREVER_SECONDS: i32 = i32::MAX;
 
 /// A command of the chat menu.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

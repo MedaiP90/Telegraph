@@ -192,6 +192,35 @@
   background-color: currentColor;
 }
 
+/* Composer */
+
+.composer-input {
+  min-height: 44px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.composer-input:focus-within {
+  border-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  .composer-input {
+    border-color: var(--border-color);
+  }
+}
+
+.composer-input textview,
+.composer-input textview > text {
+  background: none;
+}
+
+/* The default slider is higher than one line, and would make the empty input higher. */
+.composer-input scrollbar slider {
+  min-height: 16px;
+}
+
 /* Formatted text */
 
 .code-block {

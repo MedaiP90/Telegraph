@@ -115,6 +115,11 @@ impl User {
         self.apply(data);
     }
 
+    /// Returns the kind of the account, as the core crate knows it.
+    pub fn kind(&self) -> UserKind {
+        self.imp().data.borrow().kind
+    }
+
     /// Returns the kind of status to show for the user.
     pub fn peer_status(&self) -> PeerStatus {
         let data = self.imp().data.borrow();

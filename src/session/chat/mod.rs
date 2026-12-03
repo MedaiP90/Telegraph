@@ -11,12 +11,14 @@ use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::{
-    ActionSender, BlockList as BlockListData, ChatActionKind, ChatData, ChatKind, ChatListId,
-    ChatPosition, NotificationScope, NotificationSettings,
+    ActionSender, BlockList as BlockListData, CanSend, ChatActionKind, ChatData, ChatKind,
+    ChatListId, ChatPosition, NoSendReason, NotificationScope, NotificationSettings, Peer,
+    can_send, tdlib,
 };
 
 use super::i18n_action::action_text;
 use super::notify::notify_changed;
+use super::{BasicGroup, SecretChat, Supergroup, User};
 
 /// Time between two removals of old chat actions.
 const ACTION_CHECK_INTERVAL: Duration = Duration::from_secs(1);
@@ -47,6 +49,11 @@ pub enum BlockList {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, glib::Boxed)]
 #[boxed_type(name = "TelegraphChatNotificationSettings")]
 pub struct ChatNotificationSettings(pub NotificationSettings);
+
+/// What the members of a chat can do, as a boxed value for properties.
+#[derive(Clone, Debug, Default, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphChatPermissions")]
+pub struct ChatPermissions(pub tdlib::types::ChatPermissions);
 
 /// The place of a chat in its lists, as a boxed value for properties.
 #[derive(Clone, Debug, Default, Eq, PartialEq, glib::Boxed)]
@@ -115,6 +122,23 @@ impl Chat {
         self.imp().data.borrow().kind
     }
 
+    /// Tells if the account can send a message to the chat.
+    pub fn can_send(&self) -> CanSend {
+        let related = self.related_object();
+        let permissions = &self.imp().data.borrow().permissions;
+        if let Some(user) = related.downcast_ref::<User>() {
+            can_send(Peer::User(user.kind()), permissions)
+        } else if let Some(group) = related.downcast_ref::<BasicGroup>() {
+            can_send(Peer::BasicGroup(&group.data()), permissions)
+        } else if let Some(group) = related.downcast_ref::<Supergroup>() {
+            can_send(Peer::Supergroup(&group.data()), permissions)
+        } else if let Some(secret) = related.downcast_ref::<SecretChat>() {
+            can_send(Peer::Secret(&secret.data()), permissions)
+        } else {
+            CanSend::No(NoSendReason::Forbidden)
+        }
+    }
+
     /// Returns the notification scope that gives the default settings of the chat.
     pub fn notification_scope(&self) -> NotificationScope {
         self.imp().data.borrow().kind.notification_scope()
@@ -177,8 +201,9 @@ impl Chat {
 }
 
 /// Tells which properties of the name, look, and options changed.
-fn profile_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 10] {
+fn profile_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 11] {
     [
+        ("permissions", old.permissions != new.permissions),
         ("id", old.id != new.id),
         ("chat-type", old.kind != new.kind),
         ("title", old.title != new.title),

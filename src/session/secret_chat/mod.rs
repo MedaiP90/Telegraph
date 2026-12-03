@@ -43,6 +43,11 @@ impl SecretChat {
         chat
     }
 
+    /// Returns a copy of the data.
+    pub fn data(&self) -> SecretChatData {
+        self.imp().data.borrow().clone()
+    }
+
     /// Replaces the data and notifies the properties that changed.
     pub fn apply(&self, new: SecretChatData) {
         let old = self.imp().data.replace(new);
