@@ -32,6 +32,7 @@ impl TelegraphMainView {
     pub fn reset(&self) {
         let imp = self.imp();
         imp.sidebar.clear_selection();
+        imp.sidebar.show_main_list();
         imp.split_view.set_show_content(false);
     }
 }

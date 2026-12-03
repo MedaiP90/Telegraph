@@ -107,6 +107,9 @@ impl ChatStore {
     /// Applies a change of the read state or of the notifications.
     fn apply_unread_update(&self, update: Update) -> Option<Update> {
         match update {
+            Update::UnreadMessageCount(change) => self
+                .list(ChatListId::from(&change.chat_list))
+                .set_unread_count(change.unread_count),
             Update::ChatReadInbox(change) => self.change(change.chat_id, |chat| {
                 chat.last_read_inbox_id = change.last_read_inbox_message_id;
                 chat.unread_count = change.unread_count;
@@ -141,7 +144,11 @@ impl ChatStore {
 
     /// Returns the model of the list. It is empty until `TDLib` puts chats in the list.
     pub fn list(&self, id: ChatListId) -> ChatListModel {
-        self.lists.borrow_mut().entry(id).or_default().clone()
+        self.lists
+            .borrow_mut()
+            .entry(id)
+            .or_insert_with(|| ChatListModel::new(id))
+            .clone()
     }
 
     /// Forgets the chats and empties the lists. A new client sends the data again.
@@ -311,6 +318,21 @@ mod tests {
         assert!(!chat.is_muted());
         store.set_scope_mute_for(NotificationScope::PrivateChats, 60);
         assert!(chat.is_muted());
+    }
+
+    #[test]
+    fn unread_message_count_goes_to_its_list() {
+        let store = ChatStore::default();
+        apply(
+            &store,
+            Update::UnreadMessageCount(types::UpdateUnreadMessageCount {
+                chat_list: enums::ChatList::Archive,
+                unread_count: 4,
+                unread_unmuted_count: 1,
+            }),
+        );
+        assert_eq!(store.list(ChatListId::Archive).unread_count(), 4);
+        assert_eq!(store.list(ChatListId::Main).unread_count(), 0);
     }
 
     #[test]

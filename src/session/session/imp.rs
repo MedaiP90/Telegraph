@@ -16,7 +16,7 @@ use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, enums, types};
 use telegraph_core::{
     ActionSender, AuthorizationState as AuthorizationData, AuthorizationStateKind, ChatActionKind,
-    ChatListId, Client, CodeInfo, Error, FileData, MessageSender, Runtime, TdlibParameters,
+    ChatListId, Client, CodeInfo, FileData, MessageSender, Runtime, TdlibParameters,
 };
 
 use super::info_store::InfoStore;
@@ -33,10 +33,6 @@ const FALLBACK_LANGUAGE_CODE: &str = "en";
 
 /// Permissions of the account directory: the database holds the login keys.
 const ACCOUNT_DIR_MODE: u32 = 0o700;
-
-/// Chats of the Main list that the session loads after the login.
-// ponytail: one page only. M2-07 loads more on scroll.
-const FIRST_CHATS_LIMIT: i32 = 50;
 
 #[derive(Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::Session)]
@@ -263,23 +259,18 @@ impl Session {
         self.update_authorization_state(AuthorizationState::from(kind));
         match kind {
             AuthorizationStateKind::WaitParameters => self.send_tdlib_parameters(),
-            AuthorizationStateKind::Ready => self.load_main_chats(),
+            AuthorizationStateKind::Ready => self.load_first_chats(),
             AuthorizationStateKind::Closed if !self.is_closing.get() => self.restart_client(),
             _ => {}
         }
     }
 
-    /// Asks for the first chats of the Main list. They arrive as updates.
-    fn load_main_chats(&self) {
-        let client = self.client();
-        let account = self.index.get();
-        Runtime::global().spawn(async move {
-            match client.load_chats(ChatListId::Main, FIRST_CHATS_LIMIT).await {
-                // 404: the list has no more chats.
-                Ok(()) | Err(Error::Tdlib { code: 404, .. }) => {}
-                Err(error) => tracing::warn!(account, "cannot load the chats: {error}"),
-            }
-        });
+    /// Asks for the first page of the lists that the sidebar shows. The archive row
+    /// needs the Archive list before the user opens it.
+    fn load_first_chats(&self) {
+        for list in [ChatListId::Main, ChatListId::Archive] {
+            self.chats.list(list).load_more(self.client());
+        }
     }
 
     /// Answers `authorizationStateWaitTdlibParameters` on the runtime.

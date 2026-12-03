@@ -7,6 +7,7 @@
 
 pub mod authorization;
 pub mod chat_action;
+pub mod chats;
 pub mod client;
 pub mod countries;
 pub mod error;
@@ -31,6 +32,7 @@ pub use authorization::{
     AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
 };
 pub use chat_action::{ActionSender, ActionSummary, ChatActionKind, ChatActions};
+pub use chats::{ChatListPaging, PageOutcome};
 pub use client::Client;
 pub use countries::{
     cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,

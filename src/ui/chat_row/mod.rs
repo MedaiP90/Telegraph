@@ -6,6 +6,7 @@ mod content;
 mod imp;
 mod time;
 
+pub use content::unread_badge;
 pub use time::day_number;
 
 use adw::subclass::prelude::*;
@@ -34,6 +35,11 @@ impl TelegraphChatRow {
     /// Shows the chat and follows its changes.
     pub fn bind(&self, session: &Session, chat: &Chat) {
         self.imp().bind(session, chat);
+    }
+
+    /// Opens the menu of the chat, for the keyboard.
+    pub fn popup_menu(&self) {
+        self.imp().popup_menu(None);
     }
 
     /// Stops following the chat.

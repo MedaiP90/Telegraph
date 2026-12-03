@@ -7,7 +7,7 @@ mod imp;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
-use telegraph_core::Change;
+use telegraph_core::{Change, ChatListId, ChatListPaging, Client, PageOutcome, Runtime};
 
 use super::Chat;
 
@@ -17,13 +17,68 @@ glib::wrapper! {
         @implements gio::ListModel;
 }
 
-impl Default for ChatListModel {
-    fn default() -> Self {
-        glib::Object::new()
-    }
-}
-
 impl ChatListModel {
+    /// Creates the empty model of a list.
+    pub fn new(id: ChatListId) -> Self {
+        let model: Self = glib::Object::new();
+        model.imp().id.set(Some(id));
+        model
+    }
+
+    /// Asks for the next page of chats. They arrive as updates.
+    ///
+    /// It does nothing while a page loads or when all chats are loaded.
+    pub fn load_more(&self, client: Client) {
+        let mut paging = self.imp().paging.get();
+        let (Some(list), Some(limit)) = (self.imp().id.get(), paging.start()) else {
+            return;
+        };
+        self.imp().paging.set(paging);
+        let model = self.downgrade();
+        glib::spawn_future_local(async move {
+            let request = async move { client.load_chats(list, limit).await };
+            let outcome = match Runtime::global().spawn(request).await {
+                Ok(result) => {
+                    let outcome = PageOutcome::from(&result);
+                    if let (PageOutcome::Failed, Err(error)) = (outcome, result) {
+                        tracing::warn!("cannot load the chats: {error}");
+                    }
+                    outcome
+                }
+                Err(error) => {
+                    tracing::warn!("load task failed: {error}");
+                    PageOutcome::Failed
+                }
+            };
+            if let Some(model) = model.upgrade() {
+                model.finish_page(outcome);
+            }
+        });
+    }
+
+    fn finish_page(&self, outcome: PageOutcome) {
+        let mut paging = self.imp().paging.get();
+        paging.finish(outcome);
+        self.imp().paging.set(paging);
+        match outcome {
+            PageOutcome::Loaded => {
+                let pages = self.imp().loaded_pages.get();
+                self.imp().loaded_pages.set(pages.wrapping_add(1));
+                self.notify_loaded_pages();
+            }
+            PageOutcome::NoMore => self.notify_is_fully_loaded(),
+            // No notification: a view would ask again at once.
+            PageOutcome::Failed => {}
+        }
+    }
+
+    /// Stores the unread count that `TDLib` reports for the list.
+    pub fn set_unread_count(&self, count: i32) {
+        if self.imp().unread_count.replace(count) != count {
+            self.notify_unread_count();
+        }
+    }
+
     /// Puts the chat at the place of its order. An order of 0 removes the chat.
     ///
     /// Do not call it from an `items-changed` handler of this model.
@@ -44,8 +99,11 @@ impl ChatListModel {
         }
     }
 
-    /// Removes all chats.
+    /// Removes all chats and starts the paging again.
     pub fn clear(&self) {
+        self.imp().paging.set(ChatListPaging::default());
+        self.notify_is_fully_loaded();
+        self.set_unread_count(0);
         self.imp().order.borrow_mut().clear();
         let chats = self.imp().chats.take();
         if !chats.is_empty() {
@@ -92,7 +150,7 @@ mod tests {
 
     /// A model with the chats 1, 2, 3 in this order, and the list of its next signals.
     fn model() -> (ChatListModel, Signals) {
-        let model = ChatListModel::default();
+        let model = ChatListModel::new(ChatListId::Main);
         for (id, order) in [(1, 30), (2, 20), (3, 10)] {
             model.upsert(&chat(id), order);
         }

@@ -2,6 +2,19 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <interface>
   <template class="TelegraphChatRow" parent="AdwBin">
+    <!-- The menu of the chat: right click, or long press on touch screens. -->
+    <child>
+      <object class="GtkGestureClick">
+        <property name="button">3</property>
+        <signal name="pressed" handler="on_secondary_click" swapped="true"/>
+      </object>
+    </child>
+    <child>
+      <object class="GtkGestureLongPress">
+        <property name="touch-only">true</property>
+        <signal name="pressed" handler="on_long_press" swapped="true"/>
+      </object>
+    </child>
     <property name="child">
       <object class="GtkBox">
         <property name="spacing">12</property>

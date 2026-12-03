@@ -5,13 +5,15 @@
 use std::cell::{Cell, RefCell};
 
 use adw::subclass::prelude::*;
+use gettextrs::ngettext;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
-
 use telegraph_core::ChatListId;
 
-use crate::session::{Chat, Session};
-use crate::ui::chat_row::{TelegraphChatRow, day_number};
+use super::chat_actions;
+use crate::session::{Chat, ChatListModel, Session};
+use crate::ui::chat_list_page::TelegraphChatListPage;
+use crate::ui::chat_row::{day_number, unread_badge};
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 /// Avatar size of a row on a wide view, in pixels.
@@ -24,11 +26,21 @@ const DATE_CHECK_SECONDS: u32 = 60;
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/sidebar.ui")]
 pub struct TelegraphSidebar {
     #[template_child]
-    pub list_view: TemplateChild<gtk::ListView>,
+    toast_overlay: TemplateChild<adw::ToastOverlay>,
     #[template_child]
-    pub selection: TemplateChild<gtk::SingleSelection>,
-    /// The chat that the user selected. It stays while the chat moves in the list.
-    #[property(get, nullable)]
+    pub(super) navigation: TemplateChild<adw::NavigationView>,
+    #[template_child]
+    archive_box: TemplateChild<gtk::ListBox>,
+    #[template_child]
+    archive_row: TemplateChild<adw::ActionRow>,
+    #[template_child]
+    archive_badge: TemplateChild<gtk::Label>,
+    #[template_child]
+    pub(super) main_page: TemplateChild<TelegraphChatListPage>,
+    #[template_child]
+    pub(super) archive_page: TemplateChild<TelegraphChatListPage>,
+    /// The chat that the user selected. Both list pages highlight it.
+    #[property(get, set = Self::set_active_chat, nullable, explicit_notify)]
     active_chat: RefCell<Option<Chat>>,
     /// Avatar size of the rows. A narrow view makes it smaller.
     #[property(get, set)]
@@ -36,8 +48,6 @@ pub struct TelegraphSidebar {
     /// Number of the current day, for the times of the rows.
     #[property(get, set = Self::set_today, explicit_notify)]
     today: Cell<i32>,
-    /// The account of the chats. The rows need it.
-    pub(super) session: RefCell<Option<Session>>,
 }
 
 #[glib::object_subclass]
@@ -48,10 +58,8 @@ impl ObjectSubclass for TelegraphSidebar {
 
     fn class_init(klass: &mut Self::Class) {
         TelegraphPrimaryMenuButton::ensure_type();
-        // The row template looks up properties of `Chat`.
-        Chat::ensure_type();
+        TelegraphChatListPage::ensure_type();
         klass.bind_template();
-        klass.bind_template_callbacks();
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -63,6 +71,7 @@ impl ObjectSubclass for TelegraphSidebar {
 impl ObjectImpl for TelegraphSidebar {
     fn constructed(&self) {
         self.parent_constructed();
+        self.bind_pages();
         self.obj().set_avatar_size(AVATAR_SIZE);
         self.watch_date();
     }
@@ -70,63 +79,63 @@ impl ObjectImpl for TelegraphSidebar {
 impl WidgetImpl for TelegraphSidebar {}
 impl NavigationPageImpl for TelegraphSidebar {}
 
-#[gtk::template_callbacks]
 impl TelegraphSidebar {
-    #[template_callback]
-    fn on_selected_item_changed(&self) {
-        // No item: the chat moves in the list, or the user removed the highlight.
-        if let Some(chat) = self.selection.selected_item().and_downcast::<Chat>() {
-            self.set_active_chat(Some(chat));
+    /// Shows the chats of the session. Call it one time.
+    pub(super) fn set_session(&self, session: &Session) {
+        chat_actions::install(&*self.obj(), session, &self.toast_overlay);
+        self.main_page.set_session(session, ChatListId::Main);
+        self.archive_page.set_session(session, ChatListId::Archive);
+        self.watch_archive(&session.chat_list(ChatListId::Archive));
+    }
+
+    /// Keeps the pages equal to the sidebar.
+    fn bind_pages(&self) {
+        let sidebar = self.obj();
+        for page in [&*self.main_page, &*self.archive_page] {
+            sidebar
+                .bind_property("active-chat", page, "active-chat")
+                .bidirectional()
+                .build();
+            sidebar
+                .bind_property("avatar-size", page, "avatar-size")
+                .sync_create()
+                .build();
+            sidebar.bind_property("today", page, "today").build();
         }
     }
 
-    /// A chat that moves is removed and added again, so the selection loses it.
-    #[template_callback]
-    fn on_items_changed(&self, position: u32, _removed: u32, added: u32) {
-        let Some(active) = self.active_chat.borrow().clone() else {
-            return;
-        };
-        let active = active.upcast::<glib::Object>();
-        let moved_to = (position..position + added)
-            .find(|&index| self.selection.item(index).as_ref() == Some(&active));
-        if let Some(index) = moved_to {
-            self.selection.set_selected(index);
-        }
+    /// The row of the archive follows the Archive list.
+    fn watch_archive(&self, archive: &ChatListModel) {
+        // The model lives longer than the widget, so the handlers hold weak references.
+        archive.connect_items_changed(glib::clone!(
+            #[weak(rename_to = sidebar)]
+            self.obj(),
+            move |archive, _, _, _| sidebar.imp().update_archive_row(archive)
+        ));
+        archive.connect_unread_count_notify(glib::clone!(
+            #[weak(rename_to = sidebar)]
+            self.obj(),
+            move |archive| sidebar.imp().update_archive_row(archive)
+        ));
+        self.update_archive_row(archive);
     }
 
-    #[template_callback]
-    fn on_row_setup(&self, item: &glib::Object) {
-        let item = list_item(item);
-        let row = TelegraphChatRow::new(ChatListId::Main);
-        self.obj()
-            .bind_property("avatar-size", &row, "avatar-size")
-            .sync_create()
-            .build();
-        self.obj().bind_property("today", &row, "today").build();
-        row.bind_property("accessible-text", item, "accessible-label")
-            .build();
-        item.set_child(Some(&row));
-    }
-
-    #[template_callback]
-    fn on_row_bind(&self, item: &glib::Object) {
-        let item = list_item(item);
-        let (Some(session), Some(chat), Some(row)) = (
-            self.session.borrow().clone(),
-            item.item().and_downcast::<Chat>(),
-            item.child().and_downcast::<TelegraphChatRow>(),
-        ) else {
-            return;
-        };
-        row.bind(&session, &chat);
-    }
-
-    #[template_callback]
-    #[expect(clippy::unused_self, reason = "a template callback gets the instance")]
-    fn on_row_unbind(&self, item: &glib::Object) {
-        if let Some(row) = list_item(item).child().and_downcast::<TelegraphChatRow>() {
-            row.unbind();
-        }
+    fn update_archive_row(&self, archive: &ChatListModel) {
+        self.archive_box.set_visible(archive.n_items() > 0);
+        let count = archive.unread_count();
+        let badge = unread_badge(count, false);
+        self.archive_badge.set_visible(badge.is_some());
+        self.archive_badge.set_label(&badge.unwrap_or_default());
+        let description = u32::try_from(count)
+            .ok()
+            .filter(|&count| count > 0)
+            .map_or_else(String::new, |count| {
+                ngettext("{count} unread message", "{count} unread messages", count)
+                    .replace("{count}", &count.to_string())
+            });
+        self.archive_row
+            .upcast_ref::<gtk::Widget>()
+            .update_property(&[gtk::accessible::Property::Description(&description)]);
     }
 
     fn watch_date(&self) {
@@ -153,16 +162,11 @@ impl TelegraphSidebar {
         }
     }
 
-    pub(super) fn set_active_chat(&self, chat: Option<Chat>) {
+    fn set_active_chat(&self, chat: Option<Chat>) {
         if *self.active_chat.borrow() == chat {
             return;
         }
         self.active_chat.replace(chat);
         self.obj().notify_active_chat();
     }
-}
-
-fn list_item(item: &glib::Object) -> &gtk::ListItem {
-    item.downcast_ref()
-        .expect("internal error: a list view factory gives list items")
 }

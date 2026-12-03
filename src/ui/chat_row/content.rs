@@ -269,7 +269,8 @@ fn delivery(message: &MessagePreviewData, last_read_outbox_id: i64) -> Option<De
     })
 }
 
-fn unread_badge(count: i32, is_marked_as_unread: bool) -> Option<String> {
+/// Returns the text of an unread badge. `None`: there is no badge.
+pub fn unread_badge(count: i32, is_marked_as_unread: bool) -> Option<String> {
     if count > MAX_SHOWN_COUNT {
         Some(format!("{MAX_SHOWN_COUNT}+"))
     } else if count > 0 {

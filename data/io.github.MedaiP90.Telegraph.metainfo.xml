@@ -43,7 +43,10 @@
       <description>
         <p>Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app.</p>
         <ul>
-          <li>After the login, a sidebar shows your first chats with their picture, last message or draft, and time.</li>
+          <li>After the login, a sidebar shows your chats with their picture, last message or draft, and time.</li>
+          <li>The list loads more chats when you scroll near its end.</li>
+          <li>The archived chats are in their own list, with a count of their unread messages.</li>
+          <li>Right-click or long-press a chat to archive it or to take it out of the archive.</li>
           <li>Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats.</li>
           <li>A chat shows when someone types, records, or sends something in it.</li>
           <li>The picture of a private chat shows a dot while the person is online.</li>

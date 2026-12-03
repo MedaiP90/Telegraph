@@ -4,58 +4,101 @@
   <template class="TelegraphSidebar" parent="AdwNavigationPage">
     <property name="title" translatable="yes">Chats</property>
     <property name="child">
-      <object class="AdwToolbarView">
-        <child type="top">
-          <object class="AdwHeaderBar">
-            <child type="start">
-              <object class="TelegraphPrimaryMenuButton"/>
-            </child>
-            <!-- M8 enables the search. -->
-            <child type="end">
-              <object class="GtkButton">
-                <property name="icon-name">system-search-symbolic</property>
-                <property name="tooltip-text" translatable="yes">Search</property>
-                <property name="sensitive">false</property>
-              </object>
-            </child>
-            <!-- M7 enables the new message. -->
-            <child type="end">
-              <object class="GtkButton">
-                <property name="icon-name">document-edit-symbolic</property>
-                <property name="tooltip-text" translatable="yes">New Message</property>
-                <property name="sensitive">false</property>
-              </object>
-            </child>
-          </object>
-        </child>
-        <property name="content">
-          <object class="GtkScrolledWindow">
-            <property name="hscrollbar-policy">never</property>
-            <property name="child">
-              <object class="GtkListView" id="list_view">
-                <style>
-                  <class name="navigation-sidebar"/>
-                </style>
-                <accessibility>
-                  <property name="label" translatable="yes">Chats</property>
-                </accessibility>
-                <property name="model">
-                  <object class="GtkSingleSelection" id="selection">
-                    <property name="autoselect">false</property>
-                    <property name="can-unselect">true</property>
-                    <signal name="notify::selected-item" handler="on_selected_item_changed" swapped="true"/>
-                    <signal name="items-changed" handler="on_items_changed" swapped="true"/>
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwNavigationView" id="navigation">
+            <child>
+              <object class="AdwNavigationPage">
+                <property name="tag">main</property>
+                <property name="title" translatable="yes">Chats</property>
+                <property name="child">
+                  <object class="AdwToolbarView">
+                    <child type="top">
+                      <object class="AdwHeaderBar">
+                        <child type="start">
+                          <object class="TelegraphPrimaryMenuButton"/>
+                        </child>
+                        <!-- M8 enables the search. -->
+                        <child type="end">
+                          <object class="GtkButton">
+                            <property name="icon-name">system-search-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Search</property>
+                            <property name="sensitive">false</property>
+                          </object>
+                        </child>
+                        <!-- M7 enables the new message. -->
+                        <child type="end">
+                          <object class="GtkButton">
+                            <property name="icon-name">document-edit-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">New Message</property>
+                            <property name="sensitive">false</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <property name="content">
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <child>
+                          <object class="GtkListBox" id="archive_box">
+                            <property name="visible">false</property>
+                            <property name="selection-mode">none</property>
+                            <style>
+                              <class name="navigation-sidebar"/>
+                            </style>
+                            <child>
+                              <object class="AdwActionRow" id="archive_row">
+                                <property name="title" translatable="yes">Archived Chats</property>
+                                <property name="activatable">true</property>
+                                <property name="action-name">navigation.push</property>
+                                <property name="action-target">'archive'</property>
+                                <child type="prefix">
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-symbolic</property>
+                                    <property name="accessible-role">presentation</property>
+                                  </object>
+                                </child>
+                                <child type="suffix">
+                                  <object class="GtkLabel" id="archive_badge">
+                                    <property name="valign">center</property>
+                                    <style>
+                                      <class name="chat-badge"/>
+                                      <class name="muted"/>
+                                      <class name="numeric"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="TelegraphChatListPage" id="main_page">
+                            <property name="vexpand">true</property>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
                   </object>
                 </property>
-                <property name="factory">
-                  <object class="GtkSignalListItemFactory">
-                    <signal name="setup" handler="on_row_setup" swapped="true"/>
-                    <signal name="bind" handler="on_row_bind" swapped="true"/>
-                    <signal name="unbind" handler="on_row_unbind" swapped="true"/>
+              </object>
+            </child>
+            <child>
+              <object class="AdwNavigationPage">
+                <property name="tag">archive</property>
+                <property name="title" translatable="yes">Archived Chats</property>
+                <property name="child">
+                  <object class="AdwToolbarView">
+                    <child type="top">
+                      <object class="AdwHeaderBar"/>
+                    </child>
+                    <property name="content">
+                      <object class="TelegraphChatListPage" id="archive_page"/>
+                    </property>
                   </object>
                 </property>
               </object>
-            </property>
+            </child>
           </object>
         </property>
       </object>

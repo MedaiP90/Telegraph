@@ -11,7 +11,6 @@ use tdlib_rs::functions;
 
 use crate::error::{Error, Result};
 use crate::log;
-use crate::model::chat_list::ChatListId;
 use crate::parameters::{API_HASH, API_ID, TdlibParameters};
 use crate::router::Router;
 use crate::runtime::Runtime;
@@ -111,18 +110,6 @@ impl Client {
             NetworkType::None
         };
         functions::set_network_type(Some(network), self.id())
-            .await
-            .map_err(Error::from)
-    }
-
-    /// Asks `TDLib` to load more chats of the list. The chats arrive as updates.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if `TDLib` rejects the request. The code is 404 when the list
-    /// has no more chats.
-    pub async fn load_chats(&self, list: ChatListId, limit: i32) -> Result<()> {
-        functions::load_chats(Some(list.into()), limit, self.id())
             .await
             .map_err(Error::from)
     }

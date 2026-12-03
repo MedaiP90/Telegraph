@@ -84,102 +84,114 @@ msgid "Development build with the first view of your chats. You cannot read or s
 msgstr "Versione di sviluppo con la prima vista delle tue chat. Non puoi ancora leggere o inviare messaggi, quindi conserva un’app ufficiale di Telegram."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "After the login, a sidebar shows your first chats with their picture, last message or draft, and time."
-msgstr "Dopo l’accesso, una barra laterale mostra le tue prime chat con immagine, ultimo messaggio o bozza e orario."
+msgid "After the login, a sidebar shows your chats with their picture, last message or draft, and time."
+msgstr "Dopo l’accesso, una barra laterale mostra le tue chat con la loro immagine, l’ultimo messaggio o la bozza e l’ora."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
+msgid "The list loads more chats when you scroll near its end."
+msgstr "L’elenco carica altre chat quando scorri vicino alla fine."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
+msgid "The archived chats are in their own list, with a count of their unread messages."
+msgstr "Le chat archiviate sono in un elenco a parte, con il numero dei loro messaggi non letti."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
+msgid "Right-click or long-press a chat to archive it or to take it out of the archive."
+msgstr "Fai clic destro o tieni premuto su una chat per archiviarla o toglierla dall’archivio."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
 msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
 msgstr "Ogni chat mostra i contatori di messaggi non letti, menzioni e reazioni, e i simboli per le chat silenziate e fissate."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
 msgid "A chat shows when someone types, records, or sends something in it."
 msgstr "Una chat indica quando qualcuno vi scrive, registra o invia qualcosa."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
 msgid "The picture of a private chat shows a dot while the person is online."
 msgstr "L’immagine di una chat privata mostra un punto mentre la persona è in linea."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:50
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
 msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
 msgstr "In una finestra stretta, l’applicazione mostra l’elenco delle chat o la chat, con un pulsante per tornare indietro."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr "Usa Ctrl+Tab e Ctrl+Maiusc+Tab, oppure Alt+Giù e Alt+Su, per passare alla chat successiva o precedente."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
 msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr "Prima versione di sviluppo, solo per provare l’accesso. Non puoi ancora leggere o inviare messaggi, quindi conserva un’app ufficiale di Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
 msgid "The application opens a window with the login steps."
 msgstr "L’applicazione apre una finestra con i passaggi per l’accesso."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "The window size and the maximized state are saved."
 msgstr "La dimensione della finestra e lo stato massimizzato vengono salvati."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
 msgid "The main menu has the About dialog and Quit."
 msgstr "Il menu principale contiene la finestra «Informazioni» e «Esci»."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
 msgid "The application is available in German, Spanish, French, and Italian."
 msgstr "L’applicazione è disponibile in tedesco, spagnolo, francese e italiano."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
 msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr "L’applicazione avvia il client Telegram e conserva i suoi dati in una cartella privata."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr "La descrizione dell’applicazione indica che Telegraph è un’app non ufficiale che usa l’API di Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr "L’applicazione si può compilare come AppImage e come pacchetto per Debian, Ubuntu, Fedora, openSUSE Tumbleweed e Arch Linux."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
 msgid "You can log in with a phone number, a login code, and a password."
 msgstr "Puoi accedere con un numero di telefono, un codice di accesso e una password."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
 msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
 msgstr "I nuovi utenti possono registrarsi con il proprio nome. I Termini di servizio di Telegram vengono mostrati prima della registrazione."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr "Puoi anche accedere con un codice QR che scansioni con Telegram sul tuo telefono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "La schermata del numero di telefono ha un elenco dei paesi con ricerca. Formatta il numero e trova il paese quando digiti il prefisso."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr "La schermata del codice indica dove Telegram ha inviato il codice. Può inviare un nuovo codice dopo un conto alla rovescia e ha un collegamento per correggere il numero di telefono."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr "Se Telegram chiede un indirizzo e-mail, puoi inserirlo e poi inserire il codice ricevuto per e-mail. Quando Telegram lo permette, puoi reimpostare l’indirizzo e-mail."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr "La schermata della password mostra il suggerimento della password. Se hai dimenticato la password, puoi impostarne una nuova con un codice ricevuto sull’email di recupero."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
 msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
 msgstr "Puoi aggiungere, modificare ed eliminare server proxy (SOCKS5, HTTP e MTProto) prima di accedere. Un banner indica quando l’applicazione è in attesa della rete o si sta connettendo."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:77
 msgid "You can log out from the main menu."
 msgstr "Puoi uscire dall’account dal menu principale."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
 msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
 msgstr "La nuova finestra delle preferenze può raccogliere i log di debug e salvarli in una cartella per le segnalazioni di errori."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:79
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256 di tutti i file."
 
@@ -187,35 +199,48 @@ msgstr "Ogni versione include il codice sorgente e le somme di controllo SHA-256
 msgid "Online"
 msgstr "In linea"
 
-#: data/resources/ui/chat_row.ui:38
+#: data/resources/ui/chat_list_page.ui:17
+msgid "Loading chats"
+msgstr "Caricamento delle chat"
+
+#: data/resources/ui/chat_list_page.ui:29
+msgid "No Chats"
+msgstr "Nessuna chat"
+
+#: data/resources/ui/chat_list_page.ui:46 data/resources/ui/sidebar.ui:5
+#: data/resources/ui/sidebar.ui:13
+msgid "Chats"
+msgstr "Chat"
+
+#: data/resources/ui/chat_row.ui:51
 msgid "Verified"
 msgstr "Verificato"
 
-#: data/resources/ui/chat_row.ui:47
+#: data/resources/ui/chat_row.ui:60
 msgid "Telegram Premium"
 msgstr "Telegram Premium"
 
-#: data/resources/ui/chat_row.ui:55
+#: data/resources/ui/chat_row.ui:68
 msgid "SCAM"
 msgstr "TRUFFA"
 
-#: data/resources/ui/chat_row.ui:64
+#: data/resources/ui/chat_row.ui:77
 msgid "FAKE"
 msgstr "FALSO"
 
-#: data/resources/ui/chat_row.ui:74
+#: data/resources/ui/chat_row.ui:87
 msgid "Muted"
 msgstr "Silenziata"
 
-#: data/resources/ui/chat_row.ui:156
+#: data/resources/ui/chat_row.ui:169
 msgid "Mention"
 msgstr "Menzione"
 
-#: data/resources/ui/chat_row.ui:166
+#: data/resources/ui/chat_row.ui:179
 msgid "New reaction"
 msgstr "Nuova reazione"
 
-#: data/resources/ui/chat_row.ui:183
+#: data/resources/ui/chat_row.ui:196
 msgid "Pinned"
 msgstr "Fissata"
 
@@ -470,17 +495,17 @@ msgstr "La chiave segreta deve essere un testo esadecimale o base64."
 msgid "_Save"
 msgstr "_Salva"
 
-#: data/resources/ui/sidebar.ui:5 data/resources/ui/sidebar.ui:40
-msgid "Chats"
-msgstr "Chat"
-
-#: data/resources/ui/sidebar.ui:17
+#: data/resources/ui/sidebar.ui:25
 msgid "Search"
 msgstr "Cerca"
 
-#: data/resources/ui/sidebar.ui:25
+#: data/resources/ui/sidebar.ui:33
 msgid "New Message"
 msgstr "Nuovo messaggio"
+
+#: data/resources/ui/sidebar.ui:51 data/resources/ui/sidebar.ui:89
+msgid "Archived Chats"
+msgstr "Chat archiviate"
 
 #: src/session/error_message.rs:18
 msgid "The phone number is not valid."
@@ -545,151 +570,151 @@ msgstr "{name} sta scrivendo…"
 msgid "{name} and {name2} are typing…"
 msgstr "{name} e {name2} stanno scrivendo…"
 
-#: src/session/i18n_action.rs:33
+#: src/session/i18n_action.rs:32
 msgid "{n} person is typing…"
 msgid_plural "{n} people are typing…"
 msgstr[0] "{n} persona sta scrivendo…"
 msgstr[1] "{n} persone stanno scrivendo…"
 
-#: src/session/i18n_action.rs:39
+#: src/session/i18n_action.rs:36
 msgid "recording a voice message…"
 msgstr "sta registrando un messaggio vocale…"
 
-#: src/session/i18n_action.rs:40
+#: src/session/i18n_action.rs:37
 msgid "{name} is recording a voice message…"
 msgstr "{name} sta registrando un messaggio vocale…"
 
-#: src/session/i18n_action.rs:41
+#: src/session/i18n_action.rs:38
 msgid "{name} and {name2} are recording voice messages…"
 msgstr "{name} e {name2} stanno registrando messaggi vocali…"
 
-#: src/session/i18n_action.rs:43
+#: src/session/i18n_action.rs:40
 msgid "{n} person is recording a voice message…"
 msgid_plural "{n} people are recording voice messages…"
 msgstr[0] "{n} persona sta registrando un messaggio vocale…"
 msgstr[1] "{n} persone stanno registrando messaggi vocali…"
 
-#: src/session/i18n_action.rs:49
+#: src/session/i18n_action.rs:46
 msgid "recording a video…"
 msgstr "sta registrando un video…"
 
-#: src/session/i18n_action.rs:50
+#: src/session/i18n_action.rs:47
 msgid "{name} is recording a video…"
 msgstr "{name} sta registrando un video…"
 
-#: src/session/i18n_action.rs:51
+#: src/session/i18n_action.rs:48
 msgid "{name} and {name2} are recording videos…"
 msgstr "{name} e {name2} stanno registrando video…"
 
-#: src/session/i18n_action.rs:53
+#: src/session/i18n_action.rs:50
 msgid "{n} person is recording a video…"
 msgid_plural "{n} people are recording videos…"
 msgstr[0] "{n} persona sta registrando un video…"
 msgstr[1] "{n} persone stanno registrando video…"
 
-#: src/session/i18n_action.rs:59
+#: src/session/i18n_action.rs:56
 msgid "sending a photo…"
 msgstr "sta inviando una foto…"
 
-#: src/session/i18n_action.rs:60
+#: src/session/i18n_action.rs:57
 msgid "{name} is sending a photo…"
 msgstr "{name} sta inviando una foto…"
 
-#: src/session/i18n_action.rs:61
+#: src/session/i18n_action.rs:58
 msgid "{name} and {name2} are sending photos…"
 msgstr "{name} e {name2} stanno inviando foto…"
 
-#: src/session/i18n_action.rs:63
+#: src/session/i18n_action.rs:60
 msgid "{n} person is sending a photo…"
 msgid_plural "{n} people are sending photos…"
 msgstr[0] "{n} persona sta inviando una foto…"
 msgstr[1] "{n} persone stanno inviando foto…"
 
-#: src/session/i18n_action.rs:69
+#: src/session/i18n_action.rs:66
 msgid "sending a video…"
 msgstr "sta inviando un video…"
 
-#: src/session/i18n_action.rs:70
+#: src/session/i18n_action.rs:67
 msgid "{name} is sending a video…"
 msgstr "{name} sta inviando un video…"
 
-#: src/session/i18n_action.rs:71
+#: src/session/i18n_action.rs:68
 msgid "{name} and {name2} are sending videos…"
 msgstr "{name} e {name2} stanno inviando video…"
 
-#: src/session/i18n_action.rs:73
+#: src/session/i18n_action.rs:70
 msgid "{n} person is sending a video…"
 msgid_plural "{n} people are sending videos…"
 msgstr[0] "{n} persona sta inviando un video…"
 msgstr[1] "{n} persone stanno inviando video…"
 
-#: src/session/i18n_action.rs:79
+#: src/session/i18n_action.rs:76
 msgid "sending a file…"
 msgstr "sta inviando un file…"
 
-#: src/session/i18n_action.rs:80
+#: src/session/i18n_action.rs:77
 msgid "{name} is sending a file…"
 msgstr "{name} sta inviando un file…"
 
-#: src/session/i18n_action.rs:81
+#: src/session/i18n_action.rs:78
 msgid "{name} and {name2} are sending files…"
 msgstr "{name} e {name2} stanno inviando file…"
 
-#: src/session/i18n_action.rs:83
+#: src/session/i18n_action.rs:80
 msgid "{n} person is sending a file…"
 msgid_plural "{n} people are sending files…"
 msgstr[0] "{n} persona sta inviando un file…"
 msgstr[1] "{n} persone stanno inviando file…"
 
-#: src/session/i18n_action.rs:89
+#: src/session/i18n_action.rs:86
 msgid "choosing a sticker…"
 msgstr "sta scegliendo uno sticker…"
 
-#: src/session/i18n_action.rs:90
+#: src/session/i18n_action.rs:87
 msgid "{name} is choosing a sticker…"
 msgstr "{name} sta scegliendo uno sticker…"
 
-#: src/session/i18n_action.rs:91
+#: src/session/i18n_action.rs:88
 msgid "{name} and {name2} are choosing stickers…"
 msgstr "{name} e {name2} stanno scegliendo sticker…"
 
-#: src/session/i18n_action.rs:93
+#: src/session/i18n_action.rs:90
 msgid "{n} person is choosing a sticker…"
 msgid_plural "{n} people are choosing stickers…"
 msgstr[0] "{n} persona sta scegliendo uno sticker…"
 msgstr[1] "{n} persone stanno scegliendo sticker…"
 
-#: src/session/i18n_action.rs:99
+#: src/session/i18n_action.rs:96
 msgid "playing a game…"
 msgstr "sta giocando…"
 
-#: src/session/i18n_action.rs:100
+#: src/session/i18n_action.rs:97
 msgid "{name} is playing a game…"
 msgstr "{name} sta giocando…"
 
-#: src/session/i18n_action.rs:101
+#: src/session/i18n_action.rs:98
 msgid "{name} and {name2} are playing a game…"
 msgstr "{name} e {name2} stanno giocando…"
 
-#: src/session/i18n_action.rs:103
+#: src/session/i18n_action.rs:100
 msgid "{n} person is playing a game…"
 msgid_plural "{n} people are playing a game…"
 msgstr[0] "{n} persona sta giocando…"
 msgstr[1] "{n} persone stanno giocando…"
 
-#: src/session/i18n_action.rs:109
+#: src/session/i18n_action.rs:106
 msgid "watching animations…"
 msgstr "sta guardando animazioni…"
 
-#: src/session/i18n_action.rs:110
+#: src/session/i18n_action.rs:107
 msgid "{name} is watching animations…"
 msgstr "{name} sta guardando animazioni…"
 
-#: src/session/i18n_action.rs:111
+#: src/session/i18n_action.rs:108
 msgid "{name} and {name2} are watching animations…"
 msgstr "{name} e {name2} stanno guardando animazioni…"
 
-#: src/session/i18n_action.rs:113
+#: src/session/i18n_action.rs:110
 msgid "{n} person is watching animations…"
 msgid_plural "{n} people are watching animations…"
 msgstr[0] "{n} persona sta guardando animazioni…"
@@ -903,21 +928,29 @@ msgstr "Messaggi salvati"
 msgid "You"
 msgstr "Tu"
 
-#: src/ui/chat_row/imp.rs:218
+#: src/ui/chat_row/imp.rs:263
 msgid "Sending"
 msgstr "Invio in corso"
 
-#: src/ui/chat_row/imp.rs:219
+#: src/ui/chat_row/imp.rs:264
 msgid "Not sent"
 msgstr "Non inviato"
 
-#: src/ui/chat_row/imp.rs:220
+#: src/ui/chat_row/imp.rs:265
 msgid "Sent"
 msgstr "Inviato"
 
-#: src/ui/chat_row/imp.rs:221
+#: src/ui/chat_row/imp.rs:266
 msgid "Read"
 msgstr "Letto"
+
+#: src/ui/chat_row/imp.rs:310
+msgid "_Archive"
+msgstr "A_rchivia"
+
+#: src/ui/chat_row/imp.rs:311
+msgid "_Unarchive"
+msgstr "_Togli dall’archivio"
 
 #: src/ui/connection_banner.rs:34
 msgid "Waiting for network…"
@@ -1152,6 +1185,12 @@ msgstr "Modifica proxy"
 #: src/ui/proxy_dialog/proxy_page/mod.rs:37
 msgid "Add Proxy"
 msgstr "Aggiungi proxy"
+
+#: src/ui/sidebar/imp.rs:133
+msgid "{count} unread message"
+msgid_plural "{count} unread messages"
+msgstr[0] "{count} messaggio non letto"
+msgstr[1] "{count} messaggi non letti"
 
 #: src/ui/window/mod.rs:82
 msgid "Log out of Telegraph?"
