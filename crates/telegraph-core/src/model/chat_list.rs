@@ -3,7 +3,7 @@
 //! The chat lists of `TDLib` and the order of the chats in them.
 
 use std::cmp::Reverse;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use tdlib_rs::{enums, types};
 
@@ -40,6 +40,18 @@ impl From<&enums::ChatList> for ChatListId {
     }
 }
 
+impl From<ChatListId> for enums::ChatList {
+    fn from(id: ChatListId) -> Self {
+        match id {
+            ChatListId::Main => Self::Main,
+            ChatListId::Archive => Self::Archive,
+            ChatListId::Folder(chat_folder_id) => {
+                Self::Folder(types::ChatListFolder { chat_folder_id })
+            }
+        }
+    }
+}
+
 impl From<&types::ChatPosition> for ChatPosition {
     fn from(position: &types::ChatPosition) -> Self {
         Self {
@@ -55,6 +67,51 @@ impl From<&types::ChatPosition> for ChatPosition {
 #[must_use]
 pub fn sort_key(order: i64, chat_id: i64) -> impl Ord {
     (Reverse(order), Reverse(chat_id))
+}
+
+/// How the order of a list is different from the order that `TDLib` reports.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct OrderDifference {
+    /// Chats of `TDLib` that the list does not have.
+    pub missing: usize,
+    /// Chats of the list that `TDLib` does not have, and repeated chats.
+    pub extra: usize,
+    /// Chats of both sides that are not at the same place.
+    pub misplaced: usize,
+    /// Index of the first misplaced chat, without the missing and extra chats.
+    pub first_misplaced: Option<usize>,
+}
+
+/// Compares the chats of a list with the chats of `TDLib`. `None` if they are equal.
+#[must_use]
+pub fn order_difference(expected: &[i64], actual: &[i64]) -> Option<OrderDifference> {
+    if expected == actual {
+        return None;
+    }
+    let expected_ids: HashSet<i64> = expected.iter().copied().collect();
+    let mut found = HashSet::new();
+    let common_actual: Vec<i64> = actual
+        .iter()
+        .copied()
+        .filter(|id| expected_ids.contains(id) && found.insert(*id))
+        .collect();
+    let common_expected: Vec<i64> = expected
+        .iter()
+        .copied()
+        .filter(|id| found.contains(id))
+        .collect();
+    let misplaced: Vec<usize> = common_expected
+        .iter()
+        .zip(&common_actual)
+        .enumerate()
+        .filter_map(|(index, (expected, actual))| (expected != actual).then_some(index))
+        .collect();
+    Some(OrderDifference {
+        missing: expected.len() - common_expected.len(),
+        extra: actual.len() - common_actual.len(),
+        misplaced: misplaced.len(),
+        first_misplaced: misplaced.first().copied(),
+    })
 }
 
 /// What one change did to the indexes of a [`SortedIds`].
@@ -193,6 +250,24 @@ mod tests {
     }
 
     #[test]
+    fn equal_orders_have_no_difference() {
+        assert_eq!(order_difference(&[1, 2, 3], &[1, 2, 3]), None);
+    }
+
+    #[test]
+    fn difference_counts_each_kind() {
+        assert_eq!(
+            order_difference(&[1, 2, 3, 4], &[2, 1, 4, 9, 4]),
+            Some(OrderDifference {
+                missing: 1,
+                extra: 2,
+                misplaced: 2,
+                first_misplaced: Some(0),
+            })
+        );
+    }
+
+    #[test]
     fn chat_list_converts() {
         let folder = enums::ChatList::Folder(types::ChatListFolder { chat_folder_id: 4 });
         assert_eq!(ChatListId::from(&folder), ChatListId::Folder(4));
@@ -201,6 +276,9 @@ mod tests {
             ChatListId::from(&enums::ChatList::Archive),
             ChatListId::Archive
         );
+        for id in [ChatListId::Main, ChatListId::Archive, ChatListId::Folder(4)] {
+            assert_eq!(ChatListId::from(&enums::ChatList::from(id)), id);
+        }
     }
 
     proptest! {

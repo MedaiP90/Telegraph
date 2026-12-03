@@ -3,7 +3,7 @@
 # The Meson version is the single source of truth. Cargo.toml must match it (checked in CI).
 project(
   'telegraph',
-  version: '0.1.0-alpha.1',
+  version: '0.2.0-alpha.1',
   meson_version: '>= 1.1',
   license: 'GPL-3.0-or-later',
 )

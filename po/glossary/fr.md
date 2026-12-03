@@ -8,6 +8,7 @@ Form of address: informal "tu" (D-025). Never use "vous".
 |---|---|
 | Telegram | Telegram |
 | chat | discussion (verb: discuter) |
+| chat folder | dossier de discussions |
 | contact | contact |
 | message | message |
 | phone number | numéro de téléphone |
@@ -20,6 +21,11 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | scan | scanner |
 | sign up | s’inscrire |
 | Terms of Service | conditions d’utilisation |
+| draft | brouillon |
+| mention | mention |
+| muted | en sourdine |
+| pinned | épinglé |
+| Saved Messages | Messages enregistrés |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

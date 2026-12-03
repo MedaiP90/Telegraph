@@ -1816,7 +1816,7 @@ checksum = "3d792369bc9984e0a469c0acff4dea61f3bc63c4a6a4a70005e109ba899d7762"
 
 [[package]]
 name = "telegraph"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 dependencies = [
  "async-channel",
  "gettext-rs",
@@ -1834,7 +1834,7 @@ dependencies = [
 
 [[package]]
 name = "telegraph-core"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 dependencies = [
  "async-channel",
  "proptest",

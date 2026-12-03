@@ -19,6 +19,8 @@ pub struct Supergroup {
     #[property(name = "is-channel", type = bool, get = |imp: &Self| imp.data.borrow().is_channel)]
     #[property(name = "is-verified", type = bool,
         get = |imp: &Self| imp.data.borrow().is_verified)]
+    #[property(name = "is-scam", type = bool, get = |imp: &Self| imp.data.borrow().is_scam)]
+    #[property(name = "is-fake", type = bool, get = |imp: &Self| imp.data.borrow().is_fake)]
     #[property(name = "member-count", type = i32,
         get = |imp: &Self| imp.data.borrow().member_count)]
     #[property(name = "status", type = MemberStatus,

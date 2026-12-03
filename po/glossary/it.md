@@ -8,6 +8,7 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 |---|---|
 | Telegram | Telegram |
 | chat | chat |
+| chat folder | cartella di chat |
 | contact | contatto |
 | message | messaggio |
 | phone number | numero di telefono |
@@ -20,6 +21,11 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 | scan | scansionare |
 | sign up | registrarsi |
 | Terms of Service | Termini di servizio |
+| draft | bozza |
+| mention | menzione |
+| muted | silenziata |
+| pinned | fissata |
+| Saved Messages | Messaggi salvati |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

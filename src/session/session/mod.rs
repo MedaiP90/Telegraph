@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, gio, glib};
 use telegraph_core::{
     AuthorizationState as AuthorizationData, ChatListId, Client, CodeInfo, Runtime,
 };
@@ -68,6 +68,12 @@ impl Session {
     /// Returns the sorted model of a chat list. Each call gives the same object.
     pub fn chat_list(&self, id: ChatListId) -> ChatListModel {
         self.imp().chats.list(id)
+    }
+
+    /// Returns the `ChatFolder` items of the account, with the Main list at its place.
+    /// Each call gives the same object. It is empty until `TDLib` sends the folders.
+    pub fn chat_folders(&self) -> gio::ListStore {
+        self.imp().chats.folders()
     }
 
     /// Returns the user ID of the account. 0 until `TDLib` sends it.

@@ -5,16 +5,21 @@
 mod imp;
 
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::{
-    BlockList as BlockListData, ChatData, ChatKind, ChatListId, ChatPosition, NotificationScope,
-    NotificationSettings,
+    ActionSender, BlockList as BlockListData, ChatActionKind, ChatData, ChatKind, ChatListId,
+    ChatPosition, NotificationScope, NotificationSettings,
 };
 
+use super::i18n_action::action_text;
 use super::notify::notify_changed;
+
+/// Time between two removals of old chat actions.
+const ACTION_CHECK_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Type of a chat.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, glib::Enum)]
@@ -42,6 +47,11 @@ pub enum BlockList {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, glib::Boxed)]
 #[boxed_type(name = "TelegraphChatNotificationSettings")]
 pub struct ChatNotificationSettings(pub NotificationSettings);
+
+/// The place of a chat in its lists, as a boxed value for properties.
+#[derive(Clone, Debug, Default, Eq, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphChatPositions")]
+pub struct ChatPositions(pub HashMap<ChatListId, ChatPosition>);
 
 impl From<ChatKind> for ChatType {
     fn from(kind: ChatKind) -> Self {
@@ -105,9 +115,59 @@ impl Chat {
         self.imp().data.borrow().kind.notification_scope()
     }
 
-    /// Returns the place of the chat in each list that has it.
-    pub fn positions(&self) -> HashMap<ChatListId, ChatPosition> {
-        self.imp().data.borrow().positions.clone()
+    /// Starts, refreshes, or (with no `kind`) stops the action of a member.
+    pub fn apply_action(&self, sender: ActionSender, kind: Option<ChatActionKind>) {
+        self.imp()
+            .actions
+            .borrow_mut()
+            .apply(sender, kind, Instant::now());
+        self.update_action_text();
+        self.start_action_timer();
+    }
+
+    /// Runs a timer while the chat has actions.
+    fn start_action_timer(&self) {
+        let imp = self.imp();
+        if imp.actions.borrow().is_empty() || imp.has_action_timer.replace(true) {
+            return;
+        }
+        glib::timeout_add_local(
+            ACTION_CHECK_INTERVAL,
+            glib::clone!(
+                #[weak(rename_to = chat)]
+                self,
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || chat.remove_expired_actions()
+            ),
+        );
+    }
+
+    fn remove_expired_actions(&self) -> glib::ControlFlow {
+        let imp = self.imp();
+        imp.actions.borrow_mut().remove_expired(Instant::now());
+        self.update_action_text();
+        // A handler of the notification can add an action: read the actions after it.
+        if imp.actions.borrow().is_empty() {
+            imp.has_action_timer.set(false);
+            glib::ControlFlow::Break
+        } else {
+            glib::ControlFlow::Continue
+        }
+    }
+
+    fn update_action_text(&self) {
+        let show_names = !matches!(self.chat_type(), ChatType::Private | ChatType::Secret);
+        let text = self
+            .imp()
+            .actions
+            .borrow()
+            .summary()
+            .map_or_else(String::new, |summary| action_text(&summary, show_names));
+        if *self.imp().action_text.borrow() != text {
+            self.imp().action_text.replace(text);
+            self.notify_action_text();
+        }
     }
 }
 
@@ -139,9 +199,10 @@ fn profile_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 10]
     ]
 }
 
-/// Tells which properties of the last message and the draft changed.
-fn message_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 2] {
+/// Tells which properties of the last message, the draft, and the lists changed.
+fn message_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 3] {
     [
+        ("positions", old.positions != new.positions),
         ("last-message", old.last_message != new.last_message),
         ("draft", old.draft != new.draft),
     ]

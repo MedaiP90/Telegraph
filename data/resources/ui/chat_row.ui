@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphChatRow" parent="AdwBin">
+    <!-- The menu of the chat: right click, or long press on touch screens. -->
+    <child>
+      <object class="GtkGestureClick">
+        <property name="button">3</property>
+        <signal name="pressed" handler="on_secondary_click" swapped="true"/>
+      </object>
+    </child>
+    <child>
+      <object class="GtkGestureLongPress">
+        <property name="touch-only">true</property>
+        <signal name="pressed" handler="on_long_press" swapped="true"/>
+      </object>
+    </child>
+    <property name="child">
+      <object class="GtkBox">
+        <property name="spacing">12</property>
+        <style>
+          <class name="chat-row"/>
+        </style>
+        <child>
+          <object class="TelegraphAvatar" id="avatar">
+            <property name="size">48</property>
+            <property name="valign">center</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="valign">center</property>
+            <property name="hexpand">true</property>
+            <property name="spacing">4</property>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">4</property>
+                <child>
+                  <object class="GtkLabel" id="title_label">
+                    <property name="ellipsize">end</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="heading"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="verified_icon">
+                    <property name="icon-name">verified-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Verified</property>
+                    <style>
+                      <class name="accent"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="premium_icon">
+                    <property name="icon-name">starred-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Telegram Premium</property>
+                    <style>
+                      <class name="accent"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="scam_label">
+                    <property name="label" translatable="yes">SCAM</property>
+                    <style>
+                      <class name="caption-heading"/>
+                      <class name="error"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="fake_label">
+                    <property name="label" translatable="yes">FAKE</property>
+                    <style>
+                      <class name="caption-heading"/>
+                      <class name="error"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="muted_icon">
+                    <property name="icon-name">notifications-disabled-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Muted</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">4</property>
+                    <property name="hexpand">true</property>
+                    <property name="halign">end</property>
+                    <child>
+                      <object class="GtkImage" id="delivery_icon"/>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="time_label">
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">4</property>
+                <child>
+                  <object class="GtkLabel" id="prefix_label">
+                    <property name="ellipsize">end</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="preview_label">
+                    <property name="ellipsize">end</property>
+                    <property name="hexpand">true</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="action_box">
+                    <property name="visible">false</property>
+                    <property name="spacing">6</property>
+                    <property name="hexpand">true</property>
+                    <style>
+                      <class name="accent"/>
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">2</property>
+                        <property name="valign">center</property>
+                        <property name="accessible-role">presentation</property>
+                        <style>
+                          <class name="typing-dots"/>
+                        </style>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="action_label">
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="mention_badge">
+                    <property name="label">@</property>
+                    <property name="tooltip-text" translatable="yes">Mention</property>
+                    <style>
+                      <class name="chat-badge"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="reaction_badge">
+                    <property name="icon-name">emote-love-symbolic</property>
+                    <property name="pixel-size">12</property>
+                    <property name="tooltip-text" translatable="yes">New reaction</property>
+                    <style>
+                      <class name="chat-badge"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="unread_badge">
+                    <style>
+                      <class name="chat-badge"/>
+                      <class name="numeric"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="pin_icon">
+                    <property name="icon-name">view-pin-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Pinned</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

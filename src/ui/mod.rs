@@ -7,8 +7,13 @@ pub mod preferences_dialog;
 pub mod window;
 
 mod avatar;
+mod chat_list_page;
+mod chat_row;
 mod connection_banner;
+mod folder_switcher;
+mod main_view;
 mod page_session;
 mod primary_menu_button;
 mod proxy_dialog;
 mod request;
+mod sidebar;

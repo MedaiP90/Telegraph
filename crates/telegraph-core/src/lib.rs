@@ -6,6 +6,9 @@
 #![cfg_attr(test, expect(clippy::unwrap_used, reason = "tests may unwrap"))]
 
 pub mod authorization;
+pub mod chat_action;
+pub mod chat_actions;
+pub mod chats;
 pub mod client;
 pub mod countries;
 pub mod error;
@@ -17,6 +20,8 @@ pub mod parameters;
 pub mod proxy;
 pub mod qr;
 pub mod runtime;
+pub mod summary;
+pub mod time_format;
 
 mod auth;
 mod router;
@@ -27,6 +32,8 @@ mod credentials;
 pub use authorization::{
     AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
 };
+pub use chat_action::{ActionSender, ActionSummary, ChatActionKind, ChatActions};
+pub use chats::{ChatListPaging, PageOutcome};
 pub use client::Client;
 pub use countries::{
     cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,
@@ -39,7 +46,10 @@ pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,
     NotificationSettings, SendState, draft_text, photo_file_id, positions_by_list,
 };
-pub use model::chat_list::{Change, ChatListId, ChatPosition, SortedIds, sort_key};
+pub use model::chat_folder::{ChatFolderData, chat_folders};
+pub use model::chat_list::{
+    Change, ChatListId, ChatPosition, OrderDifference, SortedIds, order_difference, sort_key,
+};
 pub use model::group::{
     BasicGroupData, MemberStatus, SecretChatData, SecretChatState, SupergroupData,
 };
@@ -48,6 +58,8 @@ pub use parameters::TdlibParameters;
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
+pub use summary::{CallKind, ServiceKind, Summary, message_summary};
+pub use time_format::{LocalInstant, TimeStyle, time_style};
 
 /// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.
 pub mod tdlib {

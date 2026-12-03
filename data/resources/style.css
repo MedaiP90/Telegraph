@@ -1,3 +1,60 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 /* Application styles. Use libadwaita colors and style classes only. */
+
+.chat-row {
+  padding: 6px 0;
+}
+
+.chat-badge {
+  min-width: 1.4em;
+  min-height: 1.4em;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-weight: bold;
+  font-size: smaller;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+
+.chat-badge.muted {
+  background-color: color-mix(in srgb, var(--sidebar-fg-color) 20%, transparent);
+  color: var(--sidebar-fg-color);
+}
+
+/* GTK does not run CSS animations when `gtk-enable-animations` is off. */
+.typing-dots > box {
+  min-width: 4px;
+  min-height: 4px;
+  border-radius: 999px;
+  background-color: currentColor;
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+
+.typing-dots > box:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots > box:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+.online-dot {
+  min-width: 10px;
+  min-height: 10px;
+  border: 2px solid var(--window-bg-color);
+  border-radius: 999px;
+  background-color: var(--accent-bg-color);
+}

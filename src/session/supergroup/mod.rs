@@ -33,6 +33,8 @@ impl Supergroup {
                 ("usernames", old.usernames != new.usernames),
                 ("is-channel", old.is_channel != new.is_channel),
                 ("is-verified", old.is_verified != new.is_verified),
+                ("is-scam", old.is_scam != new.is_scam),
+                ("is-fake", old.is_fake != new.is_fake),
                 ("member-count", old.member_count != new.member_count),
                 ("status", old.status != new.status),
                 ("is-forum", old.is_forum != new.is_forum),

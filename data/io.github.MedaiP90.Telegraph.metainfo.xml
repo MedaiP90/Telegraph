@@ -39,6 +39,24 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.2.0-alpha.1" date="2026-12-03" type="development">
+      <description>
+        <p>Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app.</p>
+        <ul>
+          <li>After the login, a sidebar shows your chats with their picture, last message or draft, and time.</li>
+          <li>The list loads more chats when you scroll near its end.</li>
+          <li>Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them.</li>
+          <li>The archived chats are in their own list, with a count of their unread messages.</li>
+          <li>Right-click or long-press a chat, or press the Menu key, to pin, mute, archive, or mark it as read or unread.</li>
+          <li>The same menu deletes a chat or leaves a group or channel. The application asks you to confirm first.</li>
+          <li>Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats.</li>
+          <li>A chat shows when someone types, records, or sends something in it.</li>
+          <li>The picture of a private chat shows a dot while the person is online.</li>
+          <li>On a narrow window, the application shows the chat list or the chat, with a button to go back.</li>
+          <li>Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0-alpha.1" date="2026-12-02" type="development">
       <description>
         <p>First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app.</p>

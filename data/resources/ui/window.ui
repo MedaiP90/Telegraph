@@ -21,20 +21,7 @@
           <object class="GtkStackPage">
             <property name="name">main</property>
             <property name="child">
-              <object class="AdwToolbarView">
-                <child type="top">
-                  <object class="AdwHeaderBar">
-                    <child type="end">
-                      <object class="TelegraphPrimaryMenuButton"/>
-                    </child>
-                  </object>
-                </child>
-                <property name="content">
-                  <object class="AdwStatusPage" id="status_page">
-                    <property name="title" translatable="yes">Logged in</property>
-                  </object>
-                </property>
-              </object>
+              <object class="TelegraphMainView" id="main_view"/>
             </property>
           </object>
         </child>

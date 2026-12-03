@@ -4,12 +4,20 @@
 
 mod imp;
 
+use std::time::Duration;
+
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
-use telegraph_core::Change;
+use telegraph_core::{
+    Change, ChatListId, ChatListPaging, Client, PageOutcome, Runtime, order_difference,
+};
 
 use super::Chat;
+
+/// Time to apply the updates of the chats that the consistency check loads.
+// ponytail: fixed wait. Increase it if big accounts show false differences.
+const CHECK_SETTLE_TIME: Duration = Duration::from_secs(3);
 
 glib::wrapper! {
     /// A sorted `gio::ListModel` of `Chat` objects.
@@ -17,13 +25,117 @@ glib::wrapper! {
         @implements gio::ListModel;
 }
 
-impl Default for ChatListModel {
-    fn default() -> Self {
-        glib::Object::new()
-    }
-}
-
 impl ChatListModel {
+    /// Creates the empty model of a list.
+    pub fn new(id: ChatListId) -> Self {
+        let model: Self = glib::Object::new();
+        model.imp().id.set(Some(id));
+        model
+    }
+
+    /// Asks for the next page of chats. They arrive as updates.
+    ///
+    /// It does nothing while a page loads or when all chats are loaded.
+    pub fn load_more(&self, client: Client) {
+        let mut paging = self.imp().paging.get();
+        let (Some(list), Some(limit)) = (self.imp().id.get(), paging.start()) else {
+            return;
+        };
+        self.imp().paging.set(paging);
+        let model = self.downgrade();
+        glib::spawn_future_local(async move {
+            let request = async move { client.load_chats(list, limit).await };
+            let outcome = match Runtime::global().spawn(request).await {
+                Ok(result) => {
+                    let outcome = PageOutcome::from(&result);
+                    if let (PageOutcome::Failed, Err(error)) = (outcome, result) {
+                        tracing::warn!("cannot load the chats: {error}");
+                    }
+                    outcome
+                }
+                Err(error) => {
+                    tracing::warn!("load task failed: {error}");
+                    PageOutcome::Failed
+                }
+            };
+            if let Some(model) = model.upgrade() {
+                model.finish_page(outcome);
+            }
+        });
+    }
+
+    fn finish_page(&self, outcome: PageOutcome) {
+        let mut paging = self.imp().paging.get();
+        paging.finish(outcome);
+        self.imp().paging.set(paging);
+        match outcome {
+            PageOutcome::Loaded => {
+                let pages = self.imp().loaded_pages.get();
+                self.imp().loaded_pages.set(pages.wrapping_add(1));
+                self.notify_loaded_pages();
+            }
+            PageOutcome::NoMore => self.notify_is_fully_loaded(),
+            // No notification: a view would ask again at once.
+            PageOutcome::Failed => {}
+        }
+    }
+
+    /// Debug check: compares this model with the order of `TDLib` and logs the result.
+    ///
+    /// It loads all chats of the list. A chat that moves during the check can show as
+    /// a difference, so run the check again to confirm a difference.
+    pub fn check_order(&self, client: Client) {
+        let Some(list) = self.imp().id.get() else {
+            return;
+        };
+        let model = self.downgrade();
+        glib::spawn_future_local(async move {
+            let request = async move { client.settled_chat_ids(list, CHECK_SETTLE_TIME).await };
+            match Runtime::global().spawn(request).await {
+                Ok(Ok(expected)) => {
+                    if let Some(model) = model.upgrade() {
+                        model.log_difference(&expected);
+                    }
+                }
+                Ok(Err(error)) => tracing::warn!("cannot check the chat list: {error}"),
+                Err(error) => tracing::warn!("check task failed: {error}"),
+            }
+        });
+    }
+
+    /// Logs counts and indexes only: chat IDs are user data.
+    fn log_difference(&self, expected: &[i64]) {
+        let actual: Vec<i64> = self.imp().chats.borrow().iter().map(Chat::id).collect();
+        let chats = actual.len();
+        match order_difference(expected, &actual) {
+            None => tracing::info!(chats, "chat list check: no differences"),
+            Some(difference) => tracing::warn!(
+                chats,
+                expected_chats = expected.len(),
+                ?difference,
+                "chat list check: differences found"
+            ),
+        }
+    }
+
+    /// Stores the unread count that `TDLib` reports for the list.
+    pub fn set_unread_count(&self, count: i32) {
+        if self.imp().unread_count.replace(count) != count {
+            self.notify_unread_count();
+        }
+    }
+
+    /// Stores the numbers of unread chats that `TDLib` reports for the list.
+    pub fn set_unread_chat_counts(&self, unread: i32, unread_unmuted: i32) {
+        if self.imp().unread_chat_count.replace(unread) != unread {
+            self.notify_unread_chat_count();
+        }
+        let is_muted = unread > 0 && unread_unmuted == 0;
+        if self.imp().is_unread_muted.replace(is_muted) != is_muted {
+            self.notify_is_unread_muted();
+        }
+    }
+
     /// Puts the chat at the place of its order. An order of 0 removes the chat.
     ///
     /// Do not call it from an `items-changed` handler of this model.
@@ -44,8 +156,12 @@ impl ChatListModel {
         }
     }
 
-    /// Removes all chats.
+    /// Removes all chats and starts the paging again.
     pub fn clear(&self) {
+        self.imp().paging.set(ChatListPaging::default());
+        self.notify_is_fully_loaded();
+        self.set_unread_count(0);
+        self.set_unread_chat_counts(0, 0);
         self.imp().order.borrow_mut().clear();
         let chats = self.imp().chats.take();
         if !chats.is_empty() {
@@ -92,7 +208,7 @@ mod tests {
 
     /// A model with the chats 1, 2, 3 in this order, and the list of its next signals.
     fn model() -> (ChatListModel, Signals) {
-        let model = ChatListModel::default();
+        let model = ChatListModel::new(ChatListId::Main);
         for (id, order) in [(1, 30), (2, 20), (3, 10)] {
             model.upsert(&chat(id), order);
         }

@@ -123,6 +123,15 @@ impl User {
         }
         data.full_name()
     }
+
+    /// Returns the name to show for the user as a member of a group.
+    pub fn short_name(&self) -> String {
+        if self.user_type() == UserType::Deleted {
+            gettext("Deleted Account")
+        } else {
+            self.first_name()
+        }
+    }
 }
 
 #[cfg(test)]

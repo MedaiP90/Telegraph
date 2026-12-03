@@ -5,23 +5,36 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use gtk::glib;
+use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, types};
 use telegraph_core::{
     BlockList, ChatData, ChatKind, ChatListId, ChatPosition, MessagePreviewData, NotificationScope,
-    NotificationSettings, draft_text, photo_file_id, positions_by_list,
+    NotificationSettings, chat_folders, draft_text, photo_file_id, positions_by_list,
 };
 
 use super::store::Store;
-use super::{Chat, ChatListModel};
+use super::{Chat, ChatFolder, ChatListModel, update_folders};
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct ChatStore {
     chats: Store<Chat>,
     /// Made on first use. A list stays the same object until the store drops.
     lists: RefCell<HashMap<ChatListId, ChatListModel>>,
     /// Default mute time of each scope, in seconds.
     scope_mute_for: RefCell<HashMap<NotificationScope, i32>>,
+    /// The folders and the Main list, in the order of the switcher.
+    folders: gio::ListStore,
+}
+
+impl Default for ChatStore {
+    fn default() -> Self {
+        Self {
+            chats: Store::default(),
+            lists: RefCell::default(),
+            scope_mute_for: RefCell::default(),
+            folders: gio::ListStore::new::<ChatFolder>(),
+        }
+    }
 }
 
 impl ChatStore {
@@ -40,6 +53,10 @@ impl ChatStore {
                 NotificationScope::from(&change.scope),
                 change.notification_settings.mute_for,
             ),
+            Update::ChatFolders(change) => {
+                let entries = chat_folders(&change.chat_folders, change.main_chat_list_position);
+                update_folders(&self.folders, &entries, |id| self.list(id));
+            }
             other => {
                 return self
                     .apply_profile_update(other)
@@ -107,6 +124,12 @@ impl ChatStore {
     /// Applies a change of the read state or of the notifications.
     fn apply_unread_update(&self, update: Update) -> Option<Update> {
         match update {
+            Update::UnreadMessageCount(change) => self
+                .list(ChatListId::from(&change.chat_list))
+                .set_unread_count(change.unread_count),
+            Update::UnreadChatCount(change) => self
+                .list(ChatListId::from(&change.chat_list))
+                .set_unread_chat_counts(change.unread_count, change.unread_unmuted_count),
             Update::ChatReadInbox(change) => self.change(change.chat_id, |chat| {
                 chat.last_read_inbox_id = change.last_read_inbox_message_id;
                 chat.unread_count = change.unread_count;
@@ -141,7 +164,16 @@ impl ChatStore {
 
     /// Returns the model of the list. It is empty until `TDLib` puts chats in the list.
     pub fn list(&self, id: ChatListId) -> ChatListModel {
-        self.lists.borrow_mut().entry(id).or_default().clone()
+        self.lists
+            .borrow_mut()
+            .entry(id)
+            .or_insert_with(|| ChatListModel::new(id))
+            .clone()
+    }
+
+    /// Returns the folders and the Main list. It is empty until `TDLib` sends the folders.
+    pub fn folders(&self) -> gio::ListStore {
+        self.folders.clone()
     }
 
     /// Forgets the chats and empties the lists. A new client sends the data again.
@@ -152,6 +184,7 @@ impl ChatStore {
         for list in lists {
             list.clear();
         }
+        self.folders.remove_all();
         self.chats.clear();
         self.scope_mute_for.borrow_mut().clear();
     }
@@ -180,14 +213,14 @@ impl ChatStore {
             tracing::warn!("update of an unknown chat");
             return;
         };
-        let old_positions = chat.positions();
+        let old_positions = chat.positions().0;
         chat.change(edit);
         self.update_lists(&chat, &old_positions);
     }
 
     /// Moves the chat in each list where its position is not the same as before.
     fn update_lists(&self, chat: &Chat, old: &HashMap<ChatListId, ChatPosition>) {
-        let new = chat.positions();
+        let new = chat.positions().0;
         let lists: HashSet<ChatListId> = old.keys().chain(new.keys()).copied().collect();
         for id in lists {
             if old.get(&id) != new.get(&id) {
@@ -229,6 +262,7 @@ fn set_position(chat: &mut ChatData, position: &types::ChatPosition) {
 mod tests {
     use gtk::prelude::*;
     use telegraph_core::tdlib::enums;
+    use telegraph_core::{ActionSender, ChatActionKind, MessageSender};
 
     use super::*;
 
@@ -313,6 +347,21 @@ mod tests {
     }
 
     #[test]
+    fn unread_message_count_goes_to_its_list() {
+        let store = ChatStore::default();
+        apply(
+            &store,
+            Update::UnreadMessageCount(types::UpdateUnreadMessageCount {
+                chat_list: enums::ChatList::Archive,
+                unread_count: 4,
+                unread_unmuted_count: 1,
+            }),
+        );
+        assert_eq!(store.list(ChatListId::Archive).unread_count(), 4);
+        assert_eq!(store.list(ChatListId::Main).unread_count(), 0);
+    }
+
+    #[test]
     fn clear_empties_the_same_list_model() {
         let store = store_with_chat();
         let main = store.list(ChatListId::Main);
@@ -330,6 +379,22 @@ mod tests {
         let store = ChatStore::default();
         apply(&store, position_update(5));
         assert_eq!(store.list(ChatListId::Main).n_items(), 0);
+    }
+
+    #[test]
+    fn an_action_sets_the_text_until_its_cancel() {
+        let store = store_with_chat();
+        let chat = store.chat(CHAT_ID).expect("the store has the chat");
+        let sender = ActionSender {
+            id: MessageSender::User(CHAT_ID),
+            name: "Ada".to_owned(),
+        };
+
+        chat.apply_action(sender.clone(), Some(ChatActionKind::Typing));
+        assert_eq!(chat.action_text(), "typing…");
+
+        chat.apply_action(sender, None);
+        assert_eq!(chat.action_text(), "");
     }
 
     #[test]
