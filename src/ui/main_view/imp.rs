@@ -22,7 +22,7 @@ pub struct TelegraphMainView {
     #[template_child]
     pub sidebar: TemplateChild<TelegraphSidebar>,
     #[template_child]
-    chat_page: TemplateChild<TelegraphChatPage>,
+    pub(super) chat_page: TemplateChild<TelegraphChatPage>,
     #[template_child]
     folder_rail: TemplateChild<TelegraphFolderSwitcher>,
     /// The chat that the content page shows.

@@ -7,6 +7,7 @@ mod trailing_layout;
 
 use gtk::glib;
 use gtk::subclass::prelude::*;
+use telegraph_core::Block;
 
 use crate::session::MessageGroupPosition;
 use crate::ui::delivery::Delivery;
@@ -16,7 +17,8 @@ use crate::ui::delivery::Delivery;
 pub(super) struct BubbleContent {
     /// Name above the text, and the style class of its color.
     pub(super) sender: Option<(String, &'static str)>,
-    pub(super) text: String,
+    pub(super) blocks: Vec<Block>,
+    pub(super) spoilers_revealed: bool,
     pub(super) edited: bool,
     /// Signature of the author of a channel post. Can be empty.
     pub(super) signature: String,

@@ -58,6 +58,9 @@ pub struct Message {
     #[property(name = "group-position", type = MessageGroupPosition,
         get = |imp: &Self| imp.group.get(), builder(MessageGroupPosition::default()))]
     pub(super) group: Cell<MessageGroupPosition>,
+    /// The user asked to see the hidden text. A new content hides it again.
+    #[property(get, set)]
+    spoilers_revealed: Cell<bool>,
 }
 
 #[glib::object_subclass]

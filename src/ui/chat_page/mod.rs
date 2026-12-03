@@ -19,6 +19,11 @@ glib::wrapper! {
 }
 
 impl TelegraphChatPage {
+    /// Shows a short message over the history.
+    pub fn show_toast(&self, message: &str) {
+        self.imp().show_toast(message);
+    }
+
     /// Sets the account of the chats. Call it before the first chat.
     pub fn set_session(&self, session: &Session) {
         self.imp().session.replace(Some(session.clone()));

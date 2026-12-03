@@ -25,6 +25,8 @@ pub struct TelegraphChatPage {
     #[template_child]
     stack: TemplateChild<gtk::Stack>,
     #[template_child]
+    toast_overlay: TemplateChild<adw::ToastOverlay>,
+    #[template_child]
     list_view: TemplateChild<gtk::ListView>,
     #[template_child]
     selection: TemplateChild<gtk::NoSelection>,
@@ -46,6 +48,15 @@ impl ObjectSubclass for TelegraphChatPage {
         TelegraphMessageRow::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
+        klass.install_action(
+            "chat.show-toast",
+            Some(glib::VariantTy::STRING),
+            |page, _, parameter| {
+                if let Some(message) = parameter.and_then(glib::Variant::str) {
+                    page.imp().show_toast(message);
+                }
+            },
+        );
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -98,6 +109,15 @@ impl TelegraphChatPage {
         if removed == 0 && added > 0 && added == self.selection.n_items() {
             self.scroll_to_end();
         }
+    }
+
+    pub(super) fn show_toast(&self, message: &str) {
+        // A toast reads its title as markup.
+        let toast = adw::Toast::builder()
+            .title(message)
+            .use_markup(false)
+            .build();
+        self.toast_overlay.add_toast(toast);
     }
 
     fn set_chat(&self, chat: Option<Chat>) {

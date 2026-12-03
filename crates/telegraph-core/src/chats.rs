@@ -20,6 +20,27 @@ const NEXT_PAGE_LIMIT: i32 = 50;
 const ALL_CHATS_LIMIT: i32 = 100_000;
 
 impl Client {
+    /// Returns the identifier of the chat with the public username, without the `@`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if no chat has the username.
+    pub async fn search_public_chat(&self, username: String) -> Result<i64> {
+        let enums::Chat::Chat(chat) = functions::search_public_chat(username, self.id()).await?;
+        Ok(chat.id)
+    }
+
+    /// Returns the identifier of the private chat with the user, and creates it if needed.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` does not know the user.
+    pub async fn create_private_chat(&self, user_id: i64) -> Result<i64> {
+        let enums::Chat::Chat(chat) =
+            functions::create_private_chat(user_id, false, self.id()).await?;
+        Ok(chat.id)
+    }
+
     /// Asks `TDLib` to load more chats of the list. The chats arrive as updates.
     ///
     /// # Errors

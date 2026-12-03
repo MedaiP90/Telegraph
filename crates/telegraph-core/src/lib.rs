@@ -16,7 +16,6 @@ pub mod files;
 pub mod grouping;
 pub mod history;
 pub mod log;
-pub mod markup;
 pub mod model;
 pub mod parameters;
 pub mod proxy;
@@ -24,6 +23,7 @@ pub mod qr;
 pub mod runtime;
 pub mod status;
 pub mod summary;
+pub mod text;
 pub mod time_format;
 
 mod auth;
@@ -46,7 +46,6 @@ pub use error::{Error, Result};
 pub use files::FileData;
 pub use grouping::{GroupPosition, group_position};
 pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
-pub use markup::pango_markup;
 pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,
     NotificationSettings, SendState, draft_text, photo_file_id, positions_by_list,
@@ -69,6 +68,7 @@ pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
 pub use status::{PeerStatus, SERVICE_NOTIFICATIONS_USER_ID, peer_status};
 pub use summary::{CallKind, ServiceKind, Summary, message_summary};
+pub use text::{Block, Link, LinkRange, Span, Style, plain_text, to_blocks, to_pango_markup};
 pub use time_format::{LocalInstant, TimeStyle, time_style};
 
 /// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.

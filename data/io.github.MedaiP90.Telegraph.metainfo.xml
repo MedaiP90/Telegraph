@@ -46,6 +46,9 @@
           <li>Select a chat to see its name, picture, and live status.</li>
           <li>Read messages as bubbles with the sender, the time, and the read status.</li>
           <li>Select and copy the text of a message.</li>
+          <li>Messages show their formatting, such as bold text, code blocks, and quotes.</li>
+          <li>Open links, email addresses, phone numbers, and mentions. The application asks first if a link hides its address.</li>
+          <li>Spoilers stay blurred until you select them.</li>
           <li>Photos and other content show as a short description for now.</li>
         </ul>
       </description>

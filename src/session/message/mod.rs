@@ -109,6 +109,9 @@ impl Message {
         let mut new = self.imp().data.borrow().clone();
         edit(&mut new);
         let old = self.imp().data.replace(new);
+        if old.content != self.imp().data.borrow().content {
+            self.set_spoilers_revealed(false);
+        }
         // The handlers run when `_freeze` drops, after the borrow of the data ends.
         let _freeze = self.freeze_notify();
         let new = self.imp().data.borrow();

@@ -11,6 +11,7 @@ use super::BubbleContent;
 use super::trailing_layout::TrailingLayout;
 use crate::session::MessageGroupPosition;
 use crate::ui::delivery::Delivery;
+use crate::ui::formatted_text::TelegraphFormattedText;
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/message_bubble.ui")]
@@ -18,7 +19,7 @@ pub struct TelegraphMessageBubble {
     #[template_child]
     sender_label: TemplateChild<gtk::Label>,
     #[template_child]
-    text_label: TemplateChild<gtk::Label>,
+    text: TemplateChild<TelegraphFormattedText>,
     #[template_child]
     edited_label: TemplateChild<gtk::Label>,
     #[template_child]
@@ -40,6 +41,7 @@ impl ObjectSubclass for TelegraphMessageBubble {
     type ParentType = gtk::Box;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphFormattedText::ensure_type();
         TrailingLayout::ensure_type();
         klass.set_accessible_role(gtk::AccessibleRole::Group);
         klass.bind_template();
@@ -57,10 +59,8 @@ impl BoxImpl for TelegraphMessageBubble {}
 impl TelegraphMessageBubble {
     pub(super) fn show_content(&self, content: &BubbleContent) {
         self.show_sender(content.sender.as_ref());
-        // A new text removes the selection of the user.
-        if self.text_label.label() != content.text {
-            self.text_label.set_label(&content.text);
-        }
+        self.text
+            .set_blocks(&content.blocks, content.spoilers_revealed);
         self.show_metadata(content);
         self.show_style(content);
     }

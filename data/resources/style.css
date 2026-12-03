@@ -153,3 +153,25 @@
 .message-sender.accent-purple {
   color: oklab(from var(--accent-purple) var(--standalone-color-oklab));
 }
+
+/* Formatted text */
+
+.code-block {
+  padding: 2px 8px 8px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.quote {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.quote:dir(ltr) {
+  border-left: 3px solid var(--accent-bg-color);
+}
+
+.quote:dir(rtl) {
+  border-right: 3px solid var(--accent-bg-color);
+}

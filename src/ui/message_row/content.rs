@@ -5,7 +5,9 @@
 use gettextrs::gettext;
 use gtk::glib;
 use gtk::prelude::*;
-use telegraph_core::{MessageContentData, MessageData, SendState};
+use telegraph_core::{
+    Block, MessageContentData, MessageData, SendState, Span, plain_text, to_blocks,
+};
 
 use crate::session::{Chat, ChatType, Message, MessageGroupPosition, User, summary_text};
 use crate::ui::chat_row::{chat_title, clock_time};
@@ -83,6 +85,7 @@ impl RowContent {
                 .map(|sender| (sender_name(sender), accent_class(accent_color_id(sender)))),
             is_outgoing,
             group,
+            spoilers_revealed: message.spoilers_revealed(),
             ..message_values(&data, chat, facts)
         };
         Self {
@@ -95,11 +98,13 @@ impl RowContent {
     /// Returns the text that a screen reader reads for the message.
     pub(super) fn accessible_label(&self) -> String {
         let bubble = &self.bubble;
+        let hidden = (!bubble.spoilers_revealed).then(|| gettext("spoiler"));
+        let text = plain_text(&bubble.blocks, hidden.as_deref());
         // The text goes last: it can contain a placeholder.
         let mut label = gettext("{sender}, {time}: {text}")
             .replace("{sender}", &self.author)
             .replace("{time}", &bubble.time)
-            .replace("{text}", &bubble.text);
+            .replace("{text}", &text);
         let edited = bubble.edited.then(|| gettext("edited"));
         let state = bubble.delivery.map(Delivery::description);
         for part in edited.into_iter().chain(state) {
@@ -121,7 +126,7 @@ fn message_values(data: &MessageData, chat: &Chat, facts: ChatFacts) -> BubbleCo
         String::new()
     };
     BubbleContent {
-        text: text(data),
+        blocks: blocks(data),
         edited: data.edit_date > 0,
         signature,
         views: views(data).filter(|_| facts.is_channel),
@@ -155,10 +160,13 @@ fn author(
     }
 }
 
-fn text(data: &MessageData) -> String {
+fn blocks(data: &MessageData) -> Vec<Block> {
     match &data.content {
-        MessageContentData::Text(text) => text.text.clone(),
-        MessageContentData::Unsupported(summary) => summary_text(summary, data.is_outgoing),
+        MessageContentData::Text(text) => to_blocks(text),
+        MessageContentData::Unsupported(summary) => vec![Block::Paragraph(vec![Span {
+            text: summary_text(summary, data.is_outgoing),
+            ..Span::default()
+        }])],
     }
 }
 

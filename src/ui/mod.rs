@@ -14,6 +14,7 @@ mod chat_row;
 mod connection_banner;
 mod delivery;
 mod folder_switcher;
+mod formatted_text;
 mod main_view;
 mod message_bubble;
 mod message_row;

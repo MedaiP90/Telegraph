@@ -50,6 +50,9 @@ impl ObjectSubclass for TelegraphMessageRow {
         TelegraphMessageBubble::ensure_type();
         SideLayout::ensure_type();
         klass.bind_template();
+        klass.install_action("message.reveal-spoilers", None, |row, _, _| {
+            row.imp().reveal_spoilers();
+        });
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -88,6 +91,14 @@ impl TelegraphMessageRow {
         // The avatar stops its watches too.
         self.avatar.set_item(None::<glib::Object>);
         self.bound.replace(None);
+    }
+
+    fn reveal_spoilers(&self) {
+        // The handler of the message borrows the binding again.
+        let message = self.bound.borrow().as_ref().map(|b| b.message.clone());
+        if let Some(message) = message {
+            message.set_spoilers_revealed(true);
+        }
     }
 
     fn watch(&self, chat: &Chat, message: &Message) {

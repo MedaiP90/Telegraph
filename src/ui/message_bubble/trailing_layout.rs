@@ -5,31 +5,32 @@
 use gtk::prelude::*;
 use gtk::{glib, pango};
 
+use crate::ui::formatted_text::{TelegraphFormattedText, wrapped_layout};
+
 /// Space between the last word and the metadata.
 const METADATA_GAP: i32 = 12;
 
 glib::wrapper! {
-    /// Lays out a `GtkLabel` (the first child) and its metadata (the last child).
+    /// Lays out a `TelegraphFormattedText` (the first child) and its metadata (the last
+    /// child).
     ///
-    /// The metadata shares the last line of the text if it fits there. Otherwise it
-    /// goes below the text.
+    /// The metadata shares the last line of the last paragraph if it fits there. Otherwise,
+    /// or after a code block or a quote, it goes below the text.
     pub struct TrailingLayout(ObjectSubclass<imp::TrailingLayout>)
         @extends gtk::LayoutManager;
 }
 
 /// Returns the text and the metadata. The template of the bubble gives both.
-fn children(widget: &gtk::Widget) -> Option<(gtk::Label, gtk::Widget)> {
-    let text = widget.first_child().and_downcast::<gtk::Label>()?;
+fn children(widget: &gtk::Widget) -> Option<(TelegraphFormattedText, gtk::Widget)> {
+    let text = widget
+        .first_child()
+        .and_downcast::<TelegraphFormattedText>()?;
     Some((text, widget.last_child()?))
 }
 
 /// Returns the width of the last line of the text at the width. -1 for no limit.
 fn last_line_width(text: &gtk::Label, width: i32) -> i32 {
-    let layout = text.create_pango_layout(Some(&text.label()));
-    layout.set_wrap(pango::WrapMode::WordChar);
-    if width >= 0 {
-        layout.set_width(width.saturating_mul(pango::SCALE));
-    }
+    let layout = wrapped_layout(text, width);
     layout
         .line_readonly(layout.line_count() - 1)
         .map_or(0, |line| line.pixel_extents().1.width())
@@ -38,7 +39,7 @@ fn last_line_width(text: &gtk::Label, width: i32) -> i32 {
 /// Tells if the last paragraph runs in the direction of the widget. Only then is its
 /// free space at the end side, where the metadata goes.
 fn ends_at_end_side(text: &gtk::Label) -> bool {
-    let content = text.label();
+    let content = text.text();
     let last = content.rsplit('\n').next().unwrap_or_default();
     let opposite = match text.direction() {
         gtk::TextDirection::Rtl => pango::Direction::Ltr,
@@ -52,12 +53,11 @@ fn fits_last_line(width: i32, last_line: i32, metadata: i32) -> bool {
 }
 
 /// Returns the width that shows the text and the metadata without extra line breaks.
-fn natural_width(text: &gtk::Label, metadata: i32) -> i32 {
+fn natural_width(text: &TelegraphFormattedText, metadata: i32) -> i32 {
     let (_, text_width, ..) = text.measure(gtk::Orientation::Horizontal, -1);
-    if ends_at_end_side(text) {
-        text_width.max(last_line_width(text, -1) + METADATA_GAP + metadata)
-    } else {
-        text_width.max(metadata)
+    match text.last_paragraph().filter(ends_at_end_side) {
+        Some(last) => text_width.max(last_line_width(&last, -1) + METADATA_GAP + metadata),
+        None => text_width.max(metadata),
     }
 }
 
@@ -69,13 +69,17 @@ struct Heights {
 }
 
 impl Heights {
-    fn at(text: &gtk::Label, metadata: &gtk::Widget, width: i32) -> Self {
+    fn at(text: &TelegraphFormattedText, metadata: &gtk::Widget, width: i32) -> Self {
         let (_, metadata_width, ..) = metadata.measure(gtk::Orientation::Horizontal, -1);
         Self {
             text: text.measure(gtk::Orientation::Vertical, width).1,
             metadata: metadata.measure(gtk::Orientation::Vertical, -1).1,
-            is_shared: ends_at_end_side(text)
-                && fits_last_line(width, last_line_width(text, width), metadata_width),
+            is_shared: text
+                .last_paragraph()
+                .filter(ends_at_end_side)
+                .is_some_and(|last| {
+                    fits_last_line(width, last_line_width(&last, width), metadata_width)
+                }),
         }
     }
 
