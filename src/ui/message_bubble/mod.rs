@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The `TelegraphMessageBubble` widget: the sender, content, and metadata of a message.
+
+mod imp;
+mod trailing_layout;
+
+use gtk::glib;
+use gtk::subclass::prelude::*;
+
+use crate::session::MessageGroupPosition;
+use crate::ui::delivery::Delivery;
+
+/// All the values that a bubble shows.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub(super) struct BubbleContent {
+    /// Name above the text, and the style class of its color.
+    pub(super) sender: Option<(String, &'static str)>,
+    pub(super) text: String,
+    pub(super) edited: bool,
+    /// Signature of the author of a channel post. Can be empty.
+    pub(super) signature: String,
+    /// View count of a channel post.
+    pub(super) views: Option<i32>,
+    pub(super) time: String,
+    pub(super) delivery: Option<Delivery>,
+    /// The bubble is on the end side.
+    pub(super) is_outgoing: bool,
+    pub(super) group: MessageGroupPosition,
+}
+
+glib::wrapper! {
+    /// Shows one message. Its style classes give the side and the place in the group.
+    pub struct TelegraphMessageBubble(ObjectSubclass<imp::TelegraphMessageBubble>)
+        @extends gtk::Box, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
+}
+
+impl TelegraphMessageBubble {
+    /// Shows the content. A text that did not change keeps its selection.
+    pub(super) fn show_content(&self, content: &BubbleContent) {
+        self.imp().show_content(content);
+    }
+}

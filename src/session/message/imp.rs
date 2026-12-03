@@ -9,7 +9,9 @@ use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
 use telegraph_core::{ItemLayout, MessageData};
 
-use super::{ForwardInfo, InteractionInfo, MessageContent, MessageSendState, ReplyTo};
+use super::{
+    ForwardInfo, InteractionInfo, MessageContent, MessageGroupPosition, MessageSendState, ReplyTo,
+};
 
 #[derive(Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::Message)]
@@ -52,6 +54,10 @@ pub struct Message {
     #[property(name = "starts-unread", type = bool,
         get = |imp: &Self| imp.layout.get().starts_unread)]
     pub(super) layout: Cell<ItemLayout>,
+    /// The place in the group of the sender. The history sets it.
+    #[property(name = "group-position", type = MessageGroupPosition,
+        get = |imp: &Self| imp.group.get(), builder(MessageGroupPosition::default()))]
+    pub(super) group: Cell<MessageGroupPosition>,
 }
 
 #[glib::object_subclass]

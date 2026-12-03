@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Private implementation of `TelegraphMessageRow`.
+
+use std::cell::RefCell;
+
+use adw::subclass::prelude::*;
+use gtk::prelude::*;
+use gtk::{CompositeTemplate, glib};
+
+use super::content::{AvatarSlot, RowContent};
+use super::side_layout::SideLayout;
+use crate::session::{Chat, Message, Session};
+use crate::ui::avatar::TelegraphAvatar;
+use crate::ui::message_bubble::TelegraphMessageBubble;
+
+#[derive(Clone, Debug)]
+struct Binding {
+    session: Session,
+    chat: Chat,
+    message: Message,
+}
+
+#[derive(CompositeTemplate, Debug, Default, glib::Properties)]
+#[properties(wrapper_type = super::TelegraphMessageRow)]
+#[template(resource = "/io/github/MedaiP90/Telegraph/ui/message_row.ui")]
+pub struct TelegraphMessageRow {
+    #[template_child]
+    avatar_column: TemplateChild<gtk::Box>,
+    #[template_child]
+    avatar: TemplateChild<TelegraphAvatar>,
+    #[template_child]
+    bubble: TemplateChild<TelegraphMessageBubble>,
+    /// What a screen reader reads for the row.
+    #[property(get)]
+    accessible_text: RefCell<String>,
+    bound: RefCell<Option<Binding>>,
+    /// Handlers on the message, its chat, and its sender.
+    handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for TelegraphMessageRow {
+    const NAME: &'static str = "TelegraphMessageRow";
+    type Type = super::TelegraphMessageRow;
+    type ParentType = adw::Bin;
+
+    fn class_init(klass: &mut Self::Class) {
+        TelegraphAvatar::ensure_type();
+        TelegraphMessageBubble::ensure_type();
+        SideLayout::ensure_type();
+        klass.bind_template();
+    }
+
+    fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
+        obj.init_template();
+    }
+}
+
+#[glib::derived_properties]
+impl ObjectImpl for TelegraphMessageRow {
+    fn dispose(&self) {
+        // The message lives longer than the widget.
+        self.unbind();
+    }
+}
+
+impl WidgetImpl for TelegraphMessageRow {}
+impl BinImpl for TelegraphMessageRow {}
+
+impl TelegraphMessageRow {
+    pub(super) fn bind(&self, session: &Session, chat: &Chat, message: &Message) {
+        self.unbind();
+        self.bound.replace(Some(Binding {
+            session: session.clone(),
+            chat: chat.clone(),
+            message: message.clone(),
+        }));
+        self.avatar.set_session(Some(session));
+        self.watch(chat, message);
+        self.refresh();
+    }
+
+    pub(super) fn unbind(&self) {
+        for (object, handler) in self.handlers.take() {
+            object.disconnect(handler);
+        }
+        // The avatar stops its watches too.
+        self.avatar.set_item(None::<glib::Object>);
+        self.bound.replace(None);
+    }
+
+    fn watch(&self, chat: &Chat, message: &Message) {
+        let mut handlers = vec![
+            self.watch_object(message.upcast_ref(), None),
+            self.watch_object(chat.upcast_ref(), Some("last-read-outbox-id")),
+        ];
+        // The name and the color of the sender can change.
+        if let Some(sender) = message.sender() {
+            handlers.push(self.watch_object(&sender, None));
+        }
+        self.handlers.replace(handlers);
+    }
+
+    /// Shows the row again when the property (or any property) of the object changes.
+    fn watch_object(
+        &self,
+        object: &glib::Object,
+        property: Option<&str>,
+    ) -> (glib::Object, glib::SignalHandlerId) {
+        let row = self.obj().downgrade();
+        let handler = object.connect_notify_local(property, move |_, _| {
+            if let Some(row) = row.upgrade() {
+                row.imp().refresh();
+            }
+        });
+        (object.clone(), handler)
+    }
+
+    /// Shows the current values of the bound message.
+    fn refresh(&self) {
+        let Some(binding) = self.bound.borrow().clone() else {
+            return;
+        };
+        let content = RowContent::of(&binding.chat, &binding.message, binding.session.my_id());
+        self.show_avatar(content.avatar, &binding.message);
+        self.show_side(&content);
+        self.bubble.show_content(&content.bubble);
+        let label = content.accessible_label();
+        self.bubble
+            .update_property(&[gtk::accessible::Property::Label(&label)]);
+        self.accessible_text.replace(label);
+        self.obj().notify_accessible_text();
+    }
+
+    fn show_avatar(&self, slot: AvatarSlot, message: &Message) {
+        self.avatar_column.set_visible(slot != AvatarSlot::None);
+        let is_shown = slot == AvatarSlot::Avatar;
+        self.avatar.set_visible(is_shown);
+        self.avatar.set_item(message.sender().filter(|_| is_shown));
+    }
+
+    /// The side layout of the bubble reads its `halign`.
+    fn show_side(&self, content: &RowContent) {
+        self.bubble.set_halign(if content.bubble.is_outgoing {
+            gtk::Align::End
+        } else {
+            gtk::Align::Start
+        });
+        // A new group has more space above it.
+        if content.bubble.group.starts_group() {
+            self.obj().add_css_class("starts-group");
+        } else {
+            self.obj().remove_css_class("starts-group");
+        }
+    }
+}

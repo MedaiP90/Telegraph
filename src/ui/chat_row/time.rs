@@ -26,7 +26,17 @@ pub fn message_time(unix: i64, now: &glib::DateTime) -> String {
         TimeStyle::Weekday => "%a",
         TimeStyle::Date => "%x",
     };
-    then.format(format)
+    formatted(&then, format)
+}
+
+/// Returns the hour and minute of a message. Empty if the date is not valid.
+pub fn clock_time(unix: i64) -> String {
+    glib::DateTime::from_unix_local(unix)
+        .map_or_else(|_| String::new(), |then| formatted(&then, clock_format()))
+}
+
+fn formatted(time: &glib::DateTime, format: &str) -> String {
+    time.format(format)
         .map_or_else(|_| String::new(), |text| text.trim().to_owned())
 }
 

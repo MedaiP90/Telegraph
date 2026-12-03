@@ -6,6 +6,7 @@
 //! depends only on the row before it. After a change, compute again only the changed
 //! rows and the row after them.
 
+use crate::model::chat::MessageSender;
 use crate::time_format::LocalInstant;
 
 /// What the layout needs to know about one message.
@@ -15,6 +16,10 @@ pub struct LayoutEntry {
     pub id: i64,
     /// Time of the message in the local time zone.
     pub sent: LocalInstant,
+    /// Who sent the message.
+    pub sender: MessageSender,
+    /// The message tells about an event in the chat.
+    pub is_service: bool,
 }
 
 /// The separators above one message.
@@ -79,6 +84,8 @@ mod tests {
         LayoutEntry {
             id,
             sent: LocalInstant { unix, utc_offset },
+            sender: MessageSender::default(),
+            is_service: false,
         }
     }
 

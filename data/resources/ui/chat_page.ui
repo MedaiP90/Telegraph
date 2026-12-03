@@ -54,6 +54,9 @@
                     <property name="hscrollbar-policy">never</property>
                     <property name="child">
                       <object class="GtkListView" id="list_view">
+                        <style>
+                          <class name="message-list"/>
+                        </style>
                         <accessibility>
                           <property name="label" translatable="yes">Messages</property>
                         </accessibility>
@@ -65,6 +68,8 @@
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
                             <signal name="setup" handler="on_row_setup" swapped="true"/>
+                            <signal name="bind" handler="on_row_bind" swapped="true"/>
+                            <signal name="unbind" handler="on_row_unbind" swapped="true"/>
                           </object>
                         </property>
                       </object>

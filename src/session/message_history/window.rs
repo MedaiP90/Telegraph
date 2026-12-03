@@ -4,7 +4,7 @@
 
 use std::ops::Range;
 
-use telegraph_core::{ItemLayout, LayoutContext, item_layout};
+use telegraph_core::{GroupPosition, ItemLayout, LayoutContext, group_position, item_layout};
 
 use crate::session::Message;
 
@@ -64,21 +64,25 @@ impl MessageWindow {
         self.0.remove(position)
     }
 
-    /// Returns the separators of the rows. A row depends on the row before it.
+    /// Returns the separators and group places of the rows and of the row before them.
+    ///
+    /// The separators of a row depend on the row before it. Its group place also depends
+    /// on the row after it.
     pub(super) fn layouts(
         &self,
         rows: Range<usize>,
         context: LayoutContext,
-    ) -> Vec<(Message, ItemLayout)> {
-        rows.filter_map(|index| {
-            let message = self.0.get(index)?;
-            let previous = index
-                .checked_sub(1)
-                .and_then(|before| self.0.get(before))
-                .map(Message::layout_entry);
-            let layout = item_layout(previous, message.layout_entry(), context);
-            Some((message.clone(), layout))
-        })
-        .collect()
+    ) -> Vec<(Message, ItemLayout, GroupPosition)> {
+        let entry = |index: usize| self.0.get(index).map(Message::layout_entry);
+        (rows.start.saturating_sub(1)..rows.end)
+            .filter_map(|index| {
+                let message = self.0.get(index)?;
+                let current = message.layout_entry();
+                let previous = index.checked_sub(1).and_then(entry);
+                let layout = item_layout(previous, current, context);
+                let group = group_position(previous, current, entry(index + 1));
+                Some((message.clone(), layout, group))
+            })
+            .collect()
     }
 }

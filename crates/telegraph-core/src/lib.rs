@@ -13,6 +13,7 @@ pub mod client;
 pub mod countries;
 pub mod error;
 pub mod files;
+pub mod grouping;
 pub mod history;
 pub mod log;
 pub mod markup;
@@ -43,6 +44,7 @@ pub use countries::{
 };
 pub use error::{Error, Result};
 pub use files::FileData;
+pub use grouping::{GroupPosition, group_position};
 pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
 pub use markup::pango_markup;
 pub use model::chat::{

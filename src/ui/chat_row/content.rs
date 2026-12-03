@@ -5,10 +5,11 @@
 use gettextrs::{gettext, ngettext};
 use gtk::glib;
 use gtk::prelude::*;
-use telegraph_core::{ChatListId, MessagePreviewData, MessageSender, SendState, Summary};
+use telegraph_core::{ChatListId, MessagePreviewData, MessageSender, Summary};
 
 use super::time::message_time;
 use crate::session::{Chat, ChatType, SecretChat, Session, Supergroup, User, summary_text};
+use crate::ui::delivery::Delivery;
 
 /// Larger counts show as "999+".
 const MAX_SHOWN_COUNT: i32 = 999;
@@ -29,15 +30,6 @@ pub(super) enum Prefix {
     Draft,
     /// Name of the sender in a group.
     Sender(String),
-}
-
-/// State of an outgoing last message.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Delivery {
-    Pending,
-    Failed,
-    Sent,
-    Read,
 }
 
 /// All the values of one row.
@@ -263,12 +255,9 @@ fn preview(draft: &str, message: Option<&MessagePreviewData>) -> String {
 }
 
 fn delivery(message: &MessagePreviewData, last_read_outbox_id: i64) -> Option<Delivery> {
-    message.is_outgoing.then_some(match message.send_state {
-        SendState::Pending => Delivery::Pending,
-        SendState::Failed => Delivery::Failed,
-        SendState::Sent if message.id <= last_read_outbox_id => Delivery::Read,
-        SendState::Sent => Delivery::Sent,
-    })
+    message
+        .is_outgoing
+        .then(|| Delivery::of(message.send_state, message.id, last_read_outbox_id))
 }
 
 /// Returns the text of an unread badge. `None`: there is no badge.
@@ -284,6 +273,8 @@ pub fn unread_badge(count: i32, is_marked_as_unread: bool) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use telegraph_core::SendState;
+
     use super::*;
 
     fn outgoing(id: i64, send_state: SendState) -> MessagePreviewData {
@@ -314,18 +305,10 @@ mod tests {
     }
 
     #[test]
-    fn delivery_compares_with_the_read_position() {
+    fn only_an_outgoing_message_has_a_delivery_state() {
         assert_eq!(
             delivery(&outgoing(5, SendState::Sent), 5),
             Some(Delivery::Read)
-        );
-        assert_eq!(
-            delivery(&outgoing(6, SendState::Sent), 5),
-            Some(Delivery::Sent)
-        );
-        assert_eq!(
-            delivery(&outgoing(5, SendState::Pending), 5),
-            Some(Delivery::Pending)
         );
         assert_eq!(delivery(&MessagePreviewData::default(), 5), None);
     }

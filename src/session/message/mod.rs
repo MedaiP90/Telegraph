@@ -9,7 +9,8 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::tdlib::{enums, types};
 use telegraph_core::{
-    ItemLayout, LayoutEntry, LocalInstant, MessageContentData, MessageData, SendState,
+    GroupPosition, ItemLayout, LayoutEntry, LocalInstant, MessageContentData, MessageData,
+    SendState, Summary,
 };
 
 use super::local_time::local_instant;
@@ -23,6 +24,35 @@ pub enum MessageSendState {
     Sent,
     Pending,
     Failed,
+}
+
+/// The place of a message in its group of messages of one sender.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, glib::Enum)]
+#[enum_type(name = "TelegraphMessageGroupPosition")]
+pub enum MessageGroupPosition {
+    First,
+    Middle,
+    Last,
+    #[default]
+    Single,
+}
+
+impl MessageGroupPosition {
+    /// Tells if no message of the same group comes before this one.
+    pub fn starts_group(self) -> bool {
+        matches!(self, Self::First | Self::Single)
+    }
+}
+
+impl From<GroupPosition> for MessageGroupPosition {
+    fn from(position: GroupPosition) -> Self {
+        match position {
+            GroupPosition::First => Self::First,
+            GroupPosition::Middle => Self::Middle,
+            GroupPosition::Last => Self::Last,
+            GroupPosition::Single => Self::Single,
+        }
+    }
 }
 
 /// Content of a message, as a boxed value for properties.
@@ -97,6 +127,19 @@ impl Message {
         );
     }
 
+    /// Returns a copy of all the data of the message.
+    pub fn data(&self) -> MessageData {
+        self.imp().data.borrow().clone()
+    }
+
+    /// Sets the place of the message in its group.
+    pub fn set_group(&self, position: GroupPosition) {
+        let position = MessageGroupPosition::from(position);
+        if self.imp().group.replace(position) != position {
+            self.notify_group_position();
+        }
+    }
+
     /// Returns what the layout of the history needs to know about the message.
     pub fn layout_entry(&self) -> LayoutEntry {
         let data = self.imp().data.borrow();
@@ -109,6 +152,11 @@ impl Message {
             id: data.id,
             sent: glib::DateTime::from_unix_local(data.date)
                 .map_or(utc, |time| local_instant(&time)),
+            sender: data.sender,
+            is_service: matches!(
+                data.content,
+                MessageContentData::Unsupported(Summary::Service(_))
+            ),
         }
     }
 }

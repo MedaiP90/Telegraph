@@ -10,6 +10,10 @@ data/resources/ui/chat_row.ui
 data/resources/ui/chat_list_page.ui
 data/resources/ui/chat_header.ui
 data/resources/ui/chat_page.ui
+data/resources/ui/message_bubble.ui
+src/ui/delivery.rs
+src/ui/message_bubble/imp.rs
+src/ui/message_row/content.rs
 data/resources/ui/primary_menu_button.ui
 data/resources/ui/preferences_dialog.ui
 data/resources/ui/proxy_dialog/proxy_dialog.ui

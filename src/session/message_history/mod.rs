@@ -277,7 +277,7 @@ impl MessageHistory {
         message
     }
 
-    /// Computes the separators of the rows again.
+    /// Computes the separators and group places of the rows again.
     fn update_layout(&self, rows: Range<usize>) {
         let context = LayoutContext {
             unread_from_id: self.imp().unread_from_id.get(),
@@ -285,8 +285,9 @@ impl MessageHistory {
         };
         let layouts = self.imp().window.borrow().layouts(rows, context);
         // The handlers of `notify` run after the borrow ends.
-        for (message, layout) in layouts {
+        for (message, layout, group) in layouts {
             message.set_layout(layout);
+            message.set_group(group);
         }
     }
 

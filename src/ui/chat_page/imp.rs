@@ -8,8 +8,9 @@ use adw::subclass::prelude::*;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, gio, glib};
 
-use crate::session::{Chat, MessageHistory, Session};
+use crate::session::{Chat, Message, MessageHistory, Session};
 use crate::ui::chat_header::TelegraphChatHeader;
+use crate::ui::message_row::TelegraphMessageRow;
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::TelegraphChatPage)]
@@ -42,6 +43,7 @@ impl ObjectSubclass for TelegraphChatPage {
 
     fn class_init(klass: &mut Self::Class) {
         TelegraphChatHeader::ensure_type();
+        TelegraphMessageRow::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
     }
@@ -58,12 +60,36 @@ impl BinImpl for TelegraphChatPage {}
 
 #[gtk::template_callbacks]
 impl TelegraphChatPage {
-    /// The rows are placeholders. Message rows replace them.
     #[template_callback]
     #[expect(clippy::unused_self, reason = "a template callback")]
     fn on_row_setup(&self, item: &gtk::ListItem) {
         item.set_activatable(false);
-        item.set_child(Some(&gtk::Label::new(Some("…"))));
+        item.set_selectable(false);
+        let row: TelegraphMessageRow = glib::Object::new();
+        row.bind_property("accessible-text", item, "accessible-label")
+            .build();
+        item.set_child(Some(&row));
+    }
+
+    #[template_callback]
+    fn on_row_bind(&self, item: &gtk::ListItem) {
+        let (Some(session), Some(chat), Some(message), Some(row)) = (
+            self.session.borrow().clone(),
+            self.chat.borrow().clone(),
+            item.item().and_downcast::<Message>(),
+            item.child().and_downcast::<TelegraphMessageRow>(),
+        ) else {
+            return;
+        };
+        row.bind(&session, &chat, &message);
+    }
+
+    #[template_callback]
+    #[expect(clippy::unused_self, reason = "a template callback")]
+    fn on_row_unbind(&self, item: &gtk::ListItem) {
+        if let Some(row) = item.child().and_downcast::<TelegraphMessageRow>() {
+            row.unbind();
+        }
     }
 
     /// The first messages of an opened chat arrived: show the newest one (D-024).

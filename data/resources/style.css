@@ -63,3 +63,93 @@
 .chat-header:disabled {
   filter: none;
 }
+
+/* Message bubbles */
+
+.message-list > row {
+  padding: 1px 12px;
+}
+
+.message-list .starts-group {
+  padding-top: 8px;
+}
+
+.message-bubble {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+}
+
+.message-bubble.incoming {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+/* A light tint keeps the contrast of the window text in all styles. */
+.message-bubble.outgoing {
+  background-color: color-mix(in srgb, var(--accent-bg-color) 22%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  .message-bubble {
+    border-color: var(--border-color);
+  }
+}
+
+/* The corners between two bubbles of a group are small on the side of the sender:
+   the left side for incoming messages, mirrored for outgoing and right-to-left. */
+.message-bubble.incoming:dir(ltr).middle,
+.message-bubble.incoming:dir(ltr).last,
+.message-bubble.outgoing:dir(rtl).middle,
+.message-bubble.outgoing:dir(rtl).last {
+  border-top-left-radius: 6px;
+}
+
+.message-bubble.incoming:dir(ltr).first,
+.message-bubble.incoming:dir(ltr).middle,
+.message-bubble.outgoing:dir(rtl).first,
+.message-bubble.outgoing:dir(rtl).middle {
+  border-bottom-left-radius: 6px;
+}
+
+.message-bubble.outgoing:dir(ltr).middle,
+.message-bubble.outgoing:dir(ltr).last,
+.message-bubble.incoming:dir(rtl).middle,
+.message-bubble.incoming:dir(rtl).last {
+  border-top-right-radius: 6px;
+}
+
+.message-bubble.outgoing:dir(ltr).first,
+.message-bubble.outgoing:dir(ltr).middle,
+.message-bubble.incoming:dir(rtl).first,
+.message-bubble.incoming:dir(rtl).middle {
+  border-bottom-right-radius: 6px;
+}
+
+/* Sender names: the standalone variant of the color stays readable in all styles. */
+.message-sender.accent-blue {
+  color: oklab(from var(--accent-blue) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-teal {
+  color: oklab(from var(--accent-teal) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-green {
+  color: oklab(from var(--accent-green) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-orange {
+  color: oklab(from var(--accent-orange) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-red {
+  color: oklab(from var(--accent-red) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-pink {
+  color: oklab(from var(--accent-pink) var(--standalone-color-oklab));
+}
+
+.message-sender.accent-purple {
+  color: oklab(from var(--accent-purple) var(--standalone-color-oklab));
+}
