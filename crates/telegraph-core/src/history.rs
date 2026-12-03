@@ -6,6 +6,7 @@ use tdlib_rs::{enums, functions};
 
 use crate::client::Client;
 use crate::error::{Error, Result};
+use crate::model::chat::ChatKind;
 use crate::model::message::MessageData;
 
 /// Messages of one page.
@@ -94,6 +95,25 @@ impl Client {
         functions::open_chat(chat_id, self.id())
             .await
             .map_err(Error::from)
+    }
+
+    /// Makes `TDLib` load the full information of a group or channel. The answer comes
+    /// as updates, so it is not returned. A private chat needs nothing.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects the request.
+    pub async fn load_full_info(&self, kind: ChatKind) -> Result<()> {
+        match kind {
+            ChatKind::BasicGroup { basic_group_id } => {
+                functions::get_basic_group_full_info(basic_group_id, self.id()).await?;
+            }
+            ChatKind::Supergroup { supergroup_id, .. } => {
+                functions::get_supergroup_full_info(supergroup_id, self.id()).await?;
+            }
+            ChatKind::Private { .. } | ChatKind::Secret { .. } => {}
+        }
+        Ok(())
     }
 
     /// Tells `TDLib` that the user does not look at the chat now.

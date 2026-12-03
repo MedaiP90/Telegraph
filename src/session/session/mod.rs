@@ -78,6 +78,17 @@ impl Session {
         Some(history)
     }
 
+    /// Loads the member count of a group or channel into its object.
+    pub fn load_full_info(&self, chat: &Chat) {
+        let client = self.client();
+        let kind = chat.kind();
+        Runtime::global().spawn(async move {
+            if let Err(error) = client.load_full_info(kind).await {
+                tracing::warn!("cannot load the full information: {error}");
+            }
+        });
+    }
+
     /// Returns the `User` or `Chat` of a message sender.
     fn sender_object(&self, sender: MessageSender) -> Option<glib::Object> {
         match sender {

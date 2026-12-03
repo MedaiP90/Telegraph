@@ -42,6 +42,10 @@
     <release version="0.3.0-alpha.1" date="2026-12-03" type="development">
       <description>
         <p>Development build that prepares the message history. You cannot read or send messages yet, so keep an official Telegram app.</p>
+        <ul>
+          <li>Select a chat to see its name, picture, and live status.</li>
+          <li>The messages of the chat show as empty rows for now.</li>
+        </ul>
       </description>
     </release>
     <release version="0.2.0-alpha.1" date="2026-12-03" type="development">

@@ -58,3 +58,8 @@
   border-radius: 999px;
   background-color: var(--accent-bg-color);
 }
+
+/* The title stays readable while the chat info action is disabled. */
+.chat-header:disabled {
+  filter: none;
+}

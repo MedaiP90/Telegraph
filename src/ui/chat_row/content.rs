@@ -16,11 +16,11 @@ const MAX_SHOWN_COUNT: i32 = 999;
 /// Warning and quality marks next to the title.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[expect(clippy::struct_excessive_bools, reason = "independent marks")]
-pub(super) struct Marks {
-    pub(super) verified: bool,
-    pub(super) premium: bool,
-    pub(super) scam: bool,
-    pub(super) fake: bool,
+pub struct Marks {
+    pub verified: bool,
+    pub premium: bool,
+    pub scam: bool,
+    pub fake: bool,
 }
 
 /// Text before the preview.
@@ -82,11 +82,11 @@ impl RowContent {
             .get(&list)
             .is_some_and(|place| place.is_pinned);
         Self {
-            title: title(chat, is_saved_messages),
+            title: chat_title(chat, is_saved_messages),
             marks: if is_saved_messages {
                 Marks::default()
             } else {
-                marks(chat, session)
+                chat_marks(chat, session)
             },
             muted: chat.is_muted(),
             time: message
@@ -156,7 +156,8 @@ impl Prefix {
     }
 }
 
-fn title(chat: &Chat, is_saved_messages: bool) -> String {
+/// Returns the name to show for the chat.
+pub fn chat_title(chat: &Chat, is_saved_messages: bool) -> String {
     if is_saved_messages {
         return gettext("Saved Messages");
     }
@@ -169,7 +170,7 @@ fn title(chat: &Chat, is_saved_messages: bool) -> String {
 }
 
 /// Returns the user of a private or secret chat.
-fn peer(chat: &Chat, session: &Session) -> Option<User> {
+pub fn peer_user(chat: &Chat, session: &Session) -> Option<User> {
     let related = chat.related_object();
     related.downcast_ref::<User>().cloned().or_else(|| {
         let secret = related.downcast_ref::<SecretChat>()?;
@@ -184,7 +185,7 @@ pub(super) type Source = (glib::Object, &'static [&'static str]);
 ///
 /// The sender changes with the last message.
 pub(super) fn sources(chat: &Chat, session: &Session) -> Vec<Source> {
-    let marks_owner = peer(chat, session).map_or_else(|| chat.related_object(), Cast::upcast);
+    let marks_owner = peer_user(chat, session).map_or_else(|| chat.related_object(), Cast::upcast);
     let marks: Source = (
         marks_owner,
         &["is-verified", "is-premium", "is-scam", "is-fake"],
@@ -201,8 +202,9 @@ pub(super) fn sources(chat: &Chat, session: &Session) -> Vec<Source> {
     std::iter::once(marks).chain(sender).collect()
 }
 
-fn marks(chat: &Chat, session: &Session) -> Marks {
-    if let Some(user) = peer(chat, session) {
+/// Returns the marks of the user or group of the chat.
+pub fn chat_marks(chat: &Chat, session: &Session) -> Marks {
+    if let Some(user) = peer_user(chat, session) {
         Marks {
             verified: user.is_verified(),
             premium: user.is_premium(),

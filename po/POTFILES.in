@@ -8,6 +8,8 @@ data/resources/ui/folder_switcher.ui
 data/resources/ui/avatar.ui
 data/resources/ui/chat_row.ui
 data/resources/ui/chat_list_page.ui
+data/resources/ui/chat_header.ui
+data/resources/ui/chat_page.ui
 data/resources/ui/primary_menu_button.ui
 data/resources/ui/preferences_dialog.ui
 data/resources/ui/proxy_dialog/proxy_dialog.ui
@@ -34,6 +36,7 @@ src/session/error_message.rs
 src/session/chat_folder/mod.rs
 src/session/i18n_action.rs
 src/session/i18n_summary.rs
+src/ui/chat_header/text.rs
 src/ui/chat_row/content.rs
 src/ui/chat_row/imp.rs
 src/ui/chat_row/menu.rs

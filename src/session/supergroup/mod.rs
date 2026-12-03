@@ -24,7 +24,12 @@ impl Supergroup {
     }
 
     /// Replaces the data and notifies the properties that changed.
-    pub fn apply(&self, new: SupergroupData) {
+    ///
+    /// A member count of 0 is unknown: it keeps the count that the full information gave.
+    pub fn apply(&self, mut new: SupergroupData) {
+        if new.member_count == 0 {
+            new.member_count = self.member_count();
+        }
         let old = self.imp().data.replace(new);
         let changes = {
             let new = self.imp().data.borrow();
@@ -41,5 +46,25 @@ impl Supergroup {
             ]
         };
         notify_changed(self, &changes);
+    }
+
+    /// Replaces only the member count.
+    pub fn set_member_count(&self, member_count: i32) {
+        let mut data = self.imp().data.borrow().clone();
+        data.member_count = member_count;
+        self.apply(data);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unknown_member_count_keeps_the_known_one() {
+        let group = Supergroup::new(SupergroupData::default());
+        group.set_member_count(5);
+        group.apply(SupergroupData::default());
+        assert_eq!(group.member_count(), 5);
     }
 }

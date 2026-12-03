@@ -21,6 +21,7 @@ pub mod parameters;
 pub mod proxy;
 pub mod qr;
 pub mod runtime;
+pub mod status;
 pub mod summary;
 pub mod time_format;
 
@@ -64,6 +65,7 @@ pub use parameters::TdlibParameters;
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
+pub use status::{PeerStatus, SERVICE_NOTIFICATIONS_USER_ID, peer_status};
 pub use summary::{CallKind, ServiceKind, Summary, message_summary};
 pub use time_format::{LocalInstant, TimeStyle, time_style};
 

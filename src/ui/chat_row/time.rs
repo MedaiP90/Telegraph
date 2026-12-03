@@ -17,7 +17,7 @@ pub fn day_number(now: &glib::DateTime) -> i32 {
 }
 
 /// Returns the time of a message for the row. Empty if the date is not valid.
-pub(super) fn message_time(unix: i64, now: &glib::DateTime) -> String {
+pub fn message_time(unix: i64, now: &glib::DateTime) -> String {
     let Ok(then) = glib::DateTime::from_unix_local(unix) else {
         return String::new();
     };

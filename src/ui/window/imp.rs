@@ -73,6 +73,10 @@ impl ObjectImpl for TelegraphWindow {
                 }
             })
             .build();
+        // The chat header and menu use it. The chat info view enables it later.
+        let show_chat_info = gio::SimpleAction::new("show-chat-info", None);
+        show_chat_info.set_enabled(false);
+        window.add_action(&show_chat_info);
         window.add_action_entries([
             close,
             proxy_settings,

@@ -27,6 +27,8 @@ impl HistoryStore {
         let mut histories = self.0.borrow_mut();
         histories.retain(|_, history| history.upgrade().is_some());
         histories.insert(chat_id, history.downgrade());
+        // Dropped histories are not in the map, so a growing number shows a leak.
+        tracing::debug!(live = histories.len(), "open histories");
         history
     }
 

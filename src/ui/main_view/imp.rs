@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use crate::session::{Chat, Session};
+use crate::ui::chat_page::TelegraphChatPage;
 use crate::ui::folder_switcher::TelegraphFolderSwitcher;
 use crate::ui::sidebar::TelegraphSidebar;
 
@@ -20,6 +21,8 @@ pub struct TelegraphMainView {
     pub split_view: TemplateChild<adw::NavigationSplitView>,
     #[template_child]
     pub sidebar: TemplateChild<TelegraphSidebar>,
+    #[template_child]
+    chat_page: TemplateChild<TelegraphChatPage>,
     #[template_child]
     folder_rail: TemplateChild<TelegraphFolderSwitcher>,
     /// The chat that the content page shows.
@@ -34,6 +37,7 @@ impl ObjectSubclass for TelegraphMainView {
     type ParentType = adw::Bin;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphChatPage::ensure_type();
         TelegraphFolderSwitcher::ensure_type();
         TelegraphSidebar::ensure_type();
         klass.bind_template();
@@ -68,7 +72,14 @@ impl TelegraphMainView {
         }
     }
 
+    /// The chat closes after the slide to the list, so the page does not empty before.
+    #[template_callback]
+    fn on_content_hidden(&self) {
+        self.chat_page.set_chat(self.active_chat.borrow().clone());
+    }
+
     pub(super) fn set_session(&self, session: &Session) {
+        self.chat_page.set_session(session);
         self.sidebar.set_session(session);
         self.folder_rail
             .set_folders(&session.chat_folders(), &self.sidebar.folder_actions());
@@ -79,7 +90,12 @@ impl TelegraphMainView {
             return;
         }
         let has_chat = chat.is_some();
-        self.active_chat.replace(chat);
+        self.active_chat.replace(chat.clone());
+        let went_back = self.split_view.is_collapsed() && !self.split_view.shows_content();
+        // `on_content_hidden` removes the chat after the user goes back.
+        if has_chat || !went_back {
+            self.chat_page.set_chat(chat);
+        }
         // A wide view always shows the content. A narrow view moves to it.
         if has_chat {
             self.split_view.set_show_content(true);
