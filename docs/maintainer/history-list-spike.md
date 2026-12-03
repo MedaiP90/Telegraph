@@ -39,22 +39,13 @@ code. See `gtk/gtklistbase.c` in GTK 4.20.
 
 ## Method
 
-- Code: `examples/history_spike.rs`. 10 000 rows, one wrapping label for each row, 1 to 60 words.
-  Window of 600 × 700 pixels.
+- A throwaway prototype, not kept in the repository. 10 000 rows, one wrapping label for each row,
+  1 to 60 words. Window of 600 × 700 pixels.
 - GTK 4.24.1: the development computer (Wayland, GNOME, NVIDIA Quadro P620, 60 Hz), release build.
 - GTK 4.20.4 (the project baseline): Fedora 43 container with Xvfb and software rendering.
 - Positions come from the widget bounds after each painted frame (12 frames after each change).
 - Keys, wheel and text selection: real X11 events from `xdotool` (GTK 4.20.4 only).
 - Screen reader order: the AT-SPI tree, read with `pyatspi` bindings (GTK 4.20.4 only).
-
-Run one case:
-
-```sh
-cargo run --release --example history_spike -- <builtin|scroll-to|flipped|upper> <layout|frames|input|hold>
-```
-
-The build needs the `TELEGRAPH_API_ID` and `TELEGRAPH_API_HASH` variables, as for each app build.
-The `input` mode needs `xdotool` and an X server without a window manager.
 
 ## Strategies
 
