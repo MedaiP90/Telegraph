@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The `TelegraphHistoryView` widget: the scrollable messages of one chat.
+
+mod imp;
+mod scroll;
+
+use gtk::glib;
+use gtk::subclass::prelude::*;
+
+use crate::session::{Chat, Session};
+
+glib::wrapper! {
+    /// Lists the messages of a chat and loads more at both ends.
+    ///
+    /// The chat is open in `TDLib` as long as the view shows it. The actions
+    /// `chat.jump-to-message` and `chat.jump-to-bottom` move the view.
+    pub struct TelegraphHistoryView(ObjectSubclass<imp::TelegraphHistoryView>)
+        @extends adw::Bin, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl TelegraphHistoryView {
+    /// Shows the history of the chat. `None` drops the history, so its memory is free.
+    pub fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
+        self.imp().set_chat(chat);
+    }
+}

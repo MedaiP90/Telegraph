@@ -16,6 +16,7 @@ mod date_separator;
 mod delivery;
 mod folder_switcher;
 mod formatted_text;
+mod history_view;
 mod main_view;
 mod message_bubble;
 mod message_row;

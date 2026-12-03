@@ -4,6 +4,8 @@
 
 mod imp;
 
+use std::time::Duration;
+
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -98,6 +100,9 @@ impl From<SendState> for MessageSendState {
     }
 }
 
+/// How long the target of a jump stays highlighted.
+const HIGHLIGHT_TIME: Duration = Duration::from_millis(1500);
+
 glib::wrapper! {
     /// A message of a chat.
     pub struct Message(ObjectSubclass<imp::Message>);
@@ -132,6 +137,20 @@ impl Message {
         let _freeze = self.freeze_notify();
         let new = self.imp().data.borrow();
         notify_changed(self, &changed_properties(&old, &new));
+    }
+
+    /// Highlights the message for a short time.
+    pub fn highlight(&self) {
+        if self.is_highlighted() {
+            return;
+        }
+        self.set_is_highlighted(true);
+        let message = self.downgrade();
+        glib::timeout_add_local_once(HIGHLIGHT_TIME, move || {
+            if let Some(message) = message.upgrade() {
+                message.set_is_highlighted(false);
+            }
+        });
     }
 
     /// Sets what the history knows about the answered message.

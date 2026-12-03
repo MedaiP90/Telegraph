@@ -39,6 +39,13 @@ impl MessageWindow {
         self.get(self.position(id)?)
     }
 
+    pub(super) fn first_unread_id(&self) -> Option<i64> {
+        self.0
+            .iter()
+            .find(|message| message.starts_unread())
+            .map(Message::id)
+    }
+
     /// Returns the messages that answer one of these messages of the chat.
     pub(super) fn replies_to(&self, ids: &[i64]) -> Vec<Message> {
         self.0

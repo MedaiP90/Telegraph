@@ -132,7 +132,7 @@ impl TelegraphMessageRow {
     }
 
     /// Returns a copy: the handlers of the message borrow the binding again.
-    fn bound_message(&self) -> Option<Message> {
+    pub(super) fn bound_message(&self) -> Option<Message> {
         self.bound.borrow().as_ref().map(|b| b.message.clone())
     }
 
@@ -168,6 +168,7 @@ impl TelegraphMessageRow {
         let Some(binding) = self.bound.borrow().clone() else {
             return;
         };
+        self.show_highlight(binding.message.is_highlighted());
         let mut labels = self.show_separators(&binding.message);
         let service = service_line(&binding.session, &binding.chat, &binding.message);
         self.message_line.set_visible(service.is_none());
@@ -178,6 +179,20 @@ impl TelegraphMessageRow {
         });
         self.accessible_text.replace(labels.join(", "));
         self.obj().notify_accessible_text();
+    }
+
+    /// Marks the target of a jump.
+    fn show_highlight(&self, is_highlighted: bool) {
+        for widget in [
+            self.bubble.upcast_ref::<gtk::Widget>(),
+            self.service.upcast_ref(),
+        ] {
+            if is_highlighted {
+                widget.add_css_class("highlighted");
+            } else {
+                widget.remove_css_class("highlighted");
+            }
+        }
     }
 
     /// Returns the texts of the visible separators.

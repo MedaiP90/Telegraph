@@ -5,8 +5,10 @@
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashSet;
 use std::fmt;
+use std::sync::OnceLock;
 
 use gtk::glib::prelude::*;
+use gtk::glib::subclass::Signal;
 use gtk::glib::subclass::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
@@ -15,6 +17,9 @@ use telegraph_core::{MessageData, MessageSender};
 use super::open_state::OpenState;
 use super::window::MessageWindow;
 use crate::session::{Chat, Message};
+
+/// Signal that tells the end of a page.
+pub(super) const LOAD_FINISHED: &str = "load-finished";
 
 /// Returns the `User` or `Chat` object of a sender.
 pub(super) struct SenderResolver(pub(super) Box<dyn Fn(MessageSender) -> Option<glib::Object>>);
@@ -69,6 +74,11 @@ impl ObjectSubclass for MessageHistory {
 
 #[glib::derived_properties]
 impl ObjectImpl for MessageHistory {
+    fn signals() -> &'static [Signal] {
+        static SIGNALS: OnceLock<Vec<Signal>> = OnceLock::new();
+        SIGNALS.get_or_init(|| vec![Signal::builder(LOAD_FINISHED).build()])
+    }
+
     fn dispose(&self) {
         // `TDLib` must not keep a chat open that no view shows.
         self.obj().close_chat();

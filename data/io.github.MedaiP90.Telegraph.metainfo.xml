@@ -53,6 +53,12 @@
           <li>Forwarded messages show who wrote them first.</li>
           <li>Each day starts with its date, and a bar marks the first unread message.</li>
           <li>Events, such as a new member or a pinned message, show as a short sentence.</li>
+          <li>Older and newer messages load as you scroll.</li>
+          <li>Messages that did not load offline load when the connection returns.</li>
+          <li>A chat with unread messages opens at the first one.</li>
+          <li>A button with the unread count takes you to the newest message. You can also press Ctrl+End.</li>
+          <li>The view stays at the bottom for new messages, and does not move while you read older ones.</li>
+          <li>After a jump to a message, the message is highlighted.</li>
           <li>Photos and other content show as a short description for now.</li>
         </ul>
       </description>

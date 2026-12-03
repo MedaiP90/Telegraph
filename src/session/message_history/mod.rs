@@ -95,6 +95,20 @@ impl MessageHistory {
         self.position(message_id).map(model_index)
     }
 
+    /// Returns the message that the unread separator is above, if it is loaded.
+    pub fn first_unread_id(&self) -> Option<i64> {
+        self.imp().window.borrow().first_unread_id()
+    }
+
+    /// Calls `handler` when a page ends: complete, empty, or failed.
+    pub fn connect_load_finished(&self, handler: impl Fn(&Self) + 'static) {
+        self.connect_closure(
+            imp::LOAD_FINISHED,
+            false,
+            glib::closure_local!(move |history: &Self| handler(history)),
+        );
+    }
+
     /// Loads the page before the window. It does nothing while a page loads.
     pub fn load_older(&self, client: Client) {
         if self.has_older() {
@@ -192,6 +206,7 @@ impl MessageHistory {
 
     fn finish_load(&self) {
         self.imp().loading.take();
+        self.emit_by_name::<()>(imp::LOAD_FINISHED, &[]);
     }
 
     fn range(&self, page: HistoryPage) -> HistoryRange {
@@ -315,7 +330,8 @@ impl MessageHistory {
         self.imp().window.borrow().position(id)
     }
 
-    fn message(&self, id: i64) -> Option<Message> {
+    /// Returns a loaded message.
+    pub fn message(&self, id: i64) -> Option<Message> {
         self.imp().window.borrow().find(id)
     }
 

@@ -62,6 +62,9 @@ pub struct Message {
     #[property(name = "group-position", type = MessageGroupPosition,
         get = |imp: &Self| imp.group.get(), builder(MessageGroupPosition::default()))]
     pub(super) group: Cell<MessageGroupPosition>,
+    /// A view shows the message as the target of a jump.
+    #[property(get, set)]
+    is_highlighted: Cell<bool>,
     /// The user asked to see the hidden text. A new content hides it again.
     #[property(get, set)]
     spoilers_revealed: Cell<bool>,

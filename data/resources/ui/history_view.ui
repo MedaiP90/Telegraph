@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphHistoryView" parent="AdwBin">
+    <child>
+      <!-- "managed" would need the focus in this view. -->
+      <object class="GtkShortcutController">
+        <property name="scope">global</property>
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">&lt;Control&gt;End</property>
+            <property name="action">action(chat.jump-to-bottom)</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Page_Up</property>
+            <property name="action">action(chat.page-up)</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Page_Down</property>
+            <property name="action">action(chat.page-down)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="child">
+      <object class="GtkOverlay">
+        <property name="child">
+          <object class="GtkScrolledWindow" id="scrolled_window">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="GtkListView" id="list_view">
+                <style>
+                  <class name="message-list"/>
+                </style>
+                <accessibility>
+                  <property name="label" translatable="yes">Messages</property>
+                </accessibility>
+                <property name="model">
+                  <object class="GtkNoSelection" id="selection">
+                    <signal name="items-changed" handler="on_items_changed" swapped="true"/>
+                  </object>
+                </property>
+                <property name="factory">
+                  <object class="GtkSignalListItemFactory">
+                    <signal name="setup" handler="on_row_setup" swapped="true"/>
+                    <signal name="bind" handler="on_row_bind" swapped="true"/>
+                    <signal name="unbind" handler="on_row_unbind" swapped="true"/>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+        <child type="overlay">
+          <object class="GtkOverlay" id="jump_overlay">
+            <property name="visible">false</property>
+            <property name="halign">end</property>
+            <property name="valign">end</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="child">
+              <object class="GtkButton" id="jump_button">
+                <property name="icon-name">go-bottom-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Jump to Bottom</property>
+                <property name="action-name">chat.jump-to-bottom</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <!-- The badge overlaps the top of the button. -->
+                <property name="margin-top">8</property>
+                <style>
+                  <class name="circular"/>
+                  <class name="osd"/>
+                </style>
+              </object>
+            </property>
+            <child type="overlay">
+              <object class="GtkLabel" id="unread_label">
+                <property name="visible">false</property>
+                <property name="halign">center</property>
+                <property name="valign">start</property>
+                <property name="can-target">false</property>
+                <property name="accessible-role">presentation</property>
+                <style>
+                  <class name="chat-badge"/>
+                  <class name="numeric"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

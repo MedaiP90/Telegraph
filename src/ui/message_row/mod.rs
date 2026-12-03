@@ -28,6 +28,11 @@ impl TelegraphMessageRow {
         self.imp().bind(session, chat, message);
     }
 
+    /// Returns the bound message.
+    pub fn message(&self) -> Option<Message> {
+        self.imp().bound_message()
+    }
+
     /// Stops following the message.
     pub fn unbind(&self) {
         self.imp().unbind();

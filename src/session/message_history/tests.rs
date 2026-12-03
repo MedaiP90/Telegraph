@@ -290,3 +290,27 @@ fn a_target_outside_the_window_is_not_filled() {
     assert_eq!(history.position_of(1), None);
     assert_eq!(history.position_of(2), Some(0));
 }
+
+#[test]
+fn the_first_unread_message_is_known_when_it_loads() {
+    let history = history_of(ChatData {
+        unread_count: 2,
+        last_read_inbox_id: 10,
+        ..ChatData::default()
+    });
+    history.apply_page(HistoryPage::Around(10), messages(&[10]));
+    assert_eq!(history.first_unread_id(), None);
+    history.apply_page(HistoryPage::Around(10), messages(&[30, 20, 10]));
+    assert_eq!(history.first_unread_id(), Some(20));
+}
+
+#[test]
+fn the_end_of_a_page_is_reported() {
+    let history = history();
+    let count = Rc::new(RefCell::new(0));
+    let record = Rc::clone(&count);
+    history.connect_load_finished(move |_| *record.borrow_mut() += 1);
+    history.begin_load();
+    history.finish_load();
+    assert_eq!(*count.borrow(), 1);
+}

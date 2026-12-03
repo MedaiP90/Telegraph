@@ -108,6 +108,17 @@
   }
 }
 
+/* The target of a jump. GTK skips the transition when animations are off. */
+.message-bubble,
+.message-list .history-pill {
+  transition: box-shadow 300ms ease-out;
+}
+
+.message-bubble.highlighted,
+.message-list .highlighted .history-pill {
+  box-shadow: 0 0 0 3px var(--accent-bg-color);
+}
+
 /* The corners between two bubbles of a group are small on the side of the sender:
    the left side for incoming messages, mirrored for outgoing and right-to-left. */
 .message-bubble.incoming:dir(ltr).middle,
