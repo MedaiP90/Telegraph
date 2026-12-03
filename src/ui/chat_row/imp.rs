@@ -6,15 +6,15 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::marker::PhantomData;
 
 use adw::subclass::prelude::*;
-use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, gdk, glib};
 use telegraph_core::ChatListId;
 
-use super::content::{Delivery, Prefix, RowContent, sources};
+use super::content::{Prefix, RowContent, sources};
 use super::menu::{ChatState, menu_model};
 use crate::session::{Chat, Session};
 use crate::ui::avatar::TelegraphAvatar;
+use crate::ui::delivery::Delivery;
 
 /// Chat properties that change what the row shows.
 const WATCHED_CHAT_PROPERTIES: [&str; 11] = [
@@ -252,23 +252,7 @@ impl TelegraphChatRow {
         self.fake_label.set_visible(content.marks.fake);
         self.muted_icon.set_visible(content.muted);
         self.time_label.set_label(&content.time);
-        self.show_delivery(content.delivery);
-    }
-
-    fn show_delivery(&self, delivery: Option<Delivery>) {
-        self.delivery_icon.set_visible(delivery.is_some());
-        let Some(delivery) = delivery else {
-            return;
-        };
-        let (icon, description) = match delivery {
-            Delivery::Pending => ("document-open-recent-symbolic", gettext("Sending")),
-            Delivery::Failed => ("dialog-error-symbolic", gettext("Not sent")),
-            Delivery::Sent => ("object-select-symbolic", gettext("Sent")),
-            Delivery::Read => ("check-double-symbolic", gettext("Read")),
-        };
-        self.delivery_icon.set_icon_name(Some(icon));
-        self.delivery_icon.set_tooltip_text(Some(&description));
-        set_css_class(&*self.delivery_icon, "error", delivery == Delivery::Failed);
+        Delivery::show_in(content.delivery, &self.delivery_icon);
     }
 
     fn show_preview_line(&self, content: &RowContent) {

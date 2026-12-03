@@ -4,6 +4,8 @@
 
 use tdlib_rs::{enums, types};
 
+use crate::service::{ServiceKind, service_kind};
+
 /// Covers one UTF-16 unit of a spoiler.
 const SPOILER_COVER: char = '▒';
 
@@ -65,34 +67,6 @@ pub enum CallKind {
     /// Nobody answered. For an outgoing call, the account cancelled it.
     MissedVoice,
     MissedVideo,
-}
-
-/// Event that Telegram records as a message.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[expect(missing_docs, reason = "the variant names are the events")]
-pub enum ServiceKind {
-    GroupCreated,
-    TitleChanged,
-    PhotoChanged,
-    PhotoRemoved,
-    MembersAdded,
-    MemberRemoved,
-    MemberJoined,
-    OwnerChanged,
-    GroupUpgraded,
-    MessagePinned,
-    ScreenshotTaken,
-    BackgroundChanged,
-    ThemeChanged,
-    AutoDeleteChanged,
-    ChatBoosted,
-    TopicChanged,
-    VideoChat,
-    ContactJoined,
-    ExpiredMedia,
-    Gift,
-    Giveaway,
-    Payment,
 }
 
 /// Returns the summary of a message content. It hides the text of spoilers.
@@ -157,66 +131,6 @@ fn call_summary(call: &types::MessageCall) -> Summary {
     }
 }
 
-fn service_kind(content: &enums::MessageContent) -> Option<ServiceKind> {
-    use enums::MessageContent as Content;
-
-    let kind = match content {
-        Content::MessageBasicGroupChatCreate(_) | Content::MessageSupergroupChatCreate(_) => {
-            ServiceKind::GroupCreated
-        }
-        Content::MessageChatChangeTitle(_) => ServiceKind::TitleChanged,
-        Content::MessageChatChangePhoto(_) => ServiceKind::PhotoChanged,
-        Content::MessageChatDeletePhoto => ServiceKind::PhotoRemoved,
-        Content::MessageChatAddMembers(_) => ServiceKind::MembersAdded,
-        Content::MessageChatDeleteMember(_) => ServiceKind::MemberRemoved,
-        Content::MessageChatJoinByLink | Content::MessageChatJoinByRequest => {
-            ServiceKind::MemberJoined
-        }
-        Content::MessageChatOwnerChanged(_) | Content::MessageChatOwnerLeft(_) => {
-            ServiceKind::OwnerChanged
-        }
-        Content::MessageChatUpgradeTo(_) | Content::MessageChatUpgradeFrom(_) => {
-            ServiceKind::GroupUpgraded
-        }
-        Content::MessagePinMessage(_) => ServiceKind::MessagePinned,
-        Content::MessageScreenshotTaken => ServiceKind::ScreenshotTaken,
-        Content::MessageChatSetBackground(_) => ServiceKind::BackgroundChanged,
-        Content::MessageChatSetTheme(_) => ServiceKind::ThemeChanged,
-        Content::MessageChatSetMessageAutoDeleteTime(_) => ServiceKind::AutoDeleteChanged,
-        Content::MessageChatBoost(_) => ServiceKind::ChatBoosted,
-        Content::MessageForumTopicCreated(_)
-        | Content::MessageForumTopicEdited(_)
-        | Content::MessageForumTopicIsClosedToggled(_)
-        | Content::MessageForumTopicIsHiddenToggled(_) => ServiceKind::TopicChanged,
-        Content::MessageVideoChatScheduled(_)
-        | Content::MessageVideoChatStarted(_)
-        | Content::MessageVideoChatEnded(_)
-        | Content::MessageInviteVideoChatParticipants(_)
-        | Content::MessageGroupCall(_) => ServiceKind::VideoChat,
-        Content::MessageContactRegistered => ServiceKind::ContactJoined,
-        Content::MessageExpiredPhoto
-        | Content::MessageExpiredVideo
-        | Content::MessageExpiredVideoNote
-        | Content::MessageExpiredVoiceNote => ServiceKind::ExpiredMedia,
-        Content::MessageGift(_)
-        | Content::MessageUpgradedGift(_)
-        | Content::MessageGiftedPremium(_)
-        | Content::MessageGiftedStars(_)
-        | Content::MessageGiftedTon(_) => ServiceKind::Gift,
-        Content::MessageGiveaway(_)
-        | Content::MessageGiveawayCreated(_)
-        | Content::MessageGiveawayCompleted(_)
-        | Content::MessageGiveawayWinners(_)
-        | Content::MessageGiveawayPrizeStars(_)
-        | Content::MessagePremiumGiftCode(_) => ServiceKind::Giveaway,
-        Content::MessagePaymentSuccessful(_)
-        | Content::MessagePaymentSuccessfulBot(_)
-        | Content::MessagePaymentRefunded(_) => ServiceKind::Payment,
-        _ => return None,
-    };
-    Some(kind)
-}
-
 fn audio_title(audio: &types::Audio) -> String {
     if audio.title.is_empty() {
         audio.file_name.clone()
@@ -232,7 +146,8 @@ fn contact_name(contact: &types::Contact) -> String {
 }
 
 /// Returns the text with each spoiler covered. `TDLib` counts offsets in UTF-16 units.
-fn visible_text(formatted: &types::FormattedText) -> String {
+#[must_use]
+pub fn visible_text(formatted: &types::FormattedText) -> String {
     let spoilers: Vec<_> = formatted
         .entities
         .iter()
@@ -259,6 +174,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
+    use crate::service::{ChatEvent, ExpiredMedia};
 
     fn summary(content: Value) -> Summary {
         message_summary(&serde_json::from_value(content).unwrap())
@@ -504,11 +420,11 @@ mod tests {
     fn service_messages_and_unsupported_content() {
         assert_eq!(
             summary(json!({ "@type": "messagePinMessage", "message_id": 1 })),
-            Summary::Service(ServiceKind::MessagePinned)
+            Summary::Service(ServiceKind::Chat(ChatEvent::MessagePinned))
         );
         assert_eq!(
             summary(json!({ "@type": "messageExpiredPhoto" })),
-            Summary::Service(ServiceKind::ExpiredMedia)
+            Summary::Service(ServiceKind::Expired(ExpiredMedia::PhotoExpired))
         );
         assert_eq!(
             summary(json!({ "@type": "messageUnsupported" })),

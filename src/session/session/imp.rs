@@ -23,7 +23,7 @@ use super::info_store::InfoStore;
 use crate::config;
 use crate::session::store::Store;
 use crate::session::texture_cache::TextureCache;
-use crate::session::{AuthorizationState, ChatStore, ConnectionState, TelegraphFile};
+use crate::session::{AuthorizationState, ChatStore, ConnectionState, HistoryStore, TelegraphFile};
 
 /// Directory of all accounts, below the data directory of the application.
 const ACCOUNTS_DIR: &str = "accounts";
@@ -58,6 +58,8 @@ pub struct Session {
     pub(super) info: InfoStore,
     /// Chats and chat lists of the account.
     pub(super) chats: ChatStore,
+    /// Open message histories.
+    pub(super) histories: HistoryStore,
     /// Files of the account.
     files: Store<TelegraphFile>,
     /// Decoded images of the files.
@@ -130,6 +132,7 @@ impl Session {
 
     /// Replaces the closed client. A closed `TDLib` client accepts no more requests.
     fn restart_client(&self) {
+        self.histories.clear();
         self.chats.clear();
         self.info.clear();
         self.files.clear();
@@ -180,6 +183,8 @@ impl Session {
 
     /// Applies one update on the main thread.
     pub(super) fn handle_update(&self, update: Update) {
+        // First: the chat store consumes some message updates for its counters.
+        self.histories.handle_update(&update);
         let Some(update) = self.info.handle_update(update) else {
             return;
         };

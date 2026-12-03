@@ -298,11 +298,17 @@ impl From<&types::Message> for MessagePreviewData {
             content: message_summary(&message.content),
             date: i64::from(message.date),
             is_outgoing: message.is_outgoing,
-            send_state: match &message.sending_state {
-                None => SendState::Sent,
-                Some(enums::MessageSendingState::Pending(_)) => SendState::Pending,
-                Some(enums::MessageSendingState::Failed(_)) => SendState::Failed,
-            },
+            send_state: SendState::from(message.sending_state.as_ref()),
+        }
+    }
+}
+
+impl From<Option<&enums::MessageSendingState>> for SendState {
+    fn from(state: Option<&enums::MessageSendingState>) -> Self {
+        match state {
+            None => Self::Sent,
+            Some(enums::MessageSendingState::Pending(_)) => Self::Pending,
+            Some(enums::MessageSendingState::Failed(_)) => Self::Failed,
         }
     }
 }

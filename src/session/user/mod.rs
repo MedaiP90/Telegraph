@@ -7,7 +7,7 @@ mod imp;
 use gettextrs::gettext;
 use gtk::glib;
 use gtk::subclass::prelude::*;
-use telegraph_core::{UserData, UserKind, UserStatus as StatusData};
+use telegraph_core::{PeerStatus, UserData, UserKind, UserStatus as StatusData, peer_status};
 
 use super::notify::notify_changed;
 
@@ -113,6 +113,12 @@ impl User {
         data.status = status;
         data.was_online = was_online;
         self.apply(data);
+    }
+
+    /// Returns the kind of status to show for the user.
+    pub fn peer_status(&self) -> PeerStatus {
+        let data = self.imp().data.borrow();
+        peer_status(data.id, data.kind, data.status, data.was_online)
     }
 
     /// Returns the name to show for the user. Empty if the user is not known.

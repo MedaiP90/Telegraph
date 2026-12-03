@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Private implementation of `TelegraphMessageRow`.
+
+use std::cell::RefCell;
+
+use adw::prelude::*;
+use adw::subclass::prelude::*;
+use gettextrs::gettext;
+use gtk::{CompositeTemplate, glib};
+
+use super::content::{AvatarSlot, RowContent, service_line};
+use super::side_layout::SideLayout;
+use crate::session::{Chat, Message, Session};
+use crate::ui::avatar::TelegraphAvatar;
+use crate::ui::date_separator::TelegraphDateSeparator;
+use crate::ui::message_bubble::TelegraphMessageBubble;
+use crate::ui::service_message_row::TelegraphServiceMessageRow;
+use crate::ui::sponsored_message_row::TelegraphSponsoredMessageRow;
+use crate::ui::unread_separator_row::TelegraphUnreadSeparatorRow;
+
+#[derive(Clone, Debug)]
+struct Binding {
+    session: Session,
+    chat: Chat,
+    message: Message,
+}
+
+#[derive(CompositeTemplate, Debug, Default, glib::Properties)]
+#[properties(wrapper_type = super::TelegraphMessageRow)]
+#[template(resource = "/io/github/MedaiP90/Telegraph/ui/message_row.ui")]
+pub struct TelegraphMessageRow {
+    #[template_child]
+    date_separator: TemplateChild<TelegraphDateSeparator>,
+    #[template_child]
+    unread_separator: TemplateChild<TelegraphUnreadSeparatorRow>,
+    #[template_child]
+    message_line: TemplateChild<gtk::Box>,
+    #[template_child]
+    service: TemplateChild<TelegraphServiceMessageRow>,
+    #[template_child]
+    avatar_column: TemplateChild<gtk::Box>,
+    #[template_child]
+    avatar: TemplateChild<TelegraphAvatar>,
+    #[template_child]
+    bubble: TemplateChild<TelegraphMessageBubble>,
+    #[template_child]
+    pub(super) message_area: TemplateChild<gtk::Box>,
+    #[template_child]
+    sponsored_slot: TemplateChild<adw::Bin>,
+    /// What a screen reader reads for the row.
+    #[property(get)]
+    accessible_text: RefCell<String>,
+    bound: RefCell<Option<Binding>>,
+    /// Handlers on the message, its chat, and its sender.
+    handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for TelegraphMessageRow {
+    const NAME: &'static str = "TelegraphMessageRow";
+    type Type = super::TelegraphMessageRow;
+    type ParentType = adw::Bin;
+
+    fn class_init(klass: &mut Self::Class) {
+        TelegraphAvatar::ensure_type();
+        TelegraphMessageBubble::ensure_type();
+        SideLayout::ensure_type();
+        TelegraphDateSeparator::ensure_type();
+        TelegraphUnreadSeparatorRow::ensure_type();
+        TelegraphServiceMessageRow::ensure_type();
+        klass.bind_template();
+        klass.install_action("message.reveal-spoilers", None, |row, _, _| {
+            row.imp().reveal_spoilers();
+        });
+        klass.install_action(
+            "message.set-quote-expanded",
+            Some(glib::VariantTy::new("(ub)").expect("the type string is valid")),
+            |row, _, parameter| {
+                if let Some((index, expanded)) = parameter.and_then(glib::Variant::get) {
+                    row.imp().set_quote_expanded(index, expanded);
+                }
+            },
+        );
+    }
+
+    fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
+        obj.init_template();
+    }
+}
+
+#[glib::derived_properties]
+impl ObjectImpl for TelegraphMessageRow {
+    fn dispose(&self) {
+        // The message lives longer than the widget.
+        self.unbind();
+    }
+}
+
+impl WidgetImpl for TelegraphMessageRow {}
+impl BinImpl for TelegraphMessageRow {}
+
+impl TelegraphMessageRow {
+    pub(super) fn bind(&self, session: &Session, chat: &Chat, message: &Message) {
+        self.unbind();
+        self.bound.replace(Some(Binding {
+            session: session.clone(),
+            chat: chat.clone(),
+            message: message.clone(),
+        }));
+        self.avatar.set_session(Some(session));
+        self.watch(chat, message);
+        self.refresh();
+    }
+
+    pub(super) fn unbind(&self) {
+        for (object, handler) in self.handlers.take() {
+            object.disconnect(handler);
+        }
+        // The avatar stops its watches too.
+        self.avatar.set_item(None::<glib::Object>);
+        self.bound.replace(None);
+    }
+
+    fn reveal_spoilers(&self) {
+        if let Some(message) = self.bound_message() {
+            message.set_spoilers_revealed(true);
+        }
+    }
+
+    fn set_quote_expanded(&self, index: u32, expanded: bool) {
+        let (Some(message), Some(bit)) = (self.bound_message(), 1_u64.checked_shl(index)) else {
+            return;
+        };
+        let others = message.expanded_quotes() & !bit;
+        message.set_expanded_quotes(if expanded { others | bit } else { others });
+    }
+
+    /// Returns a copy: the handlers of the message borrow the binding again.
+    pub(super) fn bound_message(&self) -> Option<Message> {
+        self.bound.borrow().as_ref().map(|b| b.message.clone())
+    }
+
+    fn watch(&self, chat: &Chat, message: &Message) {
+        let mut handlers = vec![
+            self.watch_object(message.upcast_ref(), None),
+            self.watch_object(chat.upcast_ref(), Some("last-read-outbox-id")),
+        ];
+        // The name and the color of the sender can change.
+        if let Some(sender) = message.sender() {
+            handlers.push(self.watch_object(&sender, None));
+        }
+        self.handlers.replace(handlers);
+    }
+
+    /// Shows the row again when the property (or any property) of the object changes.
+    fn watch_object(
+        &self,
+        object: &glib::Object,
+        property: Option<&str>,
+    ) -> (glib::Object, glib::SignalHandlerId) {
+        let row = self.obj().downgrade();
+        let handler = object.connect_notify_local(property, move |_, _| {
+            if let Some(row) = row.upgrade() {
+                row.imp().refresh();
+            }
+        });
+        (object.clone(), handler)
+    }
+
+    /// Shows the current values of the bound message.
+    fn refresh(&self) {
+        let Some(binding) = self.bound.borrow().clone() else {
+            return;
+        };
+        self.show_highlight(binding.message.is_highlighted());
+        let mut labels = self.show_separators(&binding.message);
+        let service = service_line(&binding.session, &binding.chat, &binding.message);
+        self.message_line.set_visible(service.is_none());
+        self.service.set_visible(service.is_some());
+        labels.push(match service {
+            Some(text) => self.show_service(text),
+            None => self.show_bubble(&binding),
+        });
+        labels.extend(self.show_sponsored(&binding));
+        self.accessible_text.replace(labels.join(", "));
+        self.obj().notify_accessible_text();
+    }
+
+    /// Shows the sponsored message below the row, if there is one. Returns what a
+    /// screen reader reads for it.
+    fn show_sponsored(&self, binding: &Binding) -> Option<String> {
+        let sponsored = binding.message.sponsored();
+        self.sponsored_slot.set_visible(sponsored.is_some());
+        let sponsored = sponsored?;
+        let row = self
+            .sponsored_slot
+            .child()
+            .and_downcast::<TelegraphSponsoredMessageRow>()
+            .unwrap_or_else(|| {
+                let row: TelegraphSponsoredMessageRow = glib::Object::new();
+                self.sponsored_slot.set_child(Some(&row));
+                row
+            });
+        Some(row.show(&binding.session, binding.chat.id(), &sponsored.0))
+    }
+
+    /// Returns the ID and the text widget of the shown sponsored message.
+    pub(super) fn sponsored_text(&self) -> Option<(i64, gtk::Widget)> {
+        if !self.sponsored_slot.is_visible() {
+            return None;
+        }
+        self.sponsored_slot
+            .child()
+            .and_downcast::<TelegraphSponsoredMessageRow>()?
+            .text_area()
+    }
+
+    /// Marks the target of a jump.
+    fn show_highlight(&self, is_highlighted: bool) {
+        for widget in [
+            self.bubble.upcast_ref::<gtk::Widget>(),
+            self.service.upcast_ref(),
+        ] {
+            if is_highlighted {
+                widget.add_css_class("highlighted");
+            } else {
+                widget.remove_css_class("highlighted");
+            }
+        }
+    }
+
+    /// Returns the texts of the visible separators.
+    fn show_separators(&self, message: &Message) -> Vec<String> {
+        let mut labels = Vec::new();
+        self.date_separator.set_visible(message.starts_day());
+        if message.starts_day() {
+            labels.push(self.date_separator.set_date(message.date()));
+        }
+        self.unread_separator.set_visible(message.starts_unread());
+        if message.starts_unread() {
+            labels.push(gettext("Unread Messages"));
+        }
+        labels
+    }
+
+    /// Returns what a screen reader reads for the service message.
+    fn show_service(&self, text: String) -> String {
+        self.service.set_text(&text);
+        // The widget can come from a message with an avatar.
+        self.avatar.set_item(None::<glib::Object>);
+        self.obj().add_css_class("starts-group");
+        text
+    }
+
+    /// Returns what a screen reader reads for the message.
+    fn show_bubble(&self, binding: &Binding) -> String {
+        let session = &binding.session;
+        let content = RowContent::of(&binding.chat, &binding.message, session.my_id(), &|id| {
+            session.peer(id)
+        });
+        self.show_avatar(content.avatar, &binding.message);
+        self.show_side(&content);
+        self.bubble.show_content(&content.bubble);
+        let label = content.accessible_label();
+        self.bubble
+            .update_property(&[gtk::accessible::Property::Label(&label)]);
+        label
+    }
+
+    fn show_avatar(&self, slot: AvatarSlot, message: &Message) {
+        self.avatar_column.set_visible(slot != AvatarSlot::None);
+        let is_shown = slot == AvatarSlot::Avatar;
+        self.avatar.set_visible(is_shown);
+        self.avatar.set_item(message.sender().filter(|_| is_shown));
+    }
+
+    /// The side layout of the bubble reads its `halign`.
+    fn show_side(&self, content: &RowContent) {
+        self.bubble.set_halign(if content.bubble.is_outgoing {
+            gtk::Align::End
+        } else {
+            gtk::Align::Start
+        });
+        // A new group has more space above it.
+        if content.bubble.group.starts_group() {
+            self.obj().add_css_class("starts-group");
+        } else {
+            self.obj().remove_css_class("starts-group");
+        }
+    }
+}

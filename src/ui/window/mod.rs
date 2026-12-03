@@ -4,6 +4,8 @@
 
 mod imp;
 
+use std::time::Duration;
+
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
@@ -15,13 +17,20 @@ use crate::ui::proxy_dialog::TelegraphProxyDialog;
 use crate::ui::request::run_on_runtime;
 
 /// Actions that need a logged in account. Only the development profile has the debug action.
-const ACCOUNT_ACTIONS: [&str; 5] = [
+const ACCOUNT_ACTIONS: [&str; 8] = [
     "log-out",
     "next-chat",
     "previous-chat",
     "show-folder",
+    "open-username",
+    "open-user",
+    "open-chat",
     "debug-check-chat-list",
 ];
+
+/// How long and how often to wait for a chat that `TDLib` announces.
+const CHAT_WAIT: Duration = Duration::from_millis(100);
+const CHAT_WAIT_TRIES: u32 = 10;
 
 /// Response IDs of the log out dialog.
 const CANCEL_RESPONSE: &str = "cancel";
@@ -111,6 +120,64 @@ impl TelegraphWindow {
                     error.add_response(CANCEL_RESPONSE, &gettext("_Close"));
                     error.present(Some(&window));
                 }
+            }
+        ));
+    }
+
+    /// Opens the chat that has the public username.
+    fn open_username(&self, username: String) {
+        let Some(session) = self.imp().login_view.session() else {
+            return;
+        };
+        let client = session.client();
+        self.open_found_chat(
+            session,
+            async move { client.search_public_chat(username).await },
+        );
+    }
+
+    /// Opens the private chat with the user.
+    fn open_user(&self, user_id: i64) {
+        let Some(session) = self.imp().login_view.session() else {
+            return;
+        };
+        let client = session.client();
+        self.open_found_chat(
+            session,
+            async move { client.create_private_chat(user_id).await },
+        );
+    }
+
+    /// Opens the chat with the identifier.
+    fn open_chat_by_id(&self, chat_id: i64) {
+        if let Some(session) = self.imp().login_view.session() {
+            self.open_found_chat(session, std::future::ready(Ok(chat_id)));
+        }
+    }
+
+    /// Selects the chat of the identifier that the request returns.
+    fn open_found_chat(
+        &self,
+        session: Session,
+        request: impl Future<Output = telegraph_core::Result<i64>> + Send + 'static,
+    ) {
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            async move {
+                let main_view = &window.imp().main_view;
+                let chat_id = match run_on_runtime(request).await {
+                    Ok(chat_id) => chat_id,
+                    Err(failure) => return main_view.show_toast(&failure.message),
+                };
+                // The update that adds the chat can arrive after the answer.
+                for _ in 0..CHAT_WAIT_TRIES {
+                    if let Some(chat) = session.chat(chat_id) {
+                        return main_view.open_chat(&chat);
+                    }
+                    glib::timeout_future(CHAT_WAIT).await;
+                }
+                tracing::warn!("a requested chat did not arrive");
             }
         ));
     }

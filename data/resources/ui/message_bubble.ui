@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphMessageBubble" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="spacing">2</property>
+    <child>
+      <object class="GtkLabel" id="sender_label">
+        <property name="visible">false</property>
+        <property name="ellipsize">end</property>
+        <property name="xalign">0</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="forward_label">
+        <property name="visible">false</property>
+        <property name="wrap">true</property>
+        <property name="wrap-mode">word-char</property>
+        <property name="max-width-chars">30</property>
+        <property name="xalign">0</property>
+        <signal name="activate-link" handler="on_forward_link" swapped="true"/>
+        <style>
+          <class name="caption"/>
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="TelegraphReplyPreview" id="reply_preview">
+        <property name="visible">false</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="layout-manager">
+          <object class="TelegraphTrailingLayout"/>
+        </property>
+        <child>
+          <object class="TelegraphFormattedText" id="text"/>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="spacing">4</property>
+            <style>
+              <class name="message-metadata"/>
+              <class name="caption"/>
+              <class name="numeric"/>
+              <class name="dim-label"/>
+            </style>
+            <child>
+              <object class="GtkLabel" id="edited_label">
+                <property name="visible">false</property>
+                <property name="label" translatable="yes">edited</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="signature_label">
+                <property name="visible">false</property>
+                <property name="ellipsize">end</property>
+                <property name="max-width-chars">20</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="views_box">
+                <property name="visible">false</property>
+                <property name="spacing">2</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">view-reveal-symbolic</property>
+                    <property name="pixel-size">12</property>
+                    <property name="accessible-role">presentation</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="views_label"/>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="time_label"/>
+            </child>
+            <child>
+              <object class="GtkImage" id="delivery_icon">
+                <property name="visible">false</property>
+                <property name="pixel-size">12</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

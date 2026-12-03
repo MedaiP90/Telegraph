@@ -39,6 +39,32 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.3.0-alpha.1" date="2026-12-03" type="development">
+      <description>
+        <p>Development build that shows the message history. You cannot send messages yet, so keep an official Telegram app.</p>
+        <ul>
+          <li>Select a chat to see its name, picture, and live status.</li>
+          <li>Read messages as bubbles with the sender, the time, and the read status.</li>
+          <li>Select and copy the text of a message.</li>
+          <li>Messages show their formatting, such as bold text, code blocks, and quotes.</li>
+          <li>Open links, email addresses, phone numbers, and mentions. The application asks first if a link hides its address.</li>
+          <li>Spoilers stay blurred until you select them.</li>
+          <li>Replies show the answered message. Select it to go to the original.</li>
+          <li>Forwarded messages show who wrote them first.</li>
+          <li>Each day starts with its date, and a bar marks the first unread message.</li>
+          <li>Events, such as a new member or a pinned message, show as a short sentence.</li>
+          <li>Older and newer messages load as you scroll.</li>
+          <li>Messages that did not load offline load when the connection returns.</li>
+          <li>A chat with unread messages opens at the first one.</li>
+          <li>Messages, mentions, and reactions that you see in the active window are marked as read.</li>
+          <li>A button with the unread count takes you to the newest message. You can also press Ctrl+End.</li>
+          <li>The view stays at the bottom for new messages, and does not move while you read older ones.</li>
+          <li>After a jump to a message, the message is highlighted.</li>
+          <li>Photos and other content show as a short description for now.</li>
+          <li>Channels show the official Telegram ads below their newest message. You can open them, read about them, and report them.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0-alpha.1" date="2026-12-03" type="development">
       <description>
         <p>Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app.</p>

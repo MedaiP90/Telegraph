@@ -73,6 +73,34 @@ impl ObjectImpl for TelegraphWindow {
                 }
             })
             .build();
+        let open_username = gio::ActionEntry::builder("open-username")
+            .parameter_type(Some(glib::VariantTy::STRING))
+            .activate(|window: &super::TelegraphWindow, _, parameter| {
+                if let Some(name) = parameter.and_then(glib::Variant::get::<String>) {
+                    window.open_username(name);
+                }
+            })
+            .build();
+        let open_user = gio::ActionEntry::builder("open-user")
+            .parameter_type(Some(glib::VariantTy::INT64))
+            .activate(|window: &super::TelegraphWindow, _, parameter| {
+                if let Some(user_id) = parameter.and_then(glib::Variant::get::<i64>) {
+                    window.open_user(user_id);
+                }
+            })
+            .build();
+        let open_chat = gio::ActionEntry::builder("open-chat")
+            .parameter_type(Some(glib::VariantTy::INT64))
+            .activate(|window: &super::TelegraphWindow, _, parameter| {
+                if let Some(chat_id) = parameter.and_then(glib::Variant::get::<i64>) {
+                    window.open_chat_by_id(chat_id);
+                }
+            })
+            .build();
+        // The chat header and menu use it. The chat info view enables it later.
+        let show_chat_info = gio::SimpleAction::new("show-chat-info", None);
+        show_chat_info.set_enabled(false);
+        window.add_action(&show_chat_info);
         window.add_action_entries([
             close,
             proxy_settings,
@@ -80,6 +108,9 @@ impl ObjectImpl for TelegraphWindow {
             next_chat,
             previous_chat,
             show_folder,
+            open_username,
+            open_user,
+            open_chat,
         ]);
         if config::PROFILE == "development" {
             window.add_css_class("devel");

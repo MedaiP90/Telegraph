@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphMessageRow" parent="AdwBin">
+    <property name="child">
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="TelegraphDateSeparator" id="date_separator">
+            <property name="visible">false</property>
+          </object>
+        </child>
+        <child>
+          <object class="TelegraphUnreadSeparatorRow" id="unread_separator">
+            <property name="visible">false</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="message_area">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkBox" id="message_line">
+                <property name="spacing">8</property>
+                <child>
+                  <!-- It keeps its width while the avatar is hidden. -->
+                  <object class="GtkBox" id="avatar_column">
+                    <property name="visible">false</property>
+                    <property name="width-request">32</property>
+                    <child>
+                      <object class="TelegraphAvatar" id="avatar">
+                        <property name="size">32</property>
+                        <property name="valign">end</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="hexpand">true</property>
+                    <property name="layout-manager">
+                      <object class="TelegraphSideLayout"/>
+                    </property>
+                    <child>
+                      <object class="TelegraphMessageBubble" id="bubble"/>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="TelegraphServiceMessageRow" id="service">
+                <property name="visible">false</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <!-- The row creates the sponsored message only when it needs one. -->
+          <object class="AdwBin" id="sponsored_slot">
+            <property name="visible">false</property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

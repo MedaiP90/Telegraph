@@ -5,10 +5,11 @@
 use gettextrs::{gettext, ngettext};
 use gtk::glib;
 use gtk::prelude::*;
-use telegraph_core::{ChatListId, MessagePreviewData, MessageSender, SendState, Summary};
+use telegraph_core::{ChatListId, MessagePreviewData, MessageSender, Summary};
 
 use super::time::message_time;
 use crate::session::{Chat, ChatType, SecretChat, Session, Supergroup, User, summary_text};
+use crate::ui::delivery::Delivery;
 
 /// Larger counts show as "999+".
 const MAX_SHOWN_COUNT: i32 = 999;
@@ -16,11 +17,11 @@ const MAX_SHOWN_COUNT: i32 = 999;
 /// Warning and quality marks next to the title.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[expect(clippy::struct_excessive_bools, reason = "independent marks")]
-pub(super) struct Marks {
-    pub(super) verified: bool,
-    pub(super) premium: bool,
-    pub(super) scam: bool,
-    pub(super) fake: bool,
+pub struct Marks {
+    pub verified: bool,
+    pub premium: bool,
+    pub scam: bool,
+    pub fake: bool,
 }
 
 /// Text before the preview.
@@ -29,15 +30,6 @@ pub(super) enum Prefix {
     Draft,
     /// Name of the sender in a group.
     Sender(String),
-}
-
-/// State of an outgoing last message.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Delivery {
-    Pending,
-    Failed,
-    Sent,
-    Read,
 }
 
 /// All the values of one row.
@@ -82,11 +74,11 @@ impl RowContent {
             .get(&list)
             .is_some_and(|place| place.is_pinned);
         Self {
-            title: title(chat, is_saved_messages),
+            title: chat_title(chat, is_saved_messages),
             marks: if is_saved_messages {
                 Marks::default()
             } else {
-                marks(chat, session)
+                chat_marks(chat, session)
             },
             muted: chat.is_muted(),
             time: message
@@ -156,7 +148,8 @@ impl Prefix {
     }
 }
 
-fn title(chat: &Chat, is_saved_messages: bool) -> String {
+/// Returns the name to show for the chat.
+pub fn chat_title(chat: &Chat, is_saved_messages: bool) -> String {
     if is_saved_messages {
         return gettext("Saved Messages");
     }
@@ -169,7 +162,7 @@ fn title(chat: &Chat, is_saved_messages: bool) -> String {
 }
 
 /// Returns the user of a private or secret chat.
-fn peer(chat: &Chat, session: &Session) -> Option<User> {
+pub fn peer_user(chat: &Chat, session: &Session) -> Option<User> {
     let related = chat.related_object();
     related.downcast_ref::<User>().cloned().or_else(|| {
         let secret = related.downcast_ref::<SecretChat>()?;
@@ -184,7 +177,7 @@ pub(super) type Source = (glib::Object, &'static [&'static str]);
 ///
 /// The sender changes with the last message.
 pub(super) fn sources(chat: &Chat, session: &Session) -> Vec<Source> {
-    let marks_owner = peer(chat, session).map_or_else(|| chat.related_object(), Cast::upcast);
+    let marks_owner = peer_user(chat, session).map_or_else(|| chat.related_object(), Cast::upcast);
     let marks: Source = (
         marks_owner,
         &["is-verified", "is-premium", "is-scam", "is-fake"],
@@ -201,8 +194,9 @@ pub(super) fn sources(chat: &Chat, session: &Session) -> Vec<Source> {
     std::iter::once(marks).chain(sender).collect()
 }
 
-fn marks(chat: &Chat, session: &Session) -> Marks {
-    if let Some(user) = peer(chat, session) {
+/// Returns the marks of the user or group of the chat.
+pub fn chat_marks(chat: &Chat, session: &Session) -> Marks {
+    if let Some(user) = peer_user(chat, session) {
         Marks {
             verified: user.is_verified(),
             premium: user.is_premium(),
@@ -261,12 +255,9 @@ fn preview(draft: &str, message: Option<&MessagePreviewData>) -> String {
 }
 
 fn delivery(message: &MessagePreviewData, last_read_outbox_id: i64) -> Option<Delivery> {
-    message.is_outgoing.then_some(match message.send_state {
-        SendState::Pending => Delivery::Pending,
-        SendState::Failed => Delivery::Failed,
-        SendState::Sent if message.id <= last_read_outbox_id => Delivery::Read,
-        SendState::Sent => Delivery::Sent,
-    })
+    message
+        .is_outgoing
+        .then(|| Delivery::of(message.send_state, message.id, last_read_outbox_id))
 }
 
 /// Returns the text of an unread badge. `None`: there is no badge.
@@ -282,6 +273,8 @@ pub fn unread_badge(count: i32, is_marked_as_unread: bool) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use telegraph_core::SendState;
+
     use super::*;
 
     fn outgoing(id: i64, send_state: SendState) -> MessagePreviewData {
@@ -312,18 +305,10 @@ mod tests {
     }
 
     #[test]
-    fn delivery_compares_with_the_read_position() {
+    fn only_an_outgoing_message_has_a_delivery_state() {
         assert_eq!(
             delivery(&outgoing(5, SendState::Sent), 5),
             Some(Delivery::Read)
-        );
-        assert_eq!(
-            delivery(&outgoing(6, SendState::Sent), 5),
-            Some(Delivery::Sent)
-        );
-        assert_eq!(
-            delivery(&outgoing(5, SendState::Pending), 5),
-            Some(Delivery::Pending)
         );
         assert_eq!(delivery(&MessagePreviewData::default(), 5), None);
     }

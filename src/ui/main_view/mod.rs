@@ -7,7 +7,7 @@ mod imp;
 use adw::subclass::prelude::*;
 use gtk::glib;
 
-use crate::session::Session;
+use crate::session::{Chat, Session};
 pub use crate::ui::sidebar::Step;
 
 glib::wrapper! {
@@ -31,6 +31,16 @@ impl TelegraphMainView {
     /// Shows the chat folder at the position of the switcher. The first position is 0.
     pub fn show_folder_at(&self, position: u32) {
         self.imp().sidebar.show_folder_at(position);
+    }
+
+    /// Selects the chat and shows it.
+    pub fn open_chat(&self, chat: &Chat) {
+        self.imp().sidebar.set_active_chat(Some(chat));
+    }
+
+    /// Shows a short message over the chat.
+    pub fn show_toast(&self, message: &str) {
+        self.imp().chat_page.show_toast(message);
     }
 
     /// Forgets the selected chat, for example after a log out.

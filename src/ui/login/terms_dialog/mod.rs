@@ -7,7 +7,7 @@ mod imp;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::glib;
-use telegraph_core::{TermsOfService, pango_markup};
+use telegraph_core::{TermsOfService, to_blocks};
 
 glib::wrapper! {
     /// Dialog that shows the terms. It can also ask the user to agree.
@@ -22,8 +22,8 @@ impl TelegraphTermsDialog {
         let dialog: Self = glib::Object::new();
         dialog
             .imp()
-            .text_label
-            .set_markup(&pango_markup(&terms.text));
+            .text
+            .set_blocks(&to_blocks(&terms.text), false, 0);
         dialog
     }
 

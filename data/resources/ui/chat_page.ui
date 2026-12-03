@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <!-- Actions that no window has yet show as disabled items. -->
+  <menu id="chat_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Chat _Info</attribute>
+        <attribute name="action">win.show-chat-info</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Search Messages</attribute>
+        <attribute name="action">win.search-messages</attribute>
+      </item>
+    </section>
+  </menu>
+  <template class="TelegraphChatPage" parent="AdwBin">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar" id="header_bar">
+            <property name="show-title">false</property>
+            <property name="title-widget">
+              <object class="TelegraphChatHeader" id="header"/>
+            </property>
+            <child type="end">
+              <object class="GtkMenuButton" id="menu_button">
+                <property name="visible">false</property>
+                <property name="icon-name">view-more-symbolic</property>
+                <property name="menu-model">chat_menu</property>
+                <property name="tooltip-text" translatable="yes">Chat Menu</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="GtkStack" id="stack">
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">empty</property>
+                    <property name="child">
+                      <object class="AdwStatusPage">
+                        <property name="icon-name">chat-message-new-symbolic</property>
+                        <property name="title" translatable="yes">No Chat Selected</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">history</property>
+                    <property name="child">
+                      <object class="TelegraphHistoryView" id="history_view"/>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

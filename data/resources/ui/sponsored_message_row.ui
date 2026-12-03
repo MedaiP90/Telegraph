@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <menu id="menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">About This Ad</attribute>
+        <attribute name="action">sponsored.about</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Report Ad</attribute>
+        <attribute name="action">sponsored.report</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Hide Ads</attribute>
+        <attribute name="action">sponsored.hide</attribute>
+      </item>
+    </section>
+  </menu>
+  <template class="TelegraphSponsoredMessageRow" parent="AdwBin">
+    <property name="child">
+      <object class="GtkBox">
+        <property name="margin-top">8</property>
+        <property name="layout-manager">
+          <object class="TelegraphSideLayout"/>
+        </property>
+        <child>
+          <object class="GtkBox" id="bubble">
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <property name="halign">start</property>
+            <property name="accessible-role">group</property>
+            <style>
+              <class name="message-bubble"/>
+              <class name="incoming"/>
+              <class name="single"/>
+            </style>
+            <child>
+              <!-- The view of the ad counts when all of this box is on screen. -->
+              <object class="GtkBox" id="content_box">
+                <property name="orientation">vertical</property>
+                <property name="spacing">4</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">8</property>
+                    <child>
+                      <object class="GtkLabel" id="kind_label">
+                        <property name="hexpand">true</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">true</property>
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuButton">
+                        <property name="icon-name">view-more-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Ad Options</property>
+                        <property name="menu-model">menu</property>
+                        <property name="width-request">44</property>
+                        <property name="height-request">44</property>
+                        <style>
+                          <class name="flat"/>
+                          <class name="circular"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">8</property>
+                    <child>
+                      <object class="TelegraphAvatar" id="photo">
+                        <property name="size">32</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="title_label">
+                        <property name="xalign">0</property>
+                        <property name="wrap">true</property>
+                        <property name="wrap-mode">word-char</property>
+                        <property name="max-width-chars">30</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="media_label">
+                    <property name="xalign">0</property>
+                    <property name="wrap">true</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="TelegraphFormattedText" id="text"/>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="button">
+                <property name="action-name">sponsored.open</property>
+                <property name="height-request">44</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

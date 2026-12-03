@@ -45,6 +45,12 @@ impl InfoStore {
             }
             Update::BasicGroup(change) => self.apply_basic_group(change.basic_group.into()),
             Update::Supergroup(change) => self.apply_supergroup(change.supergroup.into()),
+            // A basic group has its member count in `updateBasicGroup`.
+            Update::SupergroupFullInfo(change) => {
+                if let Some(group) = self.supergroups.get(change.supergroup_id) {
+                    group.set_member_count(change.supergroup_full_info.member_count);
+                }
+            }
             Update::SecretChat(change) => self.apply_secret_chat(change.secret_chat.into()),
             Update::Option(option) if option.name == MY_ID_OPTION => {
                 self.my_id.set(integer_value(&option.value));

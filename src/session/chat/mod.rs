@@ -110,6 +110,11 @@ impl Chat {
         notify_changed(self, &unread_changes(&old, &new));
     }
 
+    /// Returns the kind of the chat with the ID of its user or group.
+    pub fn kind(&self) -> ChatKind {
+        self.imp().data.borrow().kind
+    }
+
     /// Returns the notification scope that gives the default settings of the chat.
     pub fn notification_scope(&self) -> NotificationScope {
         self.imp().data.borrow().kind.notification_scope()
