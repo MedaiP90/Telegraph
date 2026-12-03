@@ -1,6 +1,7 @@
 # History list spike (task M3-01)
 
-Date: 2026-12-03. Decision: **open** (will be D-024 in `docs/plans/decisions.md`).
+Date: 2026-12-03. Decision: **accepted** as recommended, with the date separator inside the message
+row (D-024 in `docs/plans/decisions.md`).
 
 ## Recommendation
 
