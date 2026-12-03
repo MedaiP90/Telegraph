@@ -180,14 +180,14 @@ impl ChatStore {
             tracing::warn!("update of an unknown chat");
             return;
         };
-        let old_positions = chat.positions();
+        let old_positions = chat.positions().0;
         chat.change(edit);
         self.update_lists(&chat, &old_positions);
     }
 
     /// Moves the chat in each list where its position is not the same as before.
     fn update_lists(&self, chat: &Chat, old: &HashMap<ChatListId, ChatPosition>) {
-        let new = chat.positions();
+        let new = chat.positions().0;
         let lists: HashSet<ChatListId> = old.keys().chain(new.keys()).copied().collect();
         for id in lists {
             if old.get(&id) != new.get(&id) {

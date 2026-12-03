@@ -43,7 +43,8 @@
       <description>
         <p>Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app.</p>
         <ul>
-          <li>After the login, a sidebar shows the titles of your first chats.</li>
+          <li>After the login, a sidebar shows your first chats with their picture, last message or draft, and time.</li>
+          <li>Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats.</li>
           <li>On a narrow window, the application shows the chat list or the chat, with a button to go back.</li>
           <li>Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat.</li>
         </ul>

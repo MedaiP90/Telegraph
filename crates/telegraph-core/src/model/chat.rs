@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use tdlib_rs::{enums, types};
 
 use super::chat_list::{ChatListId, ChatPosition};
+use crate::summary::{Summary, message_summary};
 
 /// The data of one chat. IDs that are 0 mean "none".
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -129,9 +130,8 @@ pub struct MessagePreviewData {
     pub id: i64,
     /// Who sent the message.
     pub sender: MessageSender,
-    /// Message text or caption. Empty for content without text.
-    // ponytail: M2-05 replaces this with a summary for each content type.
-    pub text: String,
+    /// What the message contains.
+    pub content: Summary,
     /// Time of the message as a Unix timestamp.
     pub date: i64,
     /// The account sent the message.
@@ -289,7 +289,7 @@ impl From<&types::Message> for MessagePreviewData {
                 enums::MessageSender::User(user) => MessageSender::User(user.user_id),
                 enums::MessageSender::Chat(chat) => MessageSender::Chat(chat.chat_id),
             },
-            text: content_text(&message.content).to_owned(),
+            content: message_summary(&message.content),
             date: i64::from(message.date),
             is_outgoing: message.is_outgoing,
             send_state: match &message.sending_state {
@@ -328,21 +328,6 @@ pub fn draft_text(draft: Option<&types::DraftMessage>) -> String {
     match draft.map(|draft| &draft.input_message_text) {
         Some(enums::InputMessageContent::InputMessageText(input)) => input.text.text.clone(),
         _ => String::new(),
-    }
-}
-
-fn content_text(content: &enums::MessageContent) -> &str {
-    use enums::MessageContent as Content;
-
-    match content {
-        Content::MessageText(message) => &message.text.text,
-        Content::MessageAnimation(message) => &message.caption.text,
-        Content::MessageAudio(message) => &message.caption.text,
-        Content::MessageDocument(message) => &message.caption.text,
-        Content::MessagePhoto(message) => &message.caption.text,
-        Content::MessageVideo(message) => &message.caption.text,
-        Content::MessageVoiceNote(message) => &message.caption.text,
-        _ => "",
     }
 }
 

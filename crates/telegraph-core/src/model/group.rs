@@ -49,6 +49,10 @@ pub struct BasicGroupData {
 
 /// The data of one supergroup or channel.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent flags of the TDLib supergroup"
+)]
 pub struct SupergroupData {
     /// Supergroup identifier.
     pub id: i64,
@@ -58,6 +62,10 @@ pub struct SupergroupData {
     pub is_channel: bool,
     /// Telegram verified it.
     pub is_verified: bool,
+    /// Many users reported it as a scam.
+    pub is_scam: bool,
+    /// Many users reported it as a fake.
+    pub is_fake: bool,
     /// Number of members. 0 if unknown.
     pub member_count: i32,
     /// Status of the current user.
@@ -116,13 +124,14 @@ impl From<types::BasicGroup> for BasicGroupData {
 
 impl From<types::Supergroup> for SupergroupData {
     fn from(group: types::Supergroup) -> Self {
+        let verification = group.verification_status.unwrap_or_default();
         Self {
             id: group.id,
             usernames: active_usernames(group.usernames),
             is_channel: group.is_channel,
-            is_verified: group
-                .verification_status
-                .is_some_and(|status| status.is_verified),
+            is_verified: verification.is_verified,
+            is_scam: verification.is_scam,
+            is_fake: verification.is_fake,
             member_count: group.member_count,
             status: MemberStatus::from(&group.status),
             is_forum: group.is_forum,

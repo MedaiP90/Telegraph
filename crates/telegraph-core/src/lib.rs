@@ -17,6 +17,8 @@ pub mod parameters;
 pub mod proxy;
 pub mod qr;
 pub mod runtime;
+pub mod summary;
+pub mod time_format;
 
 mod auth;
 mod router;
@@ -48,6 +50,8 @@ pub use parameters::TdlibParameters;
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
+pub use summary::{CallKind, ServiceKind, Summary, message_summary};
+pub use time_format::{LocalInstant, TimeStyle, time_style};
 
 /// `TDLib` types that the application needs. The application crate does not depend on `tdlib-rs`.
 pub mod tdlib {

@@ -7,6 +7,7 @@ pub mod preferences_dialog;
 pub mod window;
 
 mod avatar;
+mod chat_row;
 mod connection_banner;
 mod main_view;
 mod page_session;

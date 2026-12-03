@@ -20,6 +20,11 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | scan | scannen |
 | sign up | registrieren |
 | Terms of Service | Nutzungsbedingungen |
+| draft | Entwurf |
+| mention | Erwähnung |
+| muted | stummgeschaltet |
+| pinned | angeheftet |
+| Saved Messages | Gespeicherte Nachrichten |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

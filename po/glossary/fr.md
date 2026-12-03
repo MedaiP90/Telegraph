@@ -20,6 +20,11 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | scan | scanner |
 | sign up | s’inscrire |
 | Terms of Service | conditions d’utilisation |
+| draft | brouillon |
+| mention | mention |
+| muted | en sourdine |
+| pinned | épinglé |
+| Saved Messages | Messages enregistrés |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

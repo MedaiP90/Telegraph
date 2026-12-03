@@ -20,6 +20,11 @@ Form of address: informal "tú" (D-025). Never use "usted".
 | scan | escanear |
 | sign up | registrarse |
 | Terms of Service | Condiciones del servicio |
+| draft | borrador |
+| mention | mención |
+| muted | silenciado |
+| pinned | fijado |
+| Saved Messages | Mensajes guardados |
 
 ## GNOME desktop terms (follow the GNOME translation team)
 

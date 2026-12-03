@@ -1,3 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 /* Application styles. Use libadwaita colors and style classes only. */
+
+.chat-row {
+  padding: 6px 0;
+}
+
+.chat-badge {
+  min-width: 1.4em;
+  min-height: 1.4em;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-weight: bold;
+  font-size: smaller;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+
+.chat-badge.muted {
+  background-color: color-mix(in srgb, var(--sidebar-fg-color) 20%, transparent);
+  color: var(--sidebar-fg-color);
+}

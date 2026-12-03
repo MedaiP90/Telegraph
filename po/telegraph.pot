@@ -85,91 +85,127 @@ msgid "Development build with the first view of your chats. You cannot read or s
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:46
-msgid "After the login, a sidebar shows the titles of your first chats."
+msgid "After the login, a sidebar shows your first chats with their picture, last message or draft, and time."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:47
-msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
+msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
 msgstr ""
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:48
+msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
+msgstr ""
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:49
 msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
 msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "The application opens a window with the login steps."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "The window size and the maximized state are saved."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
 msgid "The main menu has the About dialog and Quit."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
 msgid "The application is available in German, Spanish, French, and Italian."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
 msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
 msgid "You can log in with a phone number, a login code, and a password."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
 msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
 msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
 msgid "You can log out from the main menu."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
 msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
 msgstr ""
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
 msgid "Each release includes the source code and SHA-256 checksums of all files."
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:38
+msgid "Verified"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:47
+msgid "Telegram Premium"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:55
+msgid "SCAM"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:64
+msgid "FAKE"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:74
+msgid "Muted"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:121
+msgid "Mention"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:131
+msgid "New reaction"
+msgstr ""
+
+#: data/resources/ui/chat_row.ui:148
+msgid "Pinned"
 msgstr ""
 
 #: data/resources/ui/login/code_page.ui:33
@@ -322,11 +358,11 @@ msgstr ""
 msgid "_Agree"
 msgstr ""
 
-#: data/resources/ui/main_view.ui:27
+#: data/resources/ui/main_view.ui:28
 msgid "Chat"
 msgstr ""
 
-#: data/resources/ui/main_view.ui:38
+#: data/resources/ui/main_view.ui:39
 msgid "No Chat Selected"
 msgstr ""
 
@@ -486,8 +522,228 @@ msgid_plural "Too many attempts. Try again in {count} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/session/user/mod.rs:122
+#: src/session/i18n_summary.rs:12
+msgid "Photo"
+msgstr ""
+
+#: src/session/i18n_summary.rs:13
+msgid "Video"
+msgstr ""
+
+#: src/session/i18n_summary.rs:14
+msgid "Voice message"
+msgstr ""
+
+#: src/session/i18n_summary.rs:15
+msgid "Video message"
+msgstr ""
+
+#: src/session/i18n_summary.rs:16
+msgid "Sticker"
+msgstr ""
+
+#. Translators: an animated picture without sound.
+#: src/session/i18n_summary.rs:18
+msgid "GIF"
+msgstr ""
+
+#: src/session/i18n_summary.rs:19
+msgid "File"
+msgstr ""
+
+#: src/session/i18n_summary.rs:20
+msgid "Audio"
+msgstr ""
+
+#: src/session/i18n_summary.rs:21
+msgid "Location"
+msgstr ""
+
+#: src/session/i18n_summary.rs:22
+msgid "Contact"
+msgstr ""
+
+#: src/session/i18n_summary.rs:23
+msgid "Poll"
+msgstr ""
+
+#: src/session/i18n_summary.rs:25
+msgid "Game"
+msgstr ""
+
+#: src/session/i18n_summary.rs:26
+msgid "Invoice"
+msgstr ""
+
+#: src/session/i18n_summary.rs:29
+msgid "Unsupported message"
+msgstr ""
+
+#. Translators: {kind} is a content type, such as "Photo". {detail} is its caption or name.
+#: src/session/i18n_summary.rs:39
+msgid "{kind}, {detail}"
+msgstr ""
+
+#: src/session/i18n_summary.rs:54
+msgid "Voice call"
+msgstr ""
+
+#: src/session/i18n_summary.rs:55
+msgid "Video call"
+msgstr ""
+
+#: src/session/i18n_summary.rs:56
+msgid "Cancelled call"
+msgstr ""
+
+#: src/session/i18n_summary.rs:57
+msgid "Missed call"
+msgstr ""
+
+#: src/session/i18n_summary.rs:58
+msgid "Missed video call"
+msgstr ""
+
+#: src/session/i18n_summary.rs:64
+msgid "Group created"
+msgstr ""
+
+#: src/session/i18n_summary.rs:65
+msgid "Name changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:66
+msgid "Picture changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:67
+msgid "Picture removed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:68
+msgid "Members added"
+msgstr ""
+
+#: src/session/i18n_summary.rs:69
+msgid "Member removed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:70
+msgid "New member joined"
+msgstr ""
+
+#: src/session/i18n_summary.rs:71
+msgid "Owner changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:72
+msgid "Group upgraded"
+msgstr ""
+
+#: src/session/i18n_summary.rs:73
+msgid "Message pinned"
+msgstr ""
+
+#: src/session/i18n_summary.rs:74
+msgid "Screenshot taken"
+msgstr ""
+
+#: src/session/i18n_summary.rs:75
+msgid "Background changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:76
+msgid "Theme changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:77
+msgid "Auto-delete timer changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:78
+msgid "Chat boosted"
+msgstr ""
+
+#: src/session/i18n_summary.rs:79
+msgid "Topic changed"
+msgstr ""
+
+#: src/session/i18n_summary.rs:80
+msgid "Video chat"
+msgstr ""
+
+#: src/session/i18n_summary.rs:81
+msgid "Joined Telegram"
+msgstr ""
+
+#: src/session/i18n_summary.rs:82
+msgid "Expired media"
+msgstr ""
+
+#: src/session/i18n_summary.rs:83
+msgid "Gift"
+msgstr ""
+
+#: src/session/i18n_summary.rs:84
+msgid "Giveaway"
+msgstr ""
+
+#: src/session/i18n_summary.rs:85
+msgid "Payment"
+msgstr ""
+
+#: src/session/user/mod.rs:122 src/ui/chat_row/content.rs:159
+#: src/ui/chat_row/content.rs:244
 msgid "Deleted Account"
+msgstr ""
+
+#: src/ui/chat_row/content.rs:122
+msgid "{title}, {count} unread message, last message: {preview}, {time}"
+msgid_plural "{title}, {count} unread messages, last message: {preview}, {time}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/chat_row/content.rs:127
+msgid "{title}, {count} unread message"
+msgid_plural "{title}, {count} unread messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/chat_row/content.rs:131
+msgid "{title}, last message: {preview}, {time}"
+msgstr ""
+
+#: src/ui/chat_row/content.rs:146
+msgid "Draft:"
+msgstr ""
+
+#. Translators: shown before a message in a group. {name} is the sender.
+#: src/ui/chat_row/content.rs:148
+msgid "{name}:"
+msgstr ""
+
+#: src/ui/chat_row/content.rs:155
+msgid "Saved Messages"
+msgstr ""
+
+#: src/ui/chat_row/content.rs:239
+msgid "You"
+msgstr ""
+
+#: src/ui/chat_row/imp.rs:213
+msgid "Sending"
+msgstr ""
+
+#: src/ui/chat_row/imp.rs:214
+msgid "Not sent"
+msgstr ""
+
+#: src/ui/chat_row/imp.rs:215
+msgid "Sent"
+msgstr ""
+
+#: src/ui/chat_row/imp.rs:216
+msgid "Read"
 msgstr ""
 
 #: src/ui/connection_banner.rs:34

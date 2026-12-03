@@ -2,14 +2,22 @@
 
 //! Private implementation of `TelegraphSidebar`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use adw::subclass::prelude::*;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Chat;
+use telegraph_core::ChatListId;
+
+use crate::session::{Chat, Session};
+use crate::ui::chat_row::{TelegraphChatRow, day_number};
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
+
+/// Avatar size of a row on a wide view, in pixels.
+const AVATAR_SIZE: i32 = 48;
+/// A timer does not count the suspend time, so look at the date often.
+const DATE_CHECK_SECONDS: u32 = 60;
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::TelegraphSidebar)]
@@ -22,6 +30,14 @@ pub struct TelegraphSidebar {
     /// The chat that the user selected. It stays while the chat moves in the list.
     #[property(get, nullable)]
     active_chat: RefCell<Option<Chat>>,
+    /// Avatar size of the rows. A narrow view makes it smaller.
+    #[property(get, set)]
+    avatar_size: Cell<i32>,
+    /// Number of the current day, for the times of the rows.
+    #[property(get, set = Self::set_today, explicit_notify)]
+    today: Cell<i32>,
+    /// The account of the chats. The rows need it.
+    pub(super) session: RefCell<Option<Session>>,
 }
 
 #[glib::object_subclass]
@@ -44,7 +60,13 @@ impl ObjectSubclass for TelegraphSidebar {
 }
 
 #[glib::derived_properties]
-impl ObjectImpl for TelegraphSidebar {}
+impl ObjectImpl for TelegraphSidebar {
+    fn constructed(&self) {
+        self.parent_constructed();
+        self.obj().set_avatar_size(AVATAR_SIZE);
+        self.watch_date();
+    }
+}
 impl WidgetImpl for TelegraphSidebar {}
 impl NavigationPageImpl for TelegraphSidebar {}
 
@@ -72,6 +94,65 @@ impl TelegraphSidebar {
         }
     }
 
+    #[template_callback]
+    fn on_row_setup(&self, item: &glib::Object) {
+        let item = list_item(item);
+        let row = TelegraphChatRow::new(ChatListId::Main);
+        self.obj()
+            .bind_property("avatar-size", &row, "avatar-size")
+            .sync_create()
+            .build();
+        self.obj().bind_property("today", &row, "today").build();
+        row.bind_property("accessible-text", item, "accessible-label")
+            .build();
+        item.set_child(Some(&row));
+    }
+
+    #[template_callback]
+    fn on_row_bind(&self, item: &glib::Object) {
+        let item = list_item(item);
+        let (Some(session), Some(chat), Some(row)) = (
+            self.session.borrow().clone(),
+            item.item().and_downcast::<Chat>(),
+            item.child().and_downcast::<TelegraphChatRow>(),
+        ) else {
+            return;
+        };
+        row.bind(&session, &chat);
+    }
+
+    #[template_callback]
+    #[expect(clippy::unused_self, reason = "a template callback gets the instance")]
+    fn on_row_unbind(&self, item: &glib::Object) {
+        if let Some(row) = list_item(item).child().and_downcast::<TelegraphChatRow>() {
+            row.unbind();
+        }
+    }
+
+    fn watch_date(&self) {
+        glib::timeout_add_seconds_local(
+            DATE_CHECK_SECONDS,
+            glib::clone!(
+                #[weak(rename_to = sidebar)]
+                self.obj(),
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || {
+                    if let Ok(now) = glib::DateTime::now_local() {
+                        sidebar.set_today(day_number(&now));
+                    }
+                    glib::ControlFlow::Continue
+                }
+            ),
+        );
+    }
+
+    fn set_today(&self, day: i32) {
+        if self.today.replace(day) != day {
+            self.obj().notify_today();
+        }
+    }
+
     pub(super) fn set_active_chat(&self, chat: Option<Chat>) {
         if *self.active_chat.borrow() == chat {
             return;
@@ -79,4 +160,9 @@ impl TelegraphSidebar {
         self.active_chat.replace(chat);
         self.obj().notify_active_chat();
     }
+}
+
+fn list_item(item: &glib::Object) -> &gtk::ListItem {
+    item.downcast_ref()
+        .expect("internal error: a list view factory gives list items")
 }

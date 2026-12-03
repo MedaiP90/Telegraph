@@ -28,6 +28,7 @@ pub enum Step {
 impl TelegraphSidebar {
     /// Shows the chats of the session.
     pub fn set_session(&self, session: &Session) {
+        self.imp().session.replace(Some(session.clone()));
         let chats = session.chat_list(ChatListId::Main);
         self.imp().selection.set_model(Some(&chats));
     }

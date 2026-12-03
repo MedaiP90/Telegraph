@@ -43,6 +43,11 @@ pub enum BlockList {
 #[boxed_type(name = "TelegraphChatNotificationSettings")]
 pub struct ChatNotificationSettings(pub NotificationSettings);
 
+/// The place of a chat in its lists, as a boxed value for properties.
+#[derive(Clone, Debug, Default, Eq, PartialEq, glib::Boxed)]
+#[boxed_type(name = "TelegraphChatPositions")]
+pub struct ChatPositions(pub HashMap<ChatListId, ChatPosition>);
+
 impl From<ChatKind> for ChatType {
     fn from(kind: ChatKind) -> Self {
         match kind {
@@ -104,11 +109,6 @@ impl Chat {
     pub fn notification_scope(&self) -> NotificationScope {
         self.imp().data.borrow().kind.notification_scope()
     }
-
-    /// Returns the place of the chat in each list that has it.
-    pub fn positions(&self) -> HashMap<ChatListId, ChatPosition> {
-        self.imp().data.borrow().positions.clone()
-    }
 }
 
 /// Tells which properties of the name, look, and options changed.
@@ -139,9 +139,10 @@ fn profile_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 10]
     ]
 }
 
-/// Tells which properties of the last message and the draft changed.
-fn message_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 2] {
+/// Tells which properties of the last message, the draft, and the lists changed.
+fn message_changes(old: &ChatData, new: &ChatData) -> [(&'static str, bool); 3] {
     [
+        ("positions", old.positions != new.positions),
         ("last-message", old.last_message != new.last_message),
         ("draft", old.draft != new.draft),
     ]
