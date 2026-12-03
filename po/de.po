@@ -1829,7 +1829,7 @@ msgstr "Weniger anzeigen"
 msgid "Show More"
 msgstr "Mehr anzeigen"
 
-#: src/ui/history_view/imp.rs:588 src/ui/sidebar/imp.rs:172
+#: src/ui/history_view/imp.rs:584 src/ui/sidebar/imp.rs:172
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"

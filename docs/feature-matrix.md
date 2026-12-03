@@ -6,19 +6,19 @@ Status values: `not started`, `partial`, `done`. Each milestone release task upd
 
 | Feature area | Status | Milestone |
 |---|---|---|
-| TDLib client, update loop, session model | partial | M0 |
-| Authorization: phone, code, email, password | not started | M1 |
-| Authorization: QR code, registration, proxy | not started | M1 |
-| Log out and persistence | not started | M1 |
-| Users and group info store | not started | M2 |
-| Chat list and chat model | not started | M2 |
-| File downloads and avatars | not started | M2 |
-| Typing indicators and online status | not started | M2 |
-| Archive and chat folders (view) | not started | M2 |
-| Chat actions (pin, mute, archive, delete) | not started | M2 |
-| Message history (read only, text) | not started | M3 |
-| Formatted text, replies, forwards | not started | M3 |
-| Read marks | not started | M3 |
+| TDLib client, update loop, session model | done | M0 |
+| Authorization: phone, code, email, password | done | M1 |
+| Authorization: QR code, registration, proxy | done | M1 |
+| Log out and persistence | done | M1 |
+| Users and group info store | done | M2 |
+| Chat list and chat model | done | M2 |
+| File downloads and avatars | done | M2 |
+| Typing indicators and online status | done | M2 |
+| Archive and chat folders (view) | done | M2 |
+| Chat actions (pin, mute, archive, delete) | done | M2 |
+| Message history (read only, text) | done | M3 |
+| Formatted text, replies, forwards | done | M3 |
+| Read marks | done | M3 |
 | Sponsored messages in channels | partial: media shows as a description until M5 | M3 |
 | Sponsored messages in bot chats, video ads, and search results | not started | later |
 | Composer and sending text | not started | M4 |
