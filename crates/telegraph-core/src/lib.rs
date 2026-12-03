@@ -6,6 +6,7 @@
 #![cfg_attr(test, expect(clippy::unwrap_used, reason = "tests may unwrap"))]
 
 pub mod authorization;
+pub mod chat_action;
 pub mod client;
 pub mod countries;
 pub mod error;
@@ -29,6 +30,7 @@ mod credentials;
 pub use authorization::{
     AuthorizationState, AuthorizationStateKind, CodeInfo, CodeKind, EmailReset, TermsOfService,
 };
+pub use chat_action::{ActionSender, ActionSummary, ChatActionKind, ChatActions};
 pub use client::Client;
 pub use countries::{
     cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,

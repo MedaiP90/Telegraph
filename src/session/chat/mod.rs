@@ -5,16 +5,21 @@
 mod imp;
 
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::{
-    BlockList as BlockListData, ChatData, ChatKind, ChatListId, ChatPosition, NotificationScope,
-    NotificationSettings,
+    ActionSender, BlockList as BlockListData, ChatActionKind, ChatData, ChatKind, ChatListId,
+    ChatPosition, NotificationScope, NotificationSettings,
 };
 
+use super::i18n_action::action_text;
 use super::notify::notify_changed;
+
+/// Time between two removals of old chat actions.
+const ACTION_CHECK_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Type of a chat.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, glib::Enum)]
@@ -108,6 +113,61 @@ impl Chat {
     /// Returns the notification scope that gives the default settings of the chat.
     pub fn notification_scope(&self) -> NotificationScope {
         self.imp().data.borrow().kind.notification_scope()
+    }
+
+    /// Starts, refreshes, or (with no `kind`) stops the action of a member.
+    pub fn apply_action(&self, sender: ActionSender, kind: Option<ChatActionKind>) {
+        self.imp()
+            .actions
+            .borrow_mut()
+            .apply(sender, kind, Instant::now());
+        self.update_action_text();
+        self.start_action_timer();
+    }
+
+    /// Runs a timer while the chat has actions.
+    fn start_action_timer(&self) {
+        let imp = self.imp();
+        if imp.actions.borrow().is_empty() || imp.has_action_timer.replace(true) {
+            return;
+        }
+        glib::timeout_add_local(
+            ACTION_CHECK_INTERVAL,
+            glib::clone!(
+                #[weak(rename_to = chat)]
+                self,
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || chat.remove_expired_actions()
+            ),
+        );
+    }
+
+    fn remove_expired_actions(&self) -> glib::ControlFlow {
+        let imp = self.imp();
+        imp.actions.borrow_mut().remove_expired(Instant::now());
+        self.update_action_text();
+        // A handler of the notification can add an action: read the actions after it.
+        if imp.actions.borrow().is_empty() {
+            imp.has_action_timer.set(false);
+            glib::ControlFlow::Break
+        } else {
+            glib::ControlFlow::Continue
+        }
+    }
+
+    fn update_action_text(&self) {
+        let show_names = !matches!(self.chat_type(), ChatType::Private | ChatType::Secret);
+        let text = self
+            .imp()
+            .actions
+            .borrow()
+            .summary()
+            .map_or_else(String::new, |summary| action_text(&summary, show_names));
+        if *self.imp().action_text.borrow() != text {
+            self.imp().action_text.replace(text);
+            self.notify_action_text();
+        }
     }
 }
 

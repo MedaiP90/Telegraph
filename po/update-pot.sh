@@ -23,6 +23,7 @@ if [[ -s "$tmp/rust.txt" ]]; then
   xgettext "${common[@]}" --language=C \
     --keyword=gettext --keyword=ngettext:1,2 \
     --keyword=pgettext:1c,2 --keyword=npgettext:1c,2,3 \
+    --keyword=gettext_noop --keyword=ngettext_noop:1,2 \
     --files-from="$tmp/rust.txt" --output="$tmp/rust.pot"
   parts=("$tmp/rust.pot" "${parts[@]}")
 fi

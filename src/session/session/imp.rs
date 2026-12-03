@@ -13,10 +13,10 @@ use gtk::glib::prelude::*;
 use gtk::glib::subclass::prelude::*;
 use gtk::prelude::{ListModelExt, NetworkMonitorExt};
 use gtk::{gio, glib};
-use telegraph_core::tdlib::{Update, enums};
+use telegraph_core::tdlib::{Update, enums, types};
 use telegraph_core::{
-    AuthorizationState as AuthorizationData, AuthorizationStateKind, ChatListId, Client, CodeInfo,
-    Error, FileData, Runtime, TdlibParameters,
+    ActionSender, AuthorizationState as AuthorizationData, AuthorizationStateKind, ChatActionKind,
+    ChatListId, Client, CodeInfo, Error, FileData, MessageSender, Runtime, TdlibParameters,
 };
 
 use super::info_store::InfoStore;
@@ -196,6 +196,7 @@ impl Session {
                 let data = FileData::from(change.file);
                 self.file(data.id).apply(data);
             }
+            Update::ChatAction(change) => self.apply_chat_action(&change),
             Update::AuthorizationState(change) => {
                 self.set_authorization_state(change.authorization_state);
             }
@@ -225,6 +226,28 @@ impl Session {
                 }
             }
         }
+    }
+
+    fn apply_chat_action(&self, change: &types::UpdateChatAction) {
+        // An action of an unknown chat has no row to show it.
+        let Some(chat) = self.chats.chat(change.chat_id) else {
+            return;
+        };
+        let id = MessageSender::from(&change.sender_id);
+        let sender = ActionSender {
+            id,
+            name: self.sender_name(id),
+        };
+        chat.apply_action(sender, ChatActionKind::from_tdlib(&change.action));
+    }
+
+    /// Returns the name of a member. Empty if `TDLib` did not send the user or chat.
+    fn sender_name(&self, sender: MessageSender) -> String {
+        match sender {
+            MessageSender::User(id) => self.info.user(id).map(|user| user.short_name()),
+            MessageSender::Chat(id) => self.chats.chat(id).map(|chat| chat.title()),
+        }
+        .unwrap_or_default()
     }
 
     fn set_authorization_state(&self, state: enums::AuthorizationState) {

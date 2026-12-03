@@ -281,14 +281,20 @@ impl From<Option<&enums::BlockList>> for BlockList {
     }
 }
 
+impl From<&enums::MessageSender> for MessageSender {
+    fn from(sender: &enums::MessageSender) -> Self {
+        match sender {
+            enums::MessageSender::User(user) => Self::User(user.user_id),
+            enums::MessageSender::Chat(chat) => Self::Chat(chat.chat_id),
+        }
+    }
+}
+
 impl From<&types::Message> for MessagePreviewData {
     fn from(message: &types::Message) -> Self {
         Self {
             id: message.id,
-            sender: match &message.sender_id {
-                enums::MessageSender::User(user) => MessageSender::User(user.user_id),
-                enums::MessageSender::Chat(chat) => MessageSender::Chat(chat.chat_id),
-            },
+            sender: MessageSender::from(&message.sender_id),
             content: message_summary(&message.content),
             date: i64::from(message.date),
             is_outgoing: message.is_outgoing,

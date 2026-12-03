@@ -229,6 +229,7 @@ fn set_position(chat: &mut ChatData, position: &types::ChatPosition) {
 mod tests {
     use gtk::prelude::*;
     use telegraph_core::tdlib::enums;
+    use telegraph_core::{ActionSender, ChatActionKind, MessageSender};
 
     use super::*;
 
@@ -330,6 +331,22 @@ mod tests {
         let store = ChatStore::default();
         apply(&store, position_update(5));
         assert_eq!(store.list(ChatListId::Main).n_items(), 0);
+    }
+
+    #[test]
+    fn an_action_sets_the_text_until_its_cancel() {
+        let store = store_with_chat();
+        let chat = store.chat(CHAT_ID).expect("the store has the chat");
+        let sender = ActionSender {
+            id: MessageSender::User(CHAT_ID),
+            name: "Ada".to_owned(),
+        };
+
+        chat.apply_action(sender.clone(), Some(ChatActionKind::Typing));
+        assert_eq!(chat.action_text(), "typing…");
+
+        chat.apply_action(sender, None);
+        assert_eq!(chat.action_text(), "");
     }
 
     #[test]

@@ -116,6 +116,41 @@
                   </object>
                 </child>
                 <child>
+                  <object class="GtkBox" id="action_box">
+                    <property name="visible">false</property>
+                    <property name="spacing">6</property>
+                    <property name="hexpand">true</property>
+                    <style>
+                      <class name="accent"/>
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">2</property>
+                        <property name="valign">center</property>
+                        <property name="accessible-role">presentation</property>
+                        <style>
+                          <class name="typing-dots"/>
+                        </style>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                        <child>
+                          <object class="GtkBox"/>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="action_label">
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
                   <object class="GtkLabel" id="mention_badge">
                     <property name="label">@</property>
                     <property name="tooltip-text" translatable="yes">Mention</property>

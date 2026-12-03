@@ -8,9 +8,7 @@ use gtk::prelude::*;
 use telegraph_core::{ChatListId, MessagePreviewData, MessageSender, SendState, Summary};
 
 use super::time::message_time;
-use crate::session::{
-    Chat, ChatType, SecretChat, Session, Supergroup, User, UserType, summary_text,
-};
+use crate::session::{Chat, ChatType, SecretChat, Session, Supergroup, User, summary_text};
 
 /// Larger counts show as "999+".
 const MAX_SHOWN_COUNT: i32 = 999;
@@ -54,6 +52,8 @@ pub(super) struct RowContent {
     pub(super) prefix: Option<Prefix>,
     /// One line of text.
     pub(super) preview: String,
+    /// What the members do now. Not empty: it shows in place of the preview.
+    pub(super) action: String,
     pub(super) mention: bool,
     pub(super) reaction: bool,
     /// Text of the unread badge. Empty text: the user marked the chat as unread.
@@ -102,6 +102,7 @@ impl RowContent {
                 Some(Prefix::Draft)
             },
             preview: preview(&draft, message.as_ref()),
+            action: chat.action_text(),
             mention: chat.unread_mention_count() > 0,
             reaction: chat.unread_reaction_count() > 0,
             pinned: is_pinned && unread.is_none(),
@@ -132,11 +133,16 @@ impl RowContent {
             (_, false) => "{title}".to_owned(),
         };
         // The preview goes last: its text can contain a placeholder.
-        template
+        let label = template
             .replace("{count}", &self.unread_count.to_string())
             .replace("{time}", &self.time)
             .replace("{title}", &self.title)
-            .replace("{preview}", &preview)
+            .replace("{preview}", &preview);
+        if self.action.is_empty() {
+            label
+        } else {
+            format!("{label}, {}", self.action)
+        }
     }
 }
 
@@ -239,13 +245,7 @@ fn sender_name(
         return Some(gettext("You"));
     }
     match sender {
-        MessageSender::User(id) => session.user(id).map(|user| {
-            if user.user_type() == UserType::Deleted {
-                gettext("Deleted Account")
-            } else {
-                user.first_name()
-            }
-        }),
+        MessageSender::User(id) => session.user(id).map(|user| user.short_name()),
         MessageSender::Chat(id) => session.chat(id).map(|sender| sender.title()),
     }
 }

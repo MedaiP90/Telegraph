@@ -16,7 +16,7 @@ use crate::session::{Chat, Session};
 use crate::ui::avatar::TelegraphAvatar;
 
 /// Chat properties that change what the row shows.
-const WATCHED_CHAT_PROPERTIES: [&str; 10] = [
+const WATCHED_CHAT_PROPERTIES: [&str; 11] = [
     "title",
     "last-message",
     "draft",
@@ -27,6 +27,7 @@ const WATCHED_CHAT_PROPERTIES: [&str; 10] = [
     "is-marked-as-unread",
     "is-muted",
     "positions",
+    "action-text",
 ];
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
@@ -55,6 +56,10 @@ pub struct TelegraphChatRow {
     prefix_label: TemplateChild<gtk::Label>,
     #[template_child]
     preview_label: TemplateChild<gtk::Label>,
+    #[template_child]
+    action_box: TemplateChild<gtk::Box>,
+    #[template_child]
+    action_label: TemplateChild<gtk::Label>,
     #[template_child]
     mention_badge: TemplateChild<gtk::Label>,
     #[template_child]
@@ -222,7 +227,12 @@ impl TelegraphChatRow {
 
     fn show_preview_line(&self, content: &RowContent) {
         let prefix = content.prefix.as_ref();
-        self.prefix_label.set_visible(prefix.is_some());
+        let has_action = !content.action.is_empty();
+        self.action_box.set_visible(has_action);
+        self.action_label.set_label(&content.action);
+        self.preview_label.set_visible(!has_action);
+        self.prefix_label
+            .set_visible(prefix.is_some() && !has_action);
         self.prefix_label
             .set_label(&prefix.map_or_else(String::new, Prefix::text));
         set_css_class(&*self.prefix_label, "error", prefix == Some(&Prefix::Draft));
