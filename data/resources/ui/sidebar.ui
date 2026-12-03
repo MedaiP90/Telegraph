@@ -36,6 +36,14 @@
                         </child>
                       </object>
                     </child>
+                    <child type="top">
+                      <object class="AdwBin">
+                        <property name="visible" bind-source="TelegraphSidebar" bind-property="show-folder-tabs" bind-flags="sync-create"/>
+                        <property name="child">
+                          <object class="TelegraphFolderSwitcher" id="folder_tabs"/>
+                        </property>
+                      </object>
+                    </child>
                     <property name="content">
                       <object class="GtkBox">
                         <property name="orientation">vertical</property>
@@ -73,8 +81,11 @@
                           </object>
                         </child>
                         <child>
-                          <object class="TelegraphChatListPage" id="main_page">
+                          <object class="GtkStack" id="folder_stack">
                             <property name="vexpand">true</property>
+                            <child>
+                              <object class="TelegraphChatListPage" id="main_page"/>
+                            </child>
                           </object>
                         </child>
                       </object>

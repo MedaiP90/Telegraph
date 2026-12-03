@@ -20,12 +20,17 @@ glib::wrapper! {
 impl TelegraphMainView {
     /// Shows the chats of the session.
     pub fn set_session(&self, session: &Session) {
-        self.imp().sidebar.set_session(session);
+        self.imp().set_session(session);
     }
 
     /// Selects the chat before or after the selected one.
     pub fn select_neighbor(&self, step: Step) {
         self.imp().sidebar.select_neighbor(step);
+    }
+
+    /// Shows the chat folder at the position of the switcher. The first position is 0.
+    pub fn show_folder_at(&self, position: u32) {
+        self.imp().sidebar.show_folder_at(position);
     }
 
     /// Forgets the selected chat, for example after a log out.

@@ -8,6 +8,7 @@ Form of address: informal "tu" (D-025). Never use "vous".
 |---|---|
 | Telegram | Telegram |
 | chat | discussion (verb: discuter) |
+| chat folder | dossier de discussions |
 | contact | contact |
 | message | message |
 | phone number | numéro de téléphone |

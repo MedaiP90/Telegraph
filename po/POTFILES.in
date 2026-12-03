@@ -4,6 +4,7 @@ data/io.github.MedaiP90.Telegraph.gschema.xml.in
 data/resources/ui/window.ui
 data/resources/ui/main_view.ui
 data/resources/ui/sidebar.ui
+data/resources/ui/folder_switcher.ui
 data/resources/ui/avatar.ui
 data/resources/ui/chat_row.ui
 data/resources/ui/chat_list_page.ui
@@ -30,6 +31,7 @@ src/ui/login/password_recovery_dialog/mod.rs
 src/ui/login/phone_page/mod.rs
 src/ui/request.rs
 src/session/error_message.rs
+src/session/chat_folder/mod.rs
 src/session/i18n_action.rs
 src/session/i18n_summary.rs
 src/ui/chat_row/content.rs

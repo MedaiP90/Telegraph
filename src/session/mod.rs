@@ -5,6 +5,7 @@
 mod authorization_state;
 mod basic_group;
 mod chat;
+mod chat_folder;
 mod chat_list_model;
 mod chat_store;
 mod connection_state;
@@ -28,6 +29,7 @@ mod user;
 pub use authorization_state::AuthorizationState;
 pub use basic_group::BasicGroup;
 pub use chat::{Chat, ChatType};
+pub use chat_folder::{ChatFolder, update_folders};
 pub use chat_list_model::ChatListModel;
 pub use chat_store::ChatStore;
 pub use connection_state::ConnectionState;

@@ -7,13 +7,14 @@ use std::cell::{Cell, RefCell};
 use adw::subclass::prelude::*;
 use gettextrs::ngettext;
 use gtk::prelude::*;
-use gtk::{CompositeTemplate, glib};
+use gtk::{CompositeTemplate, gio, glib};
 use telegraph_core::ChatListId;
 
 use super::chat_actions;
 use crate::session::{Chat, ChatListModel, Session};
 use crate::ui::chat_list_page::TelegraphChatListPage;
 use crate::ui::chat_row::{day_number, unread_badge};
+use crate::ui::folder_switcher::TelegraphFolderSwitcher;
 use crate::ui::primary_menu_button::TelegraphPrimaryMenuButton;
 
 /// Avatar size of a row on a wide view, in pixels.
@@ -37,6 +38,11 @@ pub struct TelegraphSidebar {
     archive_badge: TemplateChild<gtk::Label>,
     #[template_child]
     pub(super) main_page: TemplateChild<TelegraphChatListPage>,
+    /// The Main page and the page of each folder that the user opened.
+    #[template_child]
+    pub(super) folder_stack: TemplateChild<gtk::Stack>,
+    #[template_child]
+    pub(super) folder_tabs: TemplateChild<TelegraphFolderSwitcher>,
     #[template_child]
     pub(super) archive_page: TemplateChild<TelegraphChatListPage>,
     /// The chat that the user selected. Both list pages highlight it.
@@ -48,6 +54,12 @@ pub struct TelegraphSidebar {
     /// Number of the current day, for the times of the rows.
     #[property(get, set = Self::set_today, explicit_notify)]
     today: Cell<i32>,
+    /// A narrow view shows the folders as tabs above the list.
+    #[property(get, set)]
+    show_folder_tabs: Cell<bool>,
+    /// The `folder` actions. The tabs and the rail of the main view use them.
+    pub(super) folder_actions: gio::SimpleActionGroup,
+    pub(super) session: RefCell<Option<Session>>,
 }
 
 #[glib::object_subclass]
@@ -59,6 +71,7 @@ impl ObjectSubclass for TelegraphSidebar {
     fn class_init(klass: &mut Self::Class) {
         TelegraphPrimaryMenuButton::ensure_type();
         TelegraphChatListPage::ensure_type();
+        TelegraphFolderSwitcher::ensure_type();
         klass.bind_template();
     }
 
@@ -83,25 +96,34 @@ impl TelegraphSidebar {
     /// Shows the chats of the session. Call it one time.
     pub(super) fn set_session(&self, session: &Session) {
         chat_actions::install(&*self.obj(), session, &self.toast_overlay);
+        self.session.replace(Some(session.clone()));
         self.main_page.set_session(session, ChatListId::Main);
         self.archive_page.set_session(session, ChatListId::Archive);
         self.watch_archive(&session.chat_list(ChatListId::Archive));
+        self.watch_folders(session);
     }
 
     /// Keeps the pages equal to the sidebar.
     fn bind_pages(&self) {
+        self.bind_page(&self.main_page);
+        self.bind_page(&self.archive_page);
+    }
+
+    pub(super) fn bind_page(&self, page: &TelegraphChatListPage) {
         let sidebar = self.obj();
-        for page in [&*self.main_page, &*self.archive_page] {
-            sidebar
-                .bind_property("active-chat", page, "active-chat")
-                .bidirectional()
-                .build();
-            sidebar
-                .bind_property("avatar-size", page, "avatar-size")
-                .sync_create()
-                .build();
-            sidebar.bind_property("today", page, "today").build();
-        }
+        sidebar
+            .bind_property("active-chat", page, "active-chat")
+            .bidirectional()
+            .sync_create()
+            .build();
+        sidebar
+            .bind_property("avatar-size", page, "avatar-size")
+            .sync_create()
+            .build();
+        sidebar
+            .bind_property("today", page, "today")
+            .sync_create()
+            .build();
     }
 
     /// The row of the archive follows the Archive list.
@@ -120,8 +142,10 @@ impl TelegraphSidebar {
         self.update_archive_row(archive);
     }
 
-    fn update_archive_row(&self, archive: &ChatListModel) {
-        self.archive_box.set_visible(archive.n_items() > 0);
+    /// Only the Main list shows the row of the archive.
+    pub(super) fn update_archive_row(&self, archive: &ChatListModel) {
+        self.archive_box
+            .set_visible(archive.n_items() > 0 && self.shows_main_folder());
         let count = archive.unread_count();
         let badge = unread_badge(count, false);
         self.archive_badge.set_visible(badge.is_some());

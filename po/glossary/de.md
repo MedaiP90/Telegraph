@@ -8,6 +8,7 @@ Form of address: informal "du" (D-025). Never use "Sie".
 |---|---|
 | Telegram | Telegram |
 | chat | Chat |
+| chat folder | Chat-Ordner |
 | contact | Kontakt |
 | message | Nachricht |
 | phone number | Telefonnummer |

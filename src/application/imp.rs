@@ -15,6 +15,9 @@ use crate::ui::window::TelegraphWindow;
 use crate::{config, logging};
 
 /// Path of the metainfo file inside the `GResource` bundle.
+/// Folders that have a keyboard shortcut: Ctrl+1 to Ctrl+9.
+const FOLDER_SHORTCUTS: u32 = 9;
+
 const METAINFO_PATH: &str =
     "/io/github/MedaiP90/Telegraph/io.github.MedaiP90.Telegraph.metainfo.xml";
 
@@ -44,6 +47,12 @@ impl ApplicationImpl for TelegraphApplication {
         app.set_accels_for_action("app.preferences", &["<Ctrl>comma"]);
         app.set_accels_for_action("win.next-chat", &["<Ctrl>Tab", "<Alt>Down"]);
         app.set_accels_for_action("win.previous-chat", &["<Ctrl><Shift>Tab", "<Alt>Up"]);
+        for (position, key) in (0..FOLDER_SHORTCUTS).zip(1..) {
+            app.set_accels_for_action(
+                &format!("win.show-folder(uint32 {position})"),
+                &[&format!("<Ctrl>{key}")],
+            );
+        }
 
         let settings = gio::Settings::new(config::APP_ID);
         // Before the sessions start, so that the logs have the start of each client.

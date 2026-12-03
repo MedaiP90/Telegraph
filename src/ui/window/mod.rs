@@ -14,7 +14,7 @@ use crate::ui::proxy_dialog::TelegraphProxyDialog;
 use crate::ui::request::run_on_runtime;
 
 /// Actions that need a logged in account.
-const ACCOUNT_ACTIONS: [&str; 3] = ["log-out", "next-chat", "previous-chat"];
+const ACCOUNT_ACTIONS: [&str; 4] = ["log-out", "next-chat", "previous-chat", "show-folder"];
 
 /// Response IDs of the log out dialog.
 const CANCEL_RESPONSE: &str = "cancel";

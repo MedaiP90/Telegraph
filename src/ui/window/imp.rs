@@ -65,7 +65,22 @@ impl ObjectImpl for TelegraphWindow {
                 window.imp().main_view.select_neighbor(Step::Previous);
             })
             .build();
-        window.add_action_entries([close, proxy_settings, log_out, next_chat, previous_chat]);
+        let show_folder = gio::ActionEntry::builder("show-folder")
+            .parameter_type(Some(glib::VariantTy::UINT32))
+            .activate(|window: &super::TelegraphWindow, _, parameter| {
+                if let Some(position) = parameter.and_then(glib::Variant::get::<u32>) {
+                    window.imp().main_view.show_folder_at(position);
+                }
+            })
+            .build();
+        window.add_action_entries([
+            close,
+            proxy_settings,
+            log_out,
+            next_chat,
+            previous_chat,
+            show_folder,
+        ]);
         // `bind_session` enables them while the account is logged in.
         window.set_account_actions_enabled(false);
 

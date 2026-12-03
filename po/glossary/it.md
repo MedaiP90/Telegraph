@@ -8,6 +8,7 @@ Form of address: informal "tu" (D-025). Never use "Lei".
 |---|---|
 | Telegram | Telegram |
 | chat | chat |
+| chat folder | cartella di chat |
 | contact | contatto |
 | message | messaggio |
 | phone number | numero di telefono |

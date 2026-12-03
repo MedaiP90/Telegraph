@@ -5,23 +5,36 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use gtk::glib;
+use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, types};
 use telegraph_core::{
     BlockList, ChatData, ChatKind, ChatListId, ChatPosition, MessagePreviewData, NotificationScope,
-    NotificationSettings, draft_text, photo_file_id, positions_by_list,
+    NotificationSettings, chat_folders, draft_text, photo_file_id, positions_by_list,
 };
 
 use super::store::Store;
-use super::{Chat, ChatListModel};
+use super::{Chat, ChatFolder, ChatListModel, update_folders};
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct ChatStore {
     chats: Store<Chat>,
     /// Made on first use. A list stays the same object until the store drops.
     lists: RefCell<HashMap<ChatListId, ChatListModel>>,
     /// Default mute time of each scope, in seconds.
     scope_mute_for: RefCell<HashMap<NotificationScope, i32>>,
+    /// The folders and the Main list, in the order of the switcher.
+    folders: gio::ListStore,
+}
+
+impl Default for ChatStore {
+    fn default() -> Self {
+        Self {
+            chats: Store::default(),
+            lists: RefCell::default(),
+            scope_mute_for: RefCell::default(),
+            folders: gio::ListStore::new::<ChatFolder>(),
+        }
+    }
 }
 
 impl ChatStore {
@@ -40,6 +53,10 @@ impl ChatStore {
                 NotificationScope::from(&change.scope),
                 change.notification_settings.mute_for,
             ),
+            Update::ChatFolders(change) => {
+                let entries = chat_folders(&change.chat_folders, change.main_chat_list_position);
+                update_folders(&self.folders, &entries, |id| self.list(id));
+            }
             other => {
                 return self
                     .apply_profile_update(other)
@@ -110,6 +127,9 @@ impl ChatStore {
             Update::UnreadMessageCount(change) => self
                 .list(ChatListId::from(&change.chat_list))
                 .set_unread_count(change.unread_count),
+            Update::UnreadChatCount(change) => self
+                .list(ChatListId::from(&change.chat_list))
+                .set_unread_chat_counts(change.unread_count, change.unread_unmuted_count),
             Update::ChatReadInbox(change) => self.change(change.chat_id, |chat| {
                 chat.last_read_inbox_id = change.last_read_inbox_message_id;
                 chat.unread_count = change.unread_count;
@@ -151,6 +171,11 @@ impl ChatStore {
             .clone()
     }
 
+    /// Returns the folders and the Main list. It is empty until `TDLib` sends the folders.
+    pub fn folders(&self) -> gio::ListStore {
+        self.folders.clone()
+    }
+
     /// Forgets the chats and empties the lists. A new client sends the data again.
     ///
     /// The list models stay, so the views that show them stay valid.
@@ -159,6 +184,7 @@ impl ChatStore {
         for list in lists {
             list.clear();
         }
+        self.folders.remove_all();
         self.chats.clear();
         self.scope_mute_for.borrow_mut().clear();
     }

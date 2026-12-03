@@ -45,6 +45,7 @@
         <ul>
           <li>After the login, a sidebar shows your chats with their picture, last message or draft, and time.</li>
           <li>The list loads more chats when you scroll near its end.</li>
+          <li>Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them.</li>
           <li>The archived chats are in their own list, with a count of their unread messages.</li>
           <li>Right-click or long-press a chat to archive it or to take it out of the archive.</li>
           <li>Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats.</li>

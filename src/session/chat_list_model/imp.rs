@@ -32,6 +32,12 @@ pub struct ChatListModel {
     /// Unread messages of all chats of the list, also of the chats that are not loaded.
     #[property(get)]
     pub(super) unread_count: Cell<i32>,
+    /// Unread chats of the list, also the chats that are not loaded.
+    #[property(get)]
+    pub(super) unread_chat_count: Cell<i32>,
+    /// All unread chats of the list are muted.
+    #[property(get)]
+    pub(super) is_unread_muted: Cell<bool>,
 }
 
 #[glib::object_subclass]

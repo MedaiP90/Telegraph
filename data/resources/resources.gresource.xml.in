@@ -8,6 +8,7 @@
     <file preprocess="xml-stripblanks">ui/chat_list_page.ui</file>
     <file preprocess="xml-stripblanks">ui/main_view.ui</file>
     <file preprocess="xml-stripblanks">ui/sidebar.ui</file>
+    <file preprocess="xml-stripblanks">ui/folder_switcher.ui</file>
     <file preprocess="xml-stripblanks">ui/primary_menu_button.ui</file>
     <file preprocess="xml-stripblanks">ui/preferences_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/proxy_dialog/proxy_dialog.ui</file>

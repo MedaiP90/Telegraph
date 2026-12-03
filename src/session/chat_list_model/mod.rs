@@ -79,6 +79,17 @@ impl ChatListModel {
         }
     }
 
+    /// Stores the numbers of unread chats that `TDLib` reports for the list.
+    pub fn set_unread_chat_counts(&self, unread: i32, unread_unmuted: i32) {
+        if self.imp().unread_chat_count.replace(unread) != unread {
+            self.notify_unread_chat_count();
+        }
+        let is_muted = unread > 0 && unread_unmuted == 0;
+        if self.imp().is_unread_muted.replace(is_muted) != is_muted {
+            self.notify_is_unread_muted();
+        }
+    }
+
     /// Puts the chat at the place of its order. An order of 0 removes the chat.
     ///
     /// Do not call it from an `items-changed` handler of this model.
@@ -104,6 +115,7 @@ impl ChatListModel {
         self.imp().paging.set(ChatListPaging::default());
         self.notify_is_fully_loaded();
         self.set_unread_count(0);
+        self.set_unread_chat_counts(0, 0);
         self.imp().order.borrow_mut().clear();
         let chats = self.imp().chats.take();
         if !chats.is_empty() {

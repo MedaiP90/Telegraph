@@ -8,7 +8,8 @@ use adw::subclass::prelude::*;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
-use crate::session::Chat;
+use crate::session::{Chat, Session};
+use crate::ui::folder_switcher::TelegraphFolderSwitcher;
 use crate::ui::sidebar::TelegraphSidebar;
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
@@ -19,6 +20,8 @@ pub struct TelegraphMainView {
     pub split_view: TemplateChild<adw::NavigationSplitView>,
     #[template_child]
     pub sidebar: TemplateChild<TelegraphSidebar>,
+    #[template_child]
+    folder_rail: TemplateChild<TelegraphFolderSwitcher>,
     /// The chat that the content page shows.
     #[property(get, set = Self::set_active_chat, nullable, explicit_notify)]
     active_chat: RefCell<Option<Chat>>,
@@ -31,6 +34,7 @@ impl ObjectSubclass for TelegraphMainView {
     type ParentType = adw::Bin;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphFolderSwitcher::ensure_type();
         TelegraphSidebar::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
@@ -62,6 +66,12 @@ impl TelegraphMainView {
         if self.split_view.is_collapsed() && !self.split_view.shows_content() {
             self.sidebar.clear_selection();
         }
+    }
+
+    pub(super) fn set_session(&self, session: &Session) {
+        self.sidebar.set_session(session);
+        self.folder_rail
+            .set_folders(&session.chat_folders(), &self.sidebar.folder_actions());
     }
 
     fn set_active_chat(&self, chat: Option<Chat>) {

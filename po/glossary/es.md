@@ -8,6 +8,7 @@ Form of address: informal "tú" (D-025). Never use "usted".
 |---|---|
 | Telegram | Telegram |
 | chat | chat |
+| chat folder | carpeta de chats |
 | contact | contacto |
 | message | mensaje |
 | phone number | número de teléfono |

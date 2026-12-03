@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The `TelegraphSidebar` widget: the Main chat list and the archive.
+//! The `TelegraphSidebar` widget: the chat lists of the folders and the archive.
 
 mod chat_actions;
+mod folders;
 mod imp;
 
 use adw::subclass::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 
 use crate::session::{Chat, Session};
 pub use crate::ui::chat_list_page::Step;
+use crate::ui::folder_switcher::MAIN_TARGET;
 
 /// Tag of the root page of the navigation view.
 const MAIN_TAG: &str = "main";
@@ -33,9 +35,9 @@ impl TelegraphSidebar {
     pub fn select_neighbor(&self, step: Step) {
         let imp = self.imp();
         let page = if imp.navigation.visible_page_tag().as_deref() == Some(ARCHIVE_TAG) {
-            &imp.archive_page
+            imp.archive_page.get()
         } else {
-            &imp.main_page
+            imp.visible_folder_page()
         };
         page.select_neighbor(step);
     }
@@ -47,6 +49,17 @@ impl TelegraphSidebar {
 
     /// Goes back to the Main list, for example after a log out.
     pub fn show_main_list(&self) {
+        self.imp().show_folder(MAIN_TARGET);
         self.imp().navigation.pop_to_tag(MAIN_TAG);
+    }
+
+    /// Shows the folder at the position of the switcher. The first position is 0.
+    pub fn show_folder_at(&self, position: u32) {
+        self.imp().show_folder_at(position);
+    }
+
+    /// Returns the `folder` actions, for a folder switcher outside the sidebar.
+    pub fn folder_actions(&self) -> gio::SimpleActionGroup {
+        self.imp().folder_actions.clone()
     }
 }
