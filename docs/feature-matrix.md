@@ -21,8 +21,9 @@ Status values: `not started`, `partial`, `done`. Each milestone release task upd
 | Read marks | done | M3 |
 | Sponsored messages in channels | partial: media shows as a description until M5 | M3 |
 | Sponsored messages in bot chats, video ads, and search results | not started | later |
-| Composer and sending text | not started | M4 |
-| Edit, delete, reply, forward messages | not started | M4 |
+| Composer and sending text | done, manual checks open | M4 |
+| Message menu, copy, and selection mode | done, manual checks open | M4 |
+| Edit, delete, reply, forward messages | done, manual checks open | M4 |
 | Drafts and link previews | done, manual checks open; no Instant View, no media players until M5 | M4 |
 | Mentions, emoji, reactions | not started | M4 |
 | Pinned, scheduled, silent, failed messages | not started | M4 |
