@@ -5,6 +5,7 @@
 mod drafts;
 mod editing;
 mod imp;
+mod link_preview;
 mod mode;
 mod replying;
 

@@ -9,10 +9,11 @@ use gtk::{CompositeTemplate, glib};
 
 use super::trailing_layout::TrailingLayout;
 use super::{BubbleContent, ForwardHeader, ForwardLink};
-use crate::session::MessageGroupPosition;
+use crate::session::{MessageGroupPosition, Session};
 use crate::ui::composer::Selection;
 use crate::ui::delivery::Delivery;
 use crate::ui::formatted_text::TelegraphFormattedText;
+use crate::ui::link_preview_card::{PreviewContent, TelegraphLinkPreviewCard};
 use crate::ui::reply_preview::TelegraphReplyPreview;
 
 #[derive(CompositeTemplate, Debug, Default)]
@@ -26,6 +27,10 @@ pub struct TelegraphMessageBubble {
     reply_preview: TemplateChild<TelegraphReplyPreview>,
     #[template_child]
     text: TemplateChild<TelegraphFormattedText>,
+    #[template_child]
+    body: TemplateChild<gtk::Box>,
+    #[template_child]
+    preview_card: TemplateChild<TelegraphLinkPreviewCard>,
     #[template_child]
     edited_label: TemplateChild<gtk::Label>,
     #[template_child]
@@ -48,6 +53,7 @@ impl ObjectSubclass for TelegraphMessageBubble {
 
     fn class_init(klass: &mut Self::Class) {
         TelegraphFormattedText::ensure_type();
+        TelegraphLinkPreviewCard::ensure_type();
         TrailingLayout::ensure_type();
         TelegraphReplyPreview::ensure_type();
         klass.set_accessible_role(gtk::AccessibleRole::Group);
@@ -88,12 +94,30 @@ impl TelegraphMessageBubble {
             content.spoilers_revealed,
             content.expanded_quotes,
         );
+        self.show_preview(content.preview.as_ref());
         self.show_metadata(content);
         self.show_style(content);
     }
 
     pub(super) fn selected_text(&self) -> Option<Selection> {
         self.text.selection()
+    }
+
+    pub(super) fn show_preview_photo(&self, session: &Session) {
+        self.preview_card.show_photo(session);
+    }
+
+    fn show_preview(&self, preview: Option<&PreviewContent>) {
+        self.preview_card.set_visible(preview.is_some());
+        self.preview_card.set_content(preview);
+        let is_above = preview.is_some_and(|preview| preview.data.is_above_text);
+        let previous = if is_above {
+            self.reply_preview.upcast_ref::<gtk::Widget>()
+        } else {
+            self.body.upcast_ref()
+        };
+        self.obj()
+            .reorder_child_after(&*self.preview_card, Some(previous));
     }
 
     fn show_sender(&self, sender: Option<&(String, &'static str)>) {

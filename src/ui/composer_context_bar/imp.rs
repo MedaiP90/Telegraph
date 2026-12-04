@@ -3,7 +3,8 @@
 //! Private implementation of `TelegraphComposerContextBar`.
 
 use adw::subclass::prelude::*;
-use gtk::{CompositeTemplate, glib};
+use gtk::prelude::*;
+use gtk::{CompositeTemplate, gio, glib};
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/composer_context_bar.ui")]
@@ -12,6 +13,10 @@ pub struct TelegraphComposerContextBar {
     title: TemplateChild<gtk::Label>,
     #[template_child]
     preview: TemplateChild<gtk::Label>,
+    #[template_child]
+    options_button: TemplateChild<gtk::MenuButton>,
+    #[template_child]
+    cancel_button: TemplateChild<gtk::Button>,
 }
 
 #[glib::object_subclass]
@@ -37,5 +42,11 @@ impl TelegraphComposerContextBar {
     pub(super) fn show(&self, title: &str, preview: &str) {
         self.title.set_label(title);
         self.preview.set_label(preview);
+    }
+
+    pub(super) fn set_menu(&self, menu: &gio::MenuModel) {
+        self.options_button.set_menu_model(Some(menu));
+        self.options_button.set_visible(true);
+        self.cancel_button.set_visible(false);
     }
 }

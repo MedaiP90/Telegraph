@@ -137,6 +137,8 @@ impl TelegraphComposer {
                 .replace((gettext("Loading…"), String::new()));
         }
         self.set_document_silently(&document);
+        // The text handler is blocked, so the preview needs its own call.
+        self.schedule_preview();
         self.refresh_mode();
         self.drafts.set_synced(self.current_draft());
         if let Some(reply) = reply {

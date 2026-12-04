@@ -437,6 +437,7 @@ impl TelegraphMessageRow {
         self.show_avatar(content.avatar, &binding.message);
         self.show_side(&content);
         self.bubble.show_content(&content.bubble);
+        self.bubble.show_preview_photo(session);
         let label = content.accessible_label();
         self.bubble
             .update_property(&[gtk::accessible::Property::Label(&label)]);

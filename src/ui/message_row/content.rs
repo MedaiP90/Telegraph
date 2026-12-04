@@ -16,6 +16,7 @@ use crate::session::{
 };
 use crate::ui::chat_row::{chat_title, clock_time};
 use crate::ui::delivery::Delivery;
+use crate::ui::link_preview_card::PreviewContent;
 use crate::ui::message_bubble::{BubbleContent, ForwardHeader};
 use crate::ui::reply_preview::ReplyContent;
 
@@ -113,10 +114,12 @@ impl RowContent {
         let forward = bubble.forward.as_ref().map(ForwardHeader::description);
         let reply = bubble.reply.as_ref().map(ReplyContent::description);
         let body = plain_text(&bubble.blocks, hidden.as_deref());
+        let preview = bubble.preview.as_ref().map(PreviewContent::description);
         let text = forward
             .into_iter()
             .chain(reply)
             .chain([body])
+            .chain(preview)
             .collect::<Vec<_>>()
             .join(", ");
         // The text goes last: it can contain a placeholder.
@@ -167,6 +170,7 @@ fn message_values(data: &MessageData, chat: &Chat, facts: ChatFacts) -> BubbleCo
     };
     BubbleContent {
         blocks: blocks(data),
+        preview: preview(data),
         is_protected: chat.has_protected_content(),
         edited: data.edit_date > 0,
         signature,
@@ -175,6 +179,16 @@ fn message_values(data: &MessageData, chat: &Chat, facts: ChatFacts) -> BubbleCo
         delivery: delivery(data, chat.last_read_outbox_id(), peer_reads),
         ..BubbleContent::default()
     }
+}
+
+fn preview(data: &MessageData) -> Option<PreviewContent> {
+    let MessageContentData::Text(text, Some(preview)) = &data.content else {
+        return None;
+    };
+    Some(PreviewContent {
+        needs_confirmation: preview.needs_confirmation(text),
+        data: (**preview).clone(),
+    })
 }
 
 fn avatar_slot(has_names: bool, group: MessageGroupPosition) -> AvatarSlot {
@@ -203,7 +217,7 @@ fn author(
 
 fn blocks(data: &MessageData) -> Vec<Block> {
     let text = match &data.content {
-        MessageContentData::Text(text) => return to_blocks(text),
+        MessageContentData::Text(text, _) => return to_blocks(text),
         MessageContentData::Unsupported(Summary::Unsupported) => {
             gettext("Unsupported message. Update Telegraph to see it.")
         }

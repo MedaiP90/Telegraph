@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphAvatar`.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::marker::PhantomData;
 
 use adw::subclass::prelude::*;
@@ -10,7 +10,8 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, accessible, glib};
 
 use super::content::{AvatarContent, SpecialChats, sources};
-use crate::session::{Session, TelegraphFile};
+use crate::session::Session;
+use crate::ui::photo_loader::PhotoLoader;
 
 /// Avatars are not urgent: `TDLib` gives other downloads priority over them.
 const DOWNLOAD_PRIORITY: i32 = 1;
@@ -32,12 +33,10 @@ pub struct TelegraphAvatar {
     /// Width and height in pixels. -1 for the natural size.
     #[property(get = Self::size, set = Self::set_size, minimum = -1, default = -1)]
     size: PhantomData<i32>,
-    /// File ID of the photo to show. A photo that loads late must match it.
-    photo: Cell<i32>,
     /// Handlers on the item and on the user of a chat.
     item_handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
-    /// The file whose download the avatar waits for.
-    file_handler: RefCell<Option<(TelegraphFile, glib::SignalHandlerId)>>,
+    /// Loads the photo of the item.
+    photo: PhotoLoader,
 }
 
 #[glib::object_subclass]
@@ -60,7 +59,7 @@ impl ObjectImpl for TelegraphAvatar {
     fn dispose(&self) {
         // The item and the file live longer than the widget.
         self.unwatch_item();
-        self.unwatch_file();
+        self.photo.cancel();
     }
 }
 
@@ -113,15 +112,9 @@ impl TelegraphAvatar {
         }
     }
 
-    fn unwatch_file(&self) {
-        if let Some((file, handler)) = self.file_handler.take() {
-            file.disconnect(handler);
-        }
-    }
-
     /// Shows the name or symbol of the item at once, and then its photo.
     fn refresh(&self) {
-        self.unwatch_file();
+        self.photo.cancel();
         let session = self.session.borrow().clone();
         let content = match (&session, self.item.borrow().as_ref()) {
             (Some(session), Some(item)) => AvatarContent::of(item, special_chats(session)),
@@ -132,7 +125,7 @@ impl TelegraphAvatar {
 
     pub(super) fn show_named_photo(&self, session: &Session, name: &str, photo: i32) {
         self.unwatch_item();
-        self.unwatch_file();
+        self.photo.cancel();
         self.item.replace(None);
         self.session.replace(Some(session.clone()));
         let content = AvatarContent {
@@ -145,7 +138,6 @@ impl TelegraphAvatar {
 
     fn show_loaded_content(&self, session: Option<&Session>, content: &AvatarContent) {
         self.show_content(content);
-        self.photo.set(content.photo);
         if let Some(session) = session
             && content.photo != 0
         {
@@ -168,49 +160,13 @@ impl TelegraphAvatar {
 
     /// Shows the photo from the cache, from the disk, or after its download.
     fn show_photo(&self, session: &Session, file_id: i32) {
-        if let Some(texture) = session.cached_texture(file_id) {
-            self.avatar.set_custom_image(Some(&texture));
-            return;
-        }
-        let file = session.file(file_id);
-        if file.is_completed() {
-            self.load_photo(session, &file);
-            return;
-        }
-        let handler = file.connect_is_completed_notify(glib::clone!(
-            #[weak(rename_to = avatar)]
-            self.obj(),
-            #[weak]
-            session,
-            move |file| {
-                if file.is_completed() {
-                    avatar.imp().load_photo(&session, file);
-                }
-            }
-        ));
-        self.file_handler.replace(Some((file.clone(), handler)));
-        file.download(session.client(), DOWNLOAD_PRIORITY);
-    }
-
-    fn load_photo(&self, session: &Session, file: &TelegraphFile) {
         let avatar = self.obj().downgrade();
-        let session = session.clone();
-        let file = file.clone();
-        glib::spawn_future_local(async move {
-            let Some(texture) = session.load_texture(&file).await else {
-                return;
-            };
-            let Some(avatar) = avatar.upgrade() else {
-                return;
-            };
-            let imp = avatar.imp();
-            // A recycled row can show another item or account by now.
-            let is_current =
-                imp.photo.get() == file.id() && imp.session.borrow().as_ref() == Some(&session);
-            if is_current {
-                imp.avatar.set_custom_image(Some(&texture));
-            }
-        });
+        self.photo
+            .load(session, file_id, DOWNLOAD_PRIORITY, move |texture| {
+                if let Some(avatar) = avatar.upgrade() {
+                    avatar.imp().avatar.set_custom_image(Some(texture));
+                }
+            });
     }
 }
 

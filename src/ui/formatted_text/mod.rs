@@ -5,6 +5,8 @@
 mod clip;
 mod imp;
 mod links;
+
+pub(crate) use links::open_url;
 mod quote;
 mod spoiler_label;
 
@@ -49,7 +51,7 @@ impl TelegraphFormattedText {
 
     /// Opens a web address, after a question if `ask` is set.
     pub fn open_url(&self, url: &str, ask: bool) {
-        links::open_url(self, url, ask);
+        links::open_url(self.upcast_ref(), url, ask);
     }
 
     /// Stops the copy of the text, for a chat with protected content. Call it before

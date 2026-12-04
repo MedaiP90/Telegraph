@@ -12,10 +12,11 @@ use gtk::glib::subclass::Signal;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 use telegraph_core::{
-    CanSend, ComposerDocument, NoSendReason, ReplyTarget, Runtime, TypingThrottle,
+    CanSend, ComposerDocument, NoSendReason, PreviewSettings, ReplyTarget, Runtime, TypingThrottle,
 };
 
 use super::drafts::DraftSync;
+use super::link_preview::PreviewSync;
 use super::mode::{ComposerMode, ModeState};
 use super::replying::ReplyStep;
 use crate::session::{Chat, Session};
@@ -41,6 +42,8 @@ pub struct TelegraphComposer {
     #[template_child]
     pub(super) context_bar: TemplateChild<TelegraphComposerContextBar>,
     #[template_child]
+    pub(super) preview_bar: TemplateChild<TelegraphComposerContextBar>,
+    #[template_child]
     send_button: TemplateChild<gtk::Button>,
     #[template_child]
     placeholder: TemplateChild<gtk::Label>,
@@ -57,6 +60,7 @@ pub struct TelegraphComposer {
     /// A request of the edit mode runs.
     pub(super) is_saving: Cell<bool>,
     pub(super) drafts: DraftSync,
+    pub(super) link_preview: PreviewSync,
     /// Handler of the text changes of the user. A draft load blocks it.
     pub(super) text_handler: OnceCell<glib::SignalHandlerId>,
 }
@@ -118,6 +122,7 @@ impl ObjectImpl for TelegraphComposer {
         self.text_handler
             .set(handler)
             .expect("internal error: constructed runs one time");
+        self.add_preview_actions();
         self.refresh_mode();
     }
 
@@ -156,6 +161,7 @@ impl TelegraphComposer {
         self.typing.take();
         self.mode.take();
         self.is_saving.set(false);
+        self.reset_preview();
         // Also empties the input if there is no chat or no draft.
         self.load_draft(chat.and_then(|(_, chat)| chat.draft_content()));
         if let Some((_, chat)) = chat {
@@ -240,6 +246,7 @@ impl TelegraphComposer {
         } else {
             ("go-up-symbolic", gettext("Send Message"))
         };
+        self.refresh_preview_bar();
         self.send_button.set_icon_name(icon);
         self.send_button.set_tooltip_text(Some(&tooltip));
         // A disabled action lets the Escape key go on.
@@ -270,6 +277,7 @@ impl TelegraphComposer {
         // The other people do not see that the account changes an old message.
         self.send_typing(self.has_text() && !self.is_editing());
         self.schedule_draft_save();
+        self.schedule_preview();
     }
 
     /// Tells the chat that the user writes or stopped, if it is time to do so.
@@ -305,15 +313,22 @@ impl TelegraphComposer {
         }
         let document = self.input.document();
         let reply = self.mode.borrow_mut().take_reply();
+        let preview = self.preview_settings(&chat);
+        self.reset_preview();
         let (client, chat_id) = (session.client(), chat.id());
         let composer = self.obj().downgrade();
         glib::spawn_future_local(async move {
             let (sent, sent_reply) = (document.clone(), reply.clone());
-            let request = async move { client.send_text(chat_id, &sent, sent_reply).await };
+            let sent_preview = preview.clone();
+            let request = async move {
+                client
+                    .send_text(chat_id, &sent, sent_reply, &sent_preview)
+                    .await
+            };
             if let Err(failure) = run_on_runtime(request).await
                 && let Some(composer) = composer.upgrade()
             {
-                composer.imp().restore(chat_id, &document, reply);
+                composer.imp().restore(chat_id, &document, reply, preview);
                 composer.imp().show_toast(&failure.message);
             }
         });
@@ -324,7 +339,13 @@ impl TelegraphComposer {
     }
 
     /// Gives back a rejected message, if the user did not write more.
-    fn restore(&self, chat_id: i64, document: &ComposerDocument, reply: Option<ReplyTarget>) {
+    fn restore(
+        &self,
+        chat_id: i64,
+        document: &ComposerDocument,
+        reply: Option<ReplyTarget>,
+        preview: PreviewSettings,
+    ) {
         if !self.shows_chat(chat_id) || self.input.buffer().char_count() != 0 {
             return;
         }
@@ -334,6 +355,7 @@ impl TelegraphComposer {
             self.mode.borrow_mut().start_reply(reply);
             self.refresh_mode();
         }
+        self.restore_preview(preview);
         self.input.set_document(document);
     }
 

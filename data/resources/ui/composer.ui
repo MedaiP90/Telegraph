@@ -16,6 +16,11 @@
       <object class="GtkBox">
         <property name="orientation">vertical</property>
         <child>
+          <object class="TelegraphComposerContextBar" id="preview_bar">
+            <property name="visible">false</property>
+          </object>
+        </child>
+        <child>
           <object class="TelegraphComposerContextBar" id="context_bar">
             <property name="visible">false</property>
           </object>

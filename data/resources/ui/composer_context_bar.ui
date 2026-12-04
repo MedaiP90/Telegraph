@@ -36,7 +36,22 @@
           </object>
         </child>
         <child>
-          <object class="GtkButton">
+          <object class="GtkMenuButton" id="options_button">
+            <property name="visible">false</property>
+            <property name="icon-name">view-more-symbolic</property>
+            <property name="tooltip-text" translatable="yes">Link Preview Options</property>
+            <property name="direction">up</property>
+            <property name="valign">center</property>
+            <property name="width-request">44</property>
+            <property name="height-request">44</property>
+            <style>
+              <class name="flat"/>
+              <class name="circular"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="cancel_button">
             <property name="icon-name">window-close-symbolic</property>
             <property name="tooltip-text" translatable="yes">Cancel</property>
             <property name="action-name">composer.cancel</property>

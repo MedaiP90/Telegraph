@@ -52,6 +52,8 @@
           <li>Press Ctrl+Up or Ctrl+Down in the message field to choose the message to reply to. Escape cancels.</li>
           <li>Edit your text messages from the message menu, or press Up in an empty message field to edit your last one. Escape cancels.</li>
           <li>Save an edit without text to delete the message.</li>
+          <li>Messages with a link show a preview card. Select it to open the link.</li>
+          <li>The message field shows the preview of a link before you send it. You can remove it, change the size of its media, put it above the text, or choose another link.</li>
           <li>The other people see that you are typing.</li>
           <li>Text that you do not send stays as a draft of the chat, with its reply, and syncs with your other devices.</li>
           <li>Right-click or long-press a message, or press the Menu key, to copy its text or its link.</li>

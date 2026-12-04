@@ -10,9 +10,10 @@ use gtk::glib;
 use gtk::subclass::prelude::*;
 use telegraph_core::Block;
 
-use crate::session::MessageGroupPosition;
+use crate::session::{MessageGroupPosition, Session};
 use crate::ui::composer::Selection;
 use crate::ui::delivery::Delivery;
+use crate::ui::link_preview_card::PreviewContent;
 use crate::ui::reply_preview::ReplyContent;
 pub use forward::{ForwardHeader, ForwardLink};
 
@@ -27,6 +28,8 @@ pub(super) struct BubbleContent {
     /// The answered message.
     pub(super) reply: Option<ReplyContent>,
     pub(super) blocks: Vec<Block>,
+    /// The card of a link in the text.
+    pub(super) preview: Option<PreviewContent>,
     /// The chat does not let the user copy the text.
     pub(super) is_protected: bool,
     pub(super) spoilers_revealed: bool,
@@ -55,6 +58,11 @@ impl TelegraphMessageBubble {
     /// Shows the content. A text that did not change keeps its selection.
     pub(super) fn show_content(&self, content: &BubbleContent) {
         self.imp().show_content(content);
+    }
+
+    /// Loads the photo of the link preview card, if the content has one.
+    pub(super) fn show_preview_photo(&self, session: &Session) {
+        self.imp().show_preview_photo(session);
     }
 
     /// Returns the text that the user selected in the message.

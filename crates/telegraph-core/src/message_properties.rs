@@ -46,7 +46,7 @@ pub fn is_selectable(message: &MessageData) -> bool {
 /// Returns the commands that apply to the message.
 #[must_use]
 pub fn menu_items(properties: &types::MessageProperties, message: &MessageData) -> Vec<MenuItem> {
-    let has_text = matches!(message.content, MessageContentData::Text(_));
+    let has_text = matches!(message.content, MessageContentData::Text(..));
     let pin = if message.is_pinned {
         MenuItem::Unpin
     } else {
@@ -150,7 +150,7 @@ mod tests {
     fn text_message() -> MessageData {
         let text = serde_json::from_value(json!({ "text": "Hi", "entities": [] })).unwrap();
         MessageData {
-            content: MessageContentData::Text(text),
+            content: MessageContentData::Text(text, None),
             ..MessageData::default()
         }
     }

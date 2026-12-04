@@ -37,9 +37,9 @@ pub(super) fn activate(text: &TelegraphFormattedText, links: &[LinkRange], href:
                     }
                 )
             });
-            open_url(text, url, ask);
+            open_url(text.upcast_ref(), url, ask);
         }
-        Link::Email(_) | Link::Phone(_) => launch(text, href),
+        Link::Email(_) | Link::Phone(_) => launch(text.upcast_ref(), href),
         Link::User(id) => run_action(text, "win.open-user", &id.to_variant()),
         Link::Username(name) => run_action(text, "win.open-username", &name.to_variant()),
         Link::Hashtag(_) | Link::Cashtag(_) => show_toast(text, &gettext("Search comes later")),
@@ -55,7 +55,7 @@ pub(super) fn activate(text: &TelegraphFormattedText, links: &[LinkRange], href:
 }
 
 /// Opens a web address, after a question if `ask` is set.
-pub(super) fn open_url(text: &TelegraphFormattedText, url: &str, ask: bool) {
+pub(crate) fn open_url(text: &gtk::Widget, url: &str, ask: bool) {
     if ask {
         confirm(text, url.to_owned());
     } else {
@@ -74,7 +74,7 @@ fn show_toast(text: &TelegraphFormattedText, message: &str) {
 }
 
 /// Opens the address with the default application. It uses the portal in a sandbox.
-fn launch(text: &TelegraphFormattedText, uri: &str) {
+fn launch(text: &gtk::Widget, uri: &str) {
     let window = text.root().and_downcast::<gtk::Window>();
     gtk::UriLauncher::new(uri).launch(window.as_ref(), gio::Cancellable::NONE, |result| {
         if let Err(error) = result {
@@ -84,7 +84,7 @@ fn launch(text: &TelegraphFormattedText, uri: &str) {
     });
 }
 
-fn confirm(text: &TelegraphFormattedText, url: String) {
+fn confirm(text: &gtk::Widget, url: String) {
     let body = gettext("Open {url}?").replace("{url}", &url);
     let dialog = adw::AlertDialog::new(Some(&gettext("Open Link?")), Some(&body));
     dialog.add_responses(&[

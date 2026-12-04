@@ -56,7 +56,7 @@ impl TelegraphComposer {
         let data = message.data();
         // Secret chats do not accept quotes.
         let quote = match (&data.content, selection) {
-            (MessageContentData::Text(text), Some(selection))
+            (MessageContentData::Text(text, _), Some(selection))
                 if chat.chat_type() != ChatType::Secret =>
             {
                 text_quote(text, &selection.before, &selection.selected)

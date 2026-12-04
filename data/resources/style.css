@@ -255,3 +255,16 @@
 .quote:dir(rtl) {
   border-right: 3px solid var(--accent-bg-color);
 }
+
+/* Link preview card: a bar in the accent color on the start side. */
+.link-preview {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent-bg-color);
+  font-weight: normal;
+}
+
+.link-preview:dir(rtl) {
+  border-left: none;
+  border-right: 3px solid var(--accent-bg-color);
+}

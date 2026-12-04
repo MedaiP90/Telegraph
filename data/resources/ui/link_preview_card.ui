@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLinkPreviewCard" parent="AdwBin">
+    <property name="child">
+      <object class="GtkButton">
+        <signal name="clicked" handler="on_clicked" swapped="true"/>
+        <style>
+          <class name="flat"/>
+          <class name="link-preview"/>
+        </style>
+        <property name="child">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">4</property>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">8</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="hexpand">true</property>
+                    <child>
+                      <object class="GtkLabel" id="site_name">
+                        <property name="xalign">0</property>
+                        <property name="ellipsize">end</property>
+                        <property name="max-width-chars">30</property>
+                        <style>
+                          <class name="caption-heading"/>
+                          <class name="accent"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="title">
+                        <property name="xalign">0</property>
+                        <property name="wrap">true</property>
+                        <property name="wrap-mode">word-char</property>
+                        <property name="lines">2</property>
+                        <property name="ellipsize">end</property>
+                        <property name="max-width-chars">30</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="description">
+                        <property name="xalign">0</property>
+                        <property name="wrap">true</property>
+                        <property name="wrap-mode">word-char</property>
+                        <property name="lines">3</property>
+                        <property name="ellipsize">end</property>
+                        <property name="max-width-chars">30</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="media">
+                        <property name="xalign">0</property>
+                        <property name="ellipsize">end</property>
+                        <property name="max-width-chars">30</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="small_photo">
+                    <property name="visible">false</property>
+                    <property name="pixel-size">56</property>
+                    <property name="valign">start</property>
+                    <property name="accessible-role">presentation</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwClamp" id="large_frame">
+                <property name="visible">false</property>
+                <property name="orientation">vertical</property>
+                <property name="maximum-size">240</property>
+                <property name="tightening-threshold">240</property>
+                <property name="child">
+                  <object class="GtkPicture" id="large_photo">
+                    <property name="content-fit">contain</property>
+                    <property name="accessible-role">presentation</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

@@ -20,6 +20,7 @@ pub mod files;
 pub mod forward;
 pub mod grouping;
 pub mod history;
+pub mod link_preview;
 pub mod log;
 pub mod message_properties;
 pub mod model;
@@ -61,6 +62,7 @@ pub use files::FileData;
 pub use forward::{Forward, ForwardOptions, Origin, forward_origin};
 pub use grouping::{GroupPosition, group_position};
 pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
+pub use link_preview::{Debounce, LinkPreviewData, PreviewMedia, PreviewSettings, link_urls};
 pub use message_properties::{MenuItem, TranscriptLine, is_selectable, menu_items, transcript};
 pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,

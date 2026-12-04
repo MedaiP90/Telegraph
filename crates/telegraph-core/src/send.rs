@@ -10,6 +10,7 @@ use tdlib_rs::{enums, functions, types};
 use crate::client::Client;
 use crate::composer_document::ComposerDocument;
 use crate::error::{Error, Result};
+use crate::link_preview::PreviewSettings;
 
 /// Telegram shows a typing status for about 6 seconds. Send it again before that.
 const TYPING_INTERVAL: Duration = Duration::from_secs(5);
@@ -145,9 +146,15 @@ impl Client {
         chat_id: i64,
         document: &ComposerDocument,
         reply: Option<ReplyTarget>,
+        preview: &PreviewSettings,
     ) -> Result<()> {
         let text = self.outgoing_text(document).await?;
-        let content = text_content(text, None, true);
+        let mut preview = preview.clone();
+        // The input can change after the user made a choice.
+        if preview != PreviewSettings::default() {
+            preview.keep_for(&self.input_urls(document).await?);
+        }
+        let content = text_content(text, preview.to_options(), true);
         let reply_to = reply.map(input_reply);
         functions::send_message(chat_id, None, reply_to, None, content, self.id()).await?;
         Ok(())
@@ -188,7 +195,10 @@ impl Client {
 
     /// `TDLib` reads the Markdown markers of a document that has no formats. A document
     /// with formats goes as it is.
-    async fn outgoing_text(&self, document: &ComposerDocument) -> Result<types::FormattedText> {
+    pub(crate) async fn outgoing_text(
+        &self,
+        document: &ComposerDocument,
+    ) -> Result<types::FormattedText> {
         let text = document.to_formatted_text();
         if !text.entities.is_empty() {
             return Ok(text);

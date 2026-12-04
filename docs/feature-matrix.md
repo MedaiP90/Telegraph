@@ -23,7 +23,7 @@ Status values: `not started`, `partial`, `done`. Each milestone release task upd
 | Sponsored messages in bot chats, video ads, and search results | not started | later |
 | Composer and sending text | not started | M4 |
 | Edit, delete, reply, forward messages | not started | M4 |
-| Drafts and link previews | not started | M4 |
+| Drafts and link previews | done, manual checks open; no Instant View, no media players until M5 | M4 |
 | Mentions, emoji, reactions | not started | M4 |
 | Pinned, scheduled, silent, failed messages | not started | M4 |
 | Photos, albums, media viewer | not started | M5 |

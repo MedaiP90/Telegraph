@@ -142,7 +142,7 @@ fn copy_text(page: &TelegraphChatPage, message: &Message) {
     if is_blocked(page) {
         return;
     }
-    if let MessageContentData::Text(text) = message.data().content {
+    if let MessageContentData::Text(text, _) = message.data().content {
         set_clipboard(
             &page.clipboard(),
             &ComposerDocument::from_formatted_text(&text),
@@ -263,7 +263,7 @@ fn is_blocked(page: &TelegraphChatPage) -> bool {
 fn line(message: &Message) -> TranscriptLine {
     let data = message.data();
     let text = match &data.content {
-        MessageContentData::Text(text) => text.text.clone(),
+        MessageContentData::Text(text, _) => text.text.clone(),
         MessageContentData::Unsupported(summary) => summary_text(summary, data.is_outgoing),
     };
     TranscriptLine {

@@ -38,7 +38,7 @@ impl TelegraphComposer {
 
     fn load_for_edit(&self, message: &Message) {
         let data = message.data();
-        let MessageContentData::Text(text) = &data.content else {
+        let MessageContentData::Text(text, _) = &data.content else {
             return;
         };
         // The edit mode saves no draft, so the new message must be safe before it starts.
@@ -286,5 +286,5 @@ fn is_own_text(message: &Message) -> bool {
     let data = message.data();
     data.is_outgoing
         && data.send_state == SendState::Sent
-        && matches!(data.content, MessageContentData::Text(_))
+        && matches!(data.content, MessageContentData::Text(..))
 }

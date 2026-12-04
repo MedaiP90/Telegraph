@@ -6,6 +6,7 @@ use tdlib_rs::enums::{self, Update};
 use tdlib_rs::types;
 
 use super::chat::{MessageSender, SendState};
+use crate::link_preview::LinkPreviewData;
 use crate::summary::{Summary, message_summary, visible_text};
 
 /// The data of one message. IDs and dates that are 0 mean "none".
@@ -53,7 +54,8 @@ pub struct MessageData {
 #[derive(Clone, Debug, PartialEq)]
 pub enum MessageContentData {
     /// A text message.
-    Text(types::FormattedText),
+    /// A text, and the preview of one of its links.
+    Text(types::FormattedText, Option<Box<LinkPreviewData>>),
     /// A content that the application cannot show in full yet.
     Unsupported(Summary),
 }
@@ -118,7 +120,7 @@ impl MessageContentData {
     #[must_use]
     pub fn summary(&self) -> Summary {
         match self {
-            Self::Text(text) => Summary::Text(visible_text(text)),
+            Self::Text(text, _) => Summary::Text(visible_text(text)),
             Self::Unsupported(summary) => summary.clone(),
         }
     }
@@ -133,7 +135,10 @@ impl Default for MessageContentData {
 impl From<&enums::MessageContent> for MessageContentData {
     fn from(content: &enums::MessageContent) -> Self {
         match content {
-            enums::MessageContent::MessageText(message) => Self::Text(message.text.clone()),
+            enums::MessageContent::MessageText(message) => {
+                let preview = message.link_preview.as_ref().map(|p| Box::new(p.into()));
+                Self::Text(message.text.clone(), preview)
+            }
             other => Self::Unsupported(message_summary(other)),
         }
     }
@@ -281,7 +286,7 @@ mod tests {
         let Some((7, MessageChange::Content { id: 3, content })) = change else {
             panic!("unexpected change: {change:?}");
         };
-        let MessageContentData::Text(text) = content else {
+        let MessageContentData::Text(text, _) = content else {
             panic!("expected a text: {content:?}");
         };
         assert_eq!(text.text, "Hi");
