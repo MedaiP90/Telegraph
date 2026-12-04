@@ -53,7 +53,7 @@ pub use countries::{
     locale_region, national_part, normalize_phone_number, typed_part,
 };
 pub use date_separator::{DateLabel, date_label};
-pub use delete::DeleteReach;
+pub use delete::{DeleteOptions, DeleteReach, Deletion, Moderation, ModerationTarget};
 pub use error::{Error, Result};
 pub use files::FileData;
 pub use forward::{Origin, forward_origin};

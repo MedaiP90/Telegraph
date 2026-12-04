@@ -7,7 +7,7 @@ use gettextrs::gettext;
 
 use crate::session::{Chat, ChatType, MemberStatus};
 use crate::ui::chat_row::member_status;
-use crate::ui::confirm_dialog::{confirm_dialog, is_confirmed};
+use crate::ui::confirm_dialog::{confirm_dialog, is_confirmed, wrapping_check};
 
 /// What the user confirmed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -41,7 +41,7 @@ pub(super) async fn confirm_delete(
     let revoke = (is_person && can_delete_for_all).then(|| {
         // The title goes in a check button, which reads `_` as a mnemonic.
         let name = title.replace('_', "__");
-        check(&gettext("_Also delete for {name}").replace("{name}", &name))
+        wrapping_check(&gettext("_Also delete for {name}").replace("{name}", &name))
     });
     if let Some(revoke) = &revoke {
         dialog.set_extra_child(Some(revoke));
@@ -64,14 +64,14 @@ pub(super) async fn confirm_leave(
     let choices = gtk::Box::new(gtk::Orientation::Vertical, 6);
     // Telegram keeps a basic group in the list after the account leaves it.
     let remove = (chat.chat_type() == ChatType::BasicGroup).then(|| {
-        let remove = check(&gettext("Also _remove from the chat list"));
+        let remove = wrapping_check(&gettext("Also _remove from the chat list"));
         remove.set_active(true);
         choices.append(&remove);
         remove
     });
     let is_owner = member_status(chat) == Some(MemberStatus::Creator);
     let for_all = (is_owner && can_delete_for_all).then(|| {
-        let for_all = check(&gettext("Delete for all _members"));
+        let for_all = wrapping_check(&gettext("Delete for all _members"));
         choices.append(&for_all);
         for_all
     });
@@ -96,14 +96,4 @@ pub(super) async fn confirm_leave(
             remove: remove.is_some_and(|check| check.is_active()),
         }
     })
-}
-
-fn check(label: &str) -> gtk::CheckButton {
-    let check = gtk::CheckButton::with_mnemonic(label);
-    // A long name must not make the dialog wider than a narrow window.
-    if let Some(label) = check.last_child().and_downcast::<gtk::Label>() {
-        label.set_wrap(true);
-        label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    }
-    check
 }

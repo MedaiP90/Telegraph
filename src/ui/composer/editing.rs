@@ -6,7 +6,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::glib;
-use telegraph_core::{ComposerDocument, DeleteReach, MessageContentData, SendState};
+use telegraph_core::{ComposerDocument, Deletion, MessageContentData, Moderation, SendState};
 
 use super::imp::TelegraphComposer;
 use super::mode::SaveStep;
@@ -135,31 +135,34 @@ impl TelegraphComposer {
             let imp = composer.imp();
             let request = {
                 let client = client.clone();
-                async move { client.message_properties(chat_id, message_id).await }
+                async move { client.delete_options(chat_id, &[message_id], None).await }
             };
-            let reach = match run_on_runtime(request).await {
-                Ok(properties) => DeleteReach::of(&properties),
+            let options = match run_on_runtime(request).await {
+                Ok(options) => options,
                 Err(failure) => {
                     imp.show_toast(&failure.message);
                     None
                 }
             };
-            let revoke = match reach {
-                Some(reach) => confirm_delete(&composer, reach).await,
+            let choice = match options {
+                Some(options) => confirm_delete(&composer, &chat, 1, options).await,
                 None => None,
             };
             if !imp.is_editing_message(chat_id, message_id) {
                 return;
             }
-            let Some(revoke) = revoke else {
+            let Some(choice) = choice else {
                 imp.set_saving(false);
                 return;
             };
-            let request = async move {
-                client
-                    .delete_messages(chat_id, vec![message_id], revoke)
-                    .await
+            let deletion = Deletion {
+                chat_id,
+                message_ids: vec![message_id],
+                revoke: choice.revoke,
+                target: None,
+                moderation: Moderation::default(),
             };
+            let request = async move { client.delete_messages(deletion).await };
             imp.finish_after(chat_id, message_id, request);
         });
     }

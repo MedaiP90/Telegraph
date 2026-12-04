@@ -6,12 +6,16 @@ use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use telegraph_core::{ComposerDocument, MessageContentData, TranscriptLine, transcript};
+use telegraph_core::{
+    Client, ComposerDocument, DeleteOptions, Deletion, MessageContentData, MessageSender,
+    Moderation, ModerationTarget, TranscriptLine, transcript,
+};
 
 use super::TelegraphChatPage;
-use crate::session::{Message, summary_text};
+use crate::session::{Chat, Message, summary_text};
 use crate::ui::chat_row::clock_time;
 use crate::ui::composer_input::set_clipboard;
+use crate::ui::delete_dialog::confirm_delete;
 use crate::ui::formatted_text::protected_content_message;
 use crate::ui::message_menu::ACTION_GROUP;
 use crate::ui::message_row::sender_name;
@@ -19,6 +23,7 @@ use crate::ui::request::run_on_runtime;
 
 const COPY_SELECTION: &str = "copy-selection";
 const CANCEL_SELECTION: &str = "cancel-selection";
+const DELETE_SELECTION: &str = "delete-selection";
 
 /// Adds the `message` actions to the page.
 pub(super) fn install(page: &TelegraphChatPage) {
@@ -29,6 +34,12 @@ pub(super) fn install(page: &TelegraphChatPage) {
     add_message_action(&actions, page, "select", toggle_selection);
     add_message_action(&actions, page, "copy-text", copy_text);
     add_message_action(&actions, page, "copy-link", copy_link);
+    add_message_action(&actions, page, "delete", |page, message| {
+        delete(page, std::slice::from_ref(message));
+    });
+    add_selection_action(&actions, page, DELETE_SELECTION, |page| {
+        delete(page, &page.imp().message_selection().messages());
+    });
     add_selection_action(&actions, page, COPY_SELECTION, copy_selection);
     add_selection_action(&actions, page, CANCEL_SELECTION, |page| {
         page.imp().message_selection().clear();
@@ -41,9 +52,9 @@ pub(super) fn install(page: &TelegraphChatPage) {
     });
 }
 
-/// A disabled `cancel-selection` lets the Escape key go on.
+/// A disabled action lets its key (Escape or Delete) go on.
 fn enable_selection_actions(actions: &gio::SimpleActionGroup, enabled: bool) {
-    for name in [COPY_SELECTION, CANCEL_SELECTION] {
+    for name in [COPY_SELECTION, CANCEL_SELECTION, DELETE_SELECTION] {
         if let Some(action) = actions
             .lookup_action(name)
             .and_downcast::<gio::SimpleAction>()
@@ -138,6 +149,75 @@ fn copy_selection(page: &TelegraphChatPage) {
     let lines: Vec<TranscriptLine> = selection.messages().iter().map(line).collect();
     page.clipboard().set_text(&transcript(&lines));
     selection.clear();
+}
+
+/// Asks the user to delete the messages, then deletes them.
+fn delete(page: &TelegraphChatPage, messages: &[Message]) {
+    let session = page.imp().session.borrow().clone();
+    let (Some(session), Some(chat)) = (session, page.chat()) else {
+        return;
+    };
+    let senders: Vec<MessageSender> = messages.iter().map(|m| m.data().sender).collect();
+    // The choices of the user complete it.
+    let deletion = Deletion {
+        chat_id: chat.id(),
+        message_ids: messages.iter().map(Message::id).collect(),
+        revoke: false,
+        target: ModerationTarget::of(chat.kind(), &senders, session.my_id()),
+        moderation: Moderation::default(),
+    };
+    let client = session.client();
+    let page = page.downgrade();
+    glib::spawn_future_local(async move {
+        let options = load_delete_options(&page, &chat, client.clone(), &deletion).await;
+        let (Some(options), Some(page)) = (options, page.upgrade()) else {
+            return;
+        };
+        let count = deletion.message_ids.len();
+        let Some(choice) = confirm_delete(&page, &chat, count, options).await else {
+            return;
+        };
+        // The user can leave the chat while the dialog is open.
+        if page.chat().as_ref() == Some(&chat) {
+            page.imp().message_selection().clear();
+        }
+        let deletion = Deletion {
+            revoke: choice.revoke,
+            moderation: choice.moderation,
+            ..deletion
+        };
+        let request = async move { client.delete_messages(deletion).await };
+        if let Err(failure) = run_on_runtime(request).await {
+            page.show_toast(&failure.message);
+        }
+    });
+}
+
+/// Returns what the account can do with the messages. `None` if there is nothing to ask:
+/// the page is gone or shows another chat, or a toast tells why.
+async fn load_delete_options(
+    page: &glib::WeakRef<TelegraphChatPage>,
+    chat: &Chat,
+    client: Client,
+    deletion: &Deletion,
+) -> Option<DeleteOptions> {
+    let (chat_id, ids, target) = (
+        deletion.chat_id,
+        deletion.message_ids.clone(),
+        deletion.target,
+    );
+    let request = async move { client.delete_options(chat_id, &ids, target).await };
+    let result = run_on_runtime(request).await;
+    let page = page.upgrade()?;
+    if page.chat().as_ref() != Some(chat) {
+        return None;
+    }
+    match result {
+        Ok(Some(options)) => return Some(options),
+        Ok(None) => page.show_toast(&gettext("You cannot delete these messages together")),
+        Err(failure) => page.show_toast(&failure.message),
+    }
+    None
 }
 
 /// Tells the user if the chat does not let them copy.

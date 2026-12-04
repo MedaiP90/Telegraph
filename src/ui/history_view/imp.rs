@@ -219,8 +219,8 @@ impl TelegraphHistoryView {
         self.queue_update();
     }
 
-    /// Opens the menu with the `Menu` key or Shift+F10. In the selection mode, Space and
-    /// Enter toggle the focused message.
+    /// Opens the menu with the `Menu` key or Shift+F10, and deletes with `Delete`. In the
+    /// selection mode, Space and Enter toggle the focused message.
     #[template_callback]
     fn on_key_pressed(
         &self,
@@ -235,6 +235,15 @@ impl TelegraphHistoryView {
             || (key == gdk::Key::F10 && modifiers.contains(gdk::ModifierType::SHIFT_MASK));
         if is_menu_key {
             self.show_message_menu(message.id(), None);
+        } else if key == gdk::Key::Delete
+            // In the selection mode, the shortcut of the view deletes the selection.
+            && self.message_selection.is_empty()
+            && is_selectable(&message.data())
+        {
+            let target = message.id().to_variant();
+            if let Err(error) = self.obj().activate_action("message.delete", Some(&target)) {
+                tracing::debug!("cannot delete the message: {error}");
+            }
         } else if is_row_focused
             && !self.message_selection.is_empty()
             && matches!(key, gdk::Key::space | gdk::Key::Return | gdk::Key::KP_Enter)

@@ -45,10 +45,7 @@ fn entry(item: MenuItem) -> Option<(String, &'static str)> {
         MenuItem::CopyText => Some((gettext("_Copy Text"), "copy-text")),
         MenuItem::CopyLink => Some((gettext("Copy _Link"), "copy-link")),
         MenuItem::Select => Some((gettext("_Select"), "select")),
-        MenuItem::Reply
-        | MenuItem::Pin
-        | MenuItem::Unpin
-        | MenuItem::Forward
-        | MenuItem::Delete => None,
+        MenuItem::Delete => Some((gettext("_Delete"), "delete")),
+        MenuItem::Reply | MenuItem::Pin | MenuItem::Unpin | MenuItem::Forward => None,
     }
 }

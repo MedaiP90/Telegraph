@@ -24,3 +24,14 @@ pub async fn is_confirmed(dialog: &adw::AlertDialog, parent: &impl IsA<gtk::Widg
     let response: glib::GString = dialog.clone().choose_future(Some(parent)).await;
     response == CONFIRM
 }
+
+/// Creates a check button for the extra child of a dialog.
+pub fn wrapping_check(label: &str) -> gtk::CheckButton {
+    let check = gtk::CheckButton::with_mnemonic(label);
+    // A long name must not make the dialog wider than a narrow window.
+    if let Some(label) = check.last_child().and_downcast::<gtk::Label>() {
+        label.set_wrap(true);
+        label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    }
+    check
+}

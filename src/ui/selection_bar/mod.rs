@@ -12,7 +12,7 @@ pub use selection::MessageSelection;
 
 glib::wrapper! {
     /// Shows the number of selected messages and their actions. It activates
-    /// `message.cancel-selection` and `message.copy-selection`.
+    /// `message.cancel-selection`, `message.copy-selection`, and `message.delete-selection`.
     pub struct TelegraphSelectionBar(ObjectSubclass<imp::TelegraphSelectionBar>)
         @extends adw::Bin, gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
