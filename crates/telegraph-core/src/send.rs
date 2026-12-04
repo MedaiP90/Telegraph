@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The requests that write to a chat, and the rhythm of the typing status.
+//! The requests that write to a chat, the reply to a message, and the rhythm of the
+//! typing status.
 
 use std::time::{Duration, Instant};
 
@@ -12,6 +13,89 @@ use crate::error::{Error, Result};
 
 /// Telegram shows a typing status for about 6 seconds. Send it again before that.
 const TYPING_INTERVAL: Duration = Duration::from_secs(5);
+
+/// `TDLib` default of the option `message_reply_quote_length_max`, in characters.
+const MAX_QUOTE_CHARS: usize = 1024;
+
+/// The message that a new message answers.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReplyTarget {
+    /// The answered message, in the same chat.
+    pub message_id: i64,
+    /// The part of its text that the user selected.
+    pub quote: Option<types::InputTextQuote>,
+}
+
+/// Returns the quote of a selection in a message. `None` if the message does not have
+/// the selected text.
+///
+/// `shown_before` is the shown text of the message before the selection. It tells which
+/// occurrence of a repeated text the user selected.
+#[must_use]
+pub fn text_quote(
+    message: &types::FormattedText,
+    shown_before: &str,
+    selected: &str,
+) -> Option<types::InputTextQuote> {
+    let selected: String = selected.chars().take(MAX_QUOTE_CHARS).collect();
+    if selected.is_empty() {
+        return None;
+    }
+    // ponytail: counts occurrences that do not overlap. A repeated pattern that overlaps
+    // itself, such as "aa" in "aaaa", can give the position of a neighbor.
+    let earlier = shown_before.matches(&selected).count();
+    let (start, _) = message
+        .text
+        .match_indices(&selected)
+        .nth(earlier)
+        .or_else(|| message.text.match_indices(&selected).next())?;
+    let position = utf16_length(&message.text[..start]);
+    let entities = quote_entities(&message.entities, position, utf16_length(&selected));
+    Some(types::InputTextQuote {
+        text: types::FormattedText {
+            text: selected,
+            entities,
+        },
+        position,
+    })
+}
+
+fn utf16_length(text: &str) -> i32 {
+    i32::try_from(text.encode_utf16().count()).unwrap_or(i32::MAX)
+}
+
+/// Cuts the entities to the quote. `TDLib` needs the formats of these types in a quote.
+fn quote_entities(
+    entities: &[types::TextEntity],
+    start: i32,
+    length: i32,
+) -> Vec<types::TextEntity> {
+    use enums::TextEntityType as Kind;
+    let end = start.saturating_add(length);
+    entities
+        .iter()
+        .filter(|entity| {
+            matches!(
+                entity.r#type,
+                Kind::Bold
+                    | Kind::Italic
+                    | Kind::Underline
+                    | Kind::Strikethrough
+                    | Kind::Spoiler
+                    | Kind::CustomEmoji(_)
+            )
+        })
+        .filter_map(|entity| {
+            let from = entity.offset.max(start);
+            let to = entity.offset.saturating_add(entity.length).min(end);
+            (from < to).then(|| types::TextEntity {
+                offset: from - start,
+                length: to - from,
+                r#type: entity.r#type.clone(),
+            })
+        })
+        .collect()
+}
 
 /// What the account tells the other members about its input.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -48,17 +132,24 @@ impl TypingThrottle {
 }
 
 impl Client {
-    /// Sends a text message and removes the draft of the chat.
+    /// Sends a text message, as a reply if `reply` is set, and removes the draft of the
+    /// chat.
     ///
     /// `TDLib` reports the message with `updateNewMessage`.
     ///
     /// # Errors
     ///
     /// Returns an error if `TDLib` rejects the message.
-    pub async fn send_text(&self, chat_id: i64, document: &ComposerDocument) -> Result<()> {
+    pub async fn send_text(
+        &self,
+        chat_id: i64,
+        document: &ComposerDocument,
+        reply: Option<ReplyTarget>,
+    ) -> Result<()> {
         let text = self.outgoing_text(document).await?;
         let content = text_content(text, None, true);
-        functions::send_message(chat_id, None, None, None, content, self.id()).await?;
+        let reply_to = reply.map(input_reply);
+        functions::send_message(chat_id, None, reply_to, None, content, self.id()).await?;
         Ok(())
     }
 
@@ -126,6 +217,14 @@ impl Client {
     }
 }
 
+fn input_reply(reply: ReplyTarget) -> enums::InputMessageReplyTo {
+    enums::InputMessageReplyTo::Message(types::InputMessageReplyToMessage {
+        message_id: reply.message_id,
+        quote: reply.quote,
+        checklist_task_id: 0,
+    })
+}
+
 fn text_content(
     text: types::FormattedText,
     link_preview_options: Option<types::LinkPreviewOptions>,
@@ -144,6 +243,64 @@ mod tests {
 
     fn seconds(count: u64) -> Duration {
         Duration::from_secs(count)
+    }
+
+    fn formatted(text: &str, entities: Vec<types::TextEntity>) -> types::FormattedText {
+        types::FormattedText {
+            text: text.to_owned(),
+            entities,
+        }
+    }
+
+    fn entity(offset: i32, length: i32, r#type: enums::TextEntityType) -> types::TextEntity {
+        types::TextEntity {
+            offset,
+            length,
+            r#type,
+        }
+    }
+
+    #[test]
+    fn a_quote_position_counts_utf16_units() {
+        // Each emoji has two units.
+        let quote = text_quote(
+            &formatted("😀 hi 👍 there", Vec::new()),
+            "😀 hi ",
+            "👍 there",
+        );
+        let quote = quote.unwrap();
+        assert_eq!((quote.position, quote.text.text.as_str()), (6, "👍 there"));
+    }
+
+    #[test]
+    fn a_quote_of_a_repeated_text_takes_the_selected_occurrence() {
+        let message = formatted("go 🚀 go", Vec::new());
+        assert_eq!(text_quote(&message, "", "go").unwrap().position, 0);
+        assert_eq!(text_quote(&message, "go 🚀 ", "go").unwrap().position, 6);
+    }
+
+    #[test]
+    fn a_quote_keeps_the_allowed_formats_inside_it() {
+        let message = formatted(
+            "one two three",
+            vec![
+                entity(0, 7, enums::TextEntityType::Bold),
+                entity(4, 3, enums::TextEntityType::Code),
+                entity(8, 5, enums::TextEntityType::Italic),
+            ],
+        );
+        let quote = text_quote(&message, "one ", "two").unwrap();
+        assert_eq!(
+            quote.text.entities,
+            vec![entity(0, 3, enums::TextEntityType::Bold)]
+        );
+    }
+
+    #[test]
+    fn a_text_that_the_message_does_not_have_gives_no_quote() {
+        let message = formatted("hello", Vec::new());
+        assert_eq!(text_quote(&message, "", "bye"), None);
+        assert_eq!(text_quote(&message, "", ""), None);
     }
 
     #[test]

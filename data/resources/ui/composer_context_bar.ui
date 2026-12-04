@@ -38,7 +38,7 @@
         <child>
           <object class="GtkButton">
             <property name="icon-name">window-close-symbolic</property>
-            <property name="tooltip-text" translatable="yes">Cancel Editing</property>
+            <property name="tooltip-text" translatable="yes">Cancel</property>
             <property name="action-name">composer.cancel</property>
             <property name="valign">center</property>
             <property name="width-request">44</property>

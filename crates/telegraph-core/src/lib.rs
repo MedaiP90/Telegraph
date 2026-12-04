@@ -81,7 +81,7 @@ pub use permissions::{CanSend, NoSendReason, Peer, can_send};
 pub use proxy::{AddedProxy, InvalidProxyField, Proxy, ProxyKind, is_valid_secret};
 pub use qr::{QrMatrix, qr_matrix};
 pub use runtime::Runtime;
-pub use send::{TypingSignal, TypingThrottle};
+pub use send::{ReplyTarget, TypingSignal, TypingThrottle, text_quote};
 pub use service::{
     BotEvent, CallEvent, ChatEvent, ExpiredMedia, GiftEvent, MemberEvent, PaymentEvent, PostEvent,
     ServiceKind, TopicEvent, service_kind,

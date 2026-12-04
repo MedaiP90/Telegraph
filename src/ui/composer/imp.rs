@@ -11,9 +11,12 @@ use gettextrs::gettext;
 use gtk::glib::subclass::Signal;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
-use telegraph_core::{CanSend, ComposerDocument, NoSendReason, Runtime, TypingThrottle};
+use telegraph_core::{
+    CanSend, ComposerDocument, NoSendReason, ReplyTarget, Runtime, TypingThrottle,
+};
 
-use super::mode::ModeState;
+use super::mode::{ComposerMode, ModeState};
+use super::replying::ReplyStep;
 use crate::session::{Chat, Session};
 use crate::ui::chat_row::FOREVER_SECONDS;
 use crate::ui::composer_context_bar::TelegraphComposerContextBar;
@@ -23,6 +26,7 @@ use crate::ui::request::run_on_runtime;
 /// The input grows to this number of lines, then it scrolls.
 const MAX_INPUT_LINES: usize = 8;
 const MESSAGE_SENT_SIGNAL: &str = "message-sent";
+pub(super) const REPLY_PICKED_SIGNAL: &str = "reply-target-picked";
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/composer.ui")]
@@ -47,6 +51,8 @@ pub struct TelegraphComposer {
     typing: RefCell<TypingThrottle>,
     /// What the input is for: a new message, or a change of an old one.
     pub(super) mode: RefCell<ModeState>,
+    /// Title and text of the context bar in the reply mode.
+    pub(super) reply_header: RefCell<(String, String)>,
     /// A request of the edit mode runs.
     pub(super) is_saving: Cell<bool>,
 }
@@ -71,6 +77,12 @@ impl ObjectSubclass for TelegraphComposer {
         klass.install_action("composer.edit-last", None, |composer, _, _| {
             composer.imp().edit_last();
         });
+        klass.install_action("composer.reply-older", None, |composer, _, _| {
+            composer.imp().step_reply(ReplyStep::Older);
+        });
+        klass.install_action("composer.reply-newer", None, |composer, _, _| {
+            composer.imp().step_reply(ReplyStep::Newer);
+        });
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -81,7 +93,14 @@ impl ObjectSubclass for TelegraphComposer {
 impl ObjectImpl for TelegraphComposer {
     fn signals() -> &'static [Signal] {
         static SIGNALS: OnceLock<Vec<Signal>> = OnceLock::new();
-        SIGNALS.get_or_init(|| vec![Signal::builder(MESSAGE_SENT_SIGNAL).build()])
+        SIGNALS.get_or_init(|| {
+            vec![
+                Signal::builder(MESSAGE_SENT_SIGNAL).build(),
+                Signal::builder(REPLY_PICKED_SIGNAL)
+                    .param_types([i64::static_type()])
+                    .build(),
+            ]
+        })
     }
 
     fn constructed(&self) {
@@ -192,9 +211,14 @@ impl TelegraphComposer {
 
     /// Shows the context bar and the button of the current mode.
     pub(super) fn refresh_mode(&self) {
-        let is_editing = self.is_editing();
-        self.context_bar.set_visible(is_editing);
-        let (icon, tooltip) = if is_editing {
+        let mode = self.mode.borrow().mode();
+        self.context_bar.set_visible(mode != ComposerMode::Normal);
+        // The edit mode sets its own texts when it starts.
+        if mode == ComposerMode::Reply {
+            let (title, preview) = &*self.reply_header.borrow();
+            self.context_bar.show(title, preview);
+        }
+        let (icon, tooltip) = if mode == ComposerMode::Edit {
             ("object-select-symbolic", gettext("Save"))
         } else {
             ("go-up-symbolic", gettext("Send Message"))
@@ -202,7 +226,8 @@ impl TelegraphComposer {
         self.send_button.set_icon_name(icon);
         self.send_button.set_tooltip_text(Some(&tooltip));
         // A disabled action lets the Escape key go on.
-        self.obj().action_set_enabled("composer.cancel", is_editing);
+        self.obj()
+            .action_set_enabled("composer.cancel", mode != ComposerMode::Normal);
         self.on_text_changed();
     }
 
@@ -258,28 +283,36 @@ impl TelegraphComposer {
             return;
         }
         let document = self.input.document();
+        let reply = self.mode.borrow_mut().take_reply();
         let (client, chat_id) = (session.client(), chat.id());
         let composer = self.obj().downgrade();
         glib::spawn_future_local(async move {
-            let sent = document.clone();
-            let request = async move { client.send_text(chat_id, &sent).await };
+            let (sent, sent_reply) = (document.clone(), reply.clone());
+            let request = async move { client.send_text(chat_id, &sent, sent_reply).await };
             if let Err(failure) = run_on_runtime(request).await
                 && let Some(composer) = composer.upgrade()
             {
-                composer.imp().restore_document(chat_id, &document);
+                composer.imp().restore(chat_id, &document, reply);
                 composer.imp().show_toast(&failure.message);
             }
         });
         self.input.set_text("");
+        self.refresh_mode();
         self.obj().emit_by_name::<()>(MESSAGE_SENT_SIGNAL, &[]);
     }
 
-    /// Gives back the text of a rejected message, if the user did not write more.
-    fn restore_document(&self, chat_id: i64, document: &ComposerDocument) {
-        let is_same_chat = self.bound().is_some_and(|(_, chat)| chat.id() == chat_id);
-        if is_same_chat && self.input.buffer().char_count() == 0 {
-            self.input.set_document(document);
+    /// Gives back a rejected message, if the user did not write more.
+    fn restore(&self, chat_id: i64, document: &ComposerDocument, reply: Option<ReplyTarget>) {
+        if !self.shows_chat(chat_id) || self.input.buffer().char_count() != 0 {
+            return;
         }
+        // The user can start another reply while the request runs.
+        let is_replying = self.mode.borrow().replying_to().is_some();
+        if let Some(reply) = reply.filter(|_| !is_replying) {
+            self.mode.borrow_mut().start_reply(reply);
+            self.refresh_mode();
+        }
+        self.input.set_document(document);
     }
 
     pub(super) fn show_toast(&self, message: &str) {

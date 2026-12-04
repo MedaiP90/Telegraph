@@ -74,6 +74,7 @@
               <object class="TelegraphComposer" id="composer">
                 <property name="visible">false</property>
                 <signal name="message-sent" handler="on_message_sent" swapped="true"/>
+                <signal name="reply-target-picked" handler="on_reply_target_picked" swapped="true"/>
               </object>
             </child>
           </object>

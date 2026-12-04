@@ -28,6 +28,9 @@ const DELETE_SELECTION: &str = "delete-selection";
 /// Adds the `message` actions to the page.
 pub(super) fn install(page: &TelegraphChatPage) {
     let actions = gio::SimpleActionGroup::new();
+    add_message_action(&actions, page, "reply", |page, message| {
+        page.imp().reply_to_message(message);
+    });
     add_message_action(&actions, page, "edit", |page, message| {
         page.imp().edit_message(message);
     });

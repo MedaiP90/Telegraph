@@ -54,7 +54,11 @@ impl TelegraphComposer {
         self.is_saving.set(false);
         self.refresh();
         self.refresh_mode();
-        // A menu gives the focus back to the history when it closes.
+        self.focus_input();
+    }
+
+    /// A menu gives the focus back to the history when it closes, so this waits.
+    pub(super) fn focus_input(&self) {
         let input = self.input.downgrade();
         glib::idle_add_local_once(move || {
             if let Some(input) = input.upgrade() {
@@ -76,14 +80,27 @@ impl TelegraphComposer {
         self.refresh_mode();
     }
 
+    /// Ends the edit, or the reply if there is no edit.
     pub(super) fn cancel(&self) {
+        if !self.is_editing() {
+            self.mode.borrow_mut().take_reply();
+            self.refresh_mode();
+            return;
+        }
         let composer = self.obj().clone();
         glib::spawn_future_local(async move {
-            let imp = composer.imp();
-            if imp.confirm_discard().await {
-                imp.end_edit();
-            }
+            composer.imp().leave_edit().await;
         });
+    }
+
+    /// Leaves the edit mode, after a question if a change gets lost. Returns `false` if
+    /// the user keeps the edit.
+    pub(super) async fn leave_edit(&self) -> bool {
+        let is_confirmed = self.confirm_discard().await;
+        if is_confirmed {
+            self.end_edit();
+        }
+        is_confirmed
     }
 
     /// Returns `true` if no change gets lost, or if the user agrees to lose it.
@@ -202,7 +219,7 @@ impl TelegraphComposer {
         self.on_text_changed();
     }
 
-    fn shows_chat(&self, chat_id: i64) -> bool {
+    pub(super) fn shows_chat(&self, chat_id: i64) -> bool {
         self.bound().is_some_and(|(_, chat)| chat.id() == chat_id)
     }
 

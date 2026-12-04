@@ -16,6 +16,10 @@ use telegraph_core::{Block, Link, LinkRange, Span, to_pango_markup};
 
 use self::quote::Quote;
 use self::spoiler_label::SpoilerLabel;
+use crate::ui::composer::Selection;
+
+/// Marks the labels that show text of the message.
+const TEXT_CLASS: &str = "formatted-text";
 
 glib::wrapper! {
     /// A vertical box with one widget for each block of a text.
@@ -55,6 +59,26 @@ impl TelegraphFormattedText {
             // The next `set_blocks` builds the widgets again.
             self.imp().shown.take();
         }
+    }
+
+    /// Returns the text that the user selected inside one label.
+    pub fn selection(&self) -> Option<Selection> {
+        let mut before = String::new();
+        for label in text_labels(self.upcast_ref()) {
+            let text = label.text();
+            let Some((start, end)) = label.selection_bounds().filter(|(a, b)| a != b) else {
+                before.push_str(&text);
+                continue;
+            };
+            let start = usize::try_from(start).unwrap_or_default();
+            let length = usize::try_from(end)
+                .unwrap_or_default()
+                .saturating_sub(start);
+            before.extend(text.chars().take(start));
+            let selected = text.chars().skip(start).take(length).collect();
+            return Some(Selection { before, selected });
+        }
+        None
     }
 
     /// Returns the label of the last block, if that block is a paragraph.
@@ -162,7 +186,20 @@ fn text_label() -> gtk::Label {
         .wrap_mode(pango::WrapMode::WordChar)
         .xalign(0.0)
         .yalign(0.0)
+        .css_classes([TEXT_CLASS])
         .build()
+}
+
+/// Returns the text labels below the widget, in the order of the text.
+fn text_labels(widget: &gtk::Widget) -> Vec<gtk::Label> {
+    let children = std::iter::successors(widget.first_child(), gtk::Widget::next_sibling);
+    children
+        .flat_map(|child| match child.downcast::<gtk::Label>() {
+            Ok(label) if label.has_css_class(TEXT_CLASS) => vec![label],
+            Ok(_) => Vec::new(),
+            Err(child) => text_labels(&child),
+        })
+        .collect()
 }
 
 fn code_block(language: &str, code: &str, is_protected: bool) -> gtk::Box {

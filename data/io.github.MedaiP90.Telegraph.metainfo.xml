@@ -48,6 +48,8 @@
           <li>Select text to format it with the context menu, the touch buttons, or shortcuts such as Ctrl+B. Ctrl+K adds a link.</li>
           <li>You can also type Markdown, such as **bold** or `code`, in a message that has no other formatting.</li>
           <li>Text that you copy from the message field keeps its formatting when you paste it there.</li>
+          <li>Reply to a message from its menu, with a double click beside its text, or with a swipe on a touchscreen. Select part of the text first to quote it.</li>
+          <li>Press Ctrl+Up or Ctrl+Down in the message field to choose the message to reply to. Escape cancels.</li>
           <li>Edit your text messages from the message menu, or press Up in an empty message field to edit your last one. Escape cancels.</li>
           <li>Save an edit without text to delete the message.</li>
           <li>The other people see that you are typing.</li>

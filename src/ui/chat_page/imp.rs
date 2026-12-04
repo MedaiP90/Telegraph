@@ -95,6 +95,11 @@ impl TelegraphChatPage {
         self.history_view.jump_to_bottom();
     }
 
+    #[template_callback]
+    fn on_reply_target_picked(&self, message_id: i64) {
+        self.history_view.show_reply_target(message_id);
+    }
+
     pub(super) fn show_toast(&self, message: &str) {
         // A toast reads its title as markup.
         let toast = adw::Toast::builder()
@@ -106,6 +111,11 @@ impl TelegraphChatPage {
 
     pub(super) fn edit_message(&self, message: &Message) {
         self.composer.edit(message);
+    }
+
+    pub(super) fn reply_to_message(&self, message: &Message) {
+        let selection = self.history_view.selected_text(message.id());
+        self.composer.reply(message, selection);
     }
 
     pub(super) fn message_selection(&self) -> MessageSelection {

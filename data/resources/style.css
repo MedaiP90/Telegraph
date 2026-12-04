@@ -114,6 +114,13 @@
   }
 }
 
+.reply-swipe {
+  padding: 8px;
+  border-radius: 9999px;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+
 /* The target of a jump. GTK skips the transition when animations are off. */
 .message-bubble,
 .message-list .history-pill {

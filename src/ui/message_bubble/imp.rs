@@ -10,6 +10,7 @@ use gtk::{CompositeTemplate, glib};
 use super::trailing_layout::TrailingLayout;
 use super::{BubbleContent, ForwardHeader, ForwardLink};
 use crate::session::MessageGroupPosition;
+use crate::ui::composer::Selection;
 use crate::ui::delivery::Delivery;
 use crate::ui::formatted_text::TelegraphFormattedText;
 use crate::ui::reply_preview::TelegraphReplyPreview;
@@ -89,6 +90,10 @@ impl TelegraphMessageBubble {
         );
         self.show_metadata(content);
         self.show_style(content);
+    }
+
+    pub(super) fn selected_text(&self) -> Option<Selection> {
+        self.text.selection()
     }
 
     fn show_sender(&self, sender: Option<&(String, &'static str)>) {

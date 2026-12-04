@@ -18,6 +18,16 @@
       </object>
     </child>
     <child>
+      <object class="GtkGestureDrag">
+        <property name="touch-only">true</property>
+        <property name="propagation-phase">capture</property>
+        <signal name="drag-begin" handler="on_drag_begin" swapped="true"/>
+        <signal name="drag-update" handler="on_drag_update" swapped="true"/>
+        <signal name="drag-end" handler="on_drag_end" swapped="true"/>
+        <signal name="cancel" handler="on_drag_cancel" swapped="true"/>
+      </object>
+    </child>
+    <child>
       <object class="GtkGestureLongPress">
         <property name="touch-only">true</property>
         <property name="propagation-phase">capture</property>
@@ -41,43 +51,61 @@
           <object class="GtkBox" id="message_area">
             <property name="orientation">vertical</property>
             <child>
-              <object class="GtkBox" id="message_line">
-                <property name="spacing">8</property>
-                <child>
-                  <!-- It only shows the state: the row takes the clicks. -->
-                  <object class="GtkCheckButton" id="check">
-                    <property name="visible">false</property>
-                    <property name="valign">center</property>
-                    <property name="can-target">false</property>
-                    <property name="focusable">false</property>
-                    <property name="accessible-role">presentation</property>
-                    <style>
-                      <class name="selection-mode"/>
-                    </style>
-                  </object>
-                </child>
-                <child>
-                  <!-- It keeps its width while the avatar is hidden. -->
-                  <object class="GtkBox" id="avatar_column">
-                    <property name="visible">false</property>
-                    <property name="width-request">32</property>
+              <object class="GtkOverlay">
+                <property name="child">
+                  <object class="GtkBox" id="message_line">
+                    <property name="spacing">8</property>
                     <child>
-                      <object class="TelegraphAvatar" id="avatar">
-                        <property name="size">32</property>
-                        <property name="valign">end</property>
+                      <!-- It only shows the state: the row takes the clicks. -->
+                      <object class="GtkCheckButton" id="check">
+                        <property name="visible">false</property>
+                        <property name="valign">center</property>
+                        <property name="can-target">false</property>
+                        <property name="focusable">false</property>
+                        <property name="accessible-role">presentation</property>
+                        <style>
+                          <class name="selection-mode"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <!-- It keeps its width while the avatar is hidden. -->
+                      <object class="GtkBox" id="avatar_column">
+                        <property name="visible">false</property>
+                        <property name="width-request">32</property>
+                        <child>
+                          <object class="TelegraphAvatar" id="avatar">
+                            <property name="size">32</property>
+                            <property name="valign">end</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="hexpand">true</property>
+                        <property name="layout-manager">
+                          <object class="TelegraphSideLayout"/>
+                        </property>
+                        <child>
+                          <object class="TelegraphMessageBubble" id="bubble"/>
+                        </child>
                       </object>
                     </child>
                   </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="hexpand">true</property>
-                    <property name="layout-manager">
-                      <object class="TelegraphSideLayout"/>
-                    </property>
-                    <child>
-                      <object class="TelegraphMessageBubble" id="bubble"/>
-                    </child>
+                </property>
+                <!-- It shows how far a swipe to reply is. -->
+                <child type="overlay">
+                  <object class="GtkImage" id="reply_icon">
+                    <property name="visible">false</property>
+                    <property name="icon-name">mail-reply-sender-symbolic</property>
+                    <property name="halign">end</property>
+                    <property name="valign">center</property>
+                    <property name="can-target">false</property>
+                    <property name="accessible-role">presentation</property>
+                    <style>
+                      <class name="reply-swipe"/>
+                    </style>
                   </object>
                 </child>
               </object>

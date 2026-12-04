@@ -9,6 +9,7 @@ use gtk::glib;
 use gtk::subclass::prelude::*;
 
 use crate::session::{Chat, Session};
+use crate::ui::composer::Selection;
 use crate::ui::selection_bar::MessageSelection;
 
 glib::wrapper! {
@@ -30,6 +31,16 @@ impl TelegraphHistoryView {
     /// Returns the selected messages of the shown chat.
     pub fn message_selection(&self) -> MessageSelection {
         self.imp().message_selection.clone()
+    }
+
+    /// Returns the selected text of a message that has a row.
+    pub fn selected_text(&self, message_id: i64) -> Option<Selection> {
+        self.imp().row_of(message_id)?.selected_text()
+    }
+
+    /// Moves to the message that the keyboard chose to answer, and marks it.
+    pub fn show_reply_target(&self, message_id: i64) {
+        self.imp().show_reply_target(message_id);
     }
 
     /// Moves to the newest message of the chat and follows new ones.

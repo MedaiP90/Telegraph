@@ -41,11 +41,12 @@ pub fn menu_model(items: &[MenuItem], message_id: i64) -> Option<gio::Menu> {
 /// exist: the menu then hides the item. The task of each action adds it here.
 fn entry(item: MenuItem) -> Option<(String, &'static str)> {
     match item {
+        MenuItem::Reply => Some((gettext("_Reply"), "reply")),
         MenuItem::Edit => Some((gettext("_Edit"), "edit")),
         MenuItem::CopyText => Some((gettext("_Copy Text"), "copy-text")),
         MenuItem::CopyLink => Some((gettext("Copy _Link"), "copy-link")),
         MenuItem::Select => Some((gettext("_Select"), "select")),
         MenuItem::Delete => Some((gettext("_Delete"), "delete")),
-        MenuItem::Reply | MenuItem::Pin | MenuItem::Unpin | MenuItem::Forward => None,
+        MenuItem::Pin | MenuItem::Unpin | MenuItem::Forward => None,
     }
 }

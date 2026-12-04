@@ -57,6 +57,8 @@ pub struct TelegraphHistoryView {
     /// Where the view goes when the messages are there.
     target: Cell<Option<Target>>,
     is_update_queued: Cell<bool>,
+    /// The last message that the keyboard chose to answer.
+    reply_mark: Cell<i64>,
     pub(super) message_selection: MessageSelection,
     /// The menu of a message. The view owns it, because rows move to other messages.
     menu: OnceCell<gtk::PopoverMenu>,
@@ -269,7 +271,7 @@ impl TelegraphHistoryView {
         row.message().map(|message| (message, false))
     }
 
-    fn row_of(&self, message_id: i64) -> Option<TelegraphMessageRow> {
+    pub(super) fn row_of(&self, message_id: i64) -> Option<TelegraphMessageRow> {
         self.rows()
             .find(|(_, message)| message.id() == message_id)
             .map(|(row, _)| row)
@@ -514,6 +516,18 @@ impl TelegraphHistoryView {
         } else {
             shown.history.open_at_end(client);
         }
+    }
+
+    /// Only the new target keeps the mark while the keyboard moves through messages.
+    pub(super) fn show_reply_target(&self, message_id: i64) {
+        let previous = self.reply_mark.replace(message_id);
+        let previous = self
+            .shown()
+            .and_then(|shown| shown.history.message(previous));
+        if let Some(message) = previous {
+            message.set_is_highlighted(false);
+        }
+        self.jump_to(message_id);
     }
 
     fn jump_to(&self, message_id: i64) {

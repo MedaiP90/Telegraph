@@ -2,18 +2,17 @@
 
 //! What the input of the composer is for, without widgets.
 
-use telegraph_core::ComposerDocument;
+use telegraph_core::{ComposerDocument, ReplyTarget};
 
 /// The mode of the composer. An edit hides a reply until the edit ends.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), expect(dead_code, reason = "task M4-06 reads the reply"))]
 pub(super) enum ComposerMode {
     /// The input is a new message.
     Normal,
     /// The input is a new message that answers a message.
-    Reply { message_id: i64 },
+    Reply,
     /// The input is the new text of a message.
-    Edit { message_id: i64 },
+    Edit,
 }
 
 /// What a save of the edit mode must do.
@@ -39,25 +38,31 @@ struct Edit {
 /// The state machine of the composer.
 #[derive(Debug, Default)]
 pub(super) struct ModeState {
-    reply_to: Option<i64>,
+    reply: Option<ReplyTarget>,
     edit: Option<Edit>,
 }
 
 impl ModeState {
-    #[cfg_attr(not(test), expect(dead_code, reason = "task M4-06 reads the reply"))]
     pub(super) fn mode(&self) -> ComposerMode {
-        match (&self.edit, self.reply_to) {
-            (Some(edit), _) => ComposerMode::Edit {
-                message_id: edit.message_id,
-            },
-            (None, Some(message_id)) => ComposerMode::Reply { message_id },
+        match (&self.edit, &self.reply) {
+            (Some(_), _) => ComposerMode::Edit,
+            (None, Some(_)) => ComposerMode::Reply,
             (None, None) => ComposerMode::Normal,
         }
     }
 
-    #[cfg_attr(not(test), expect(dead_code, reason = "task M4-06 starts a reply"))]
-    pub(super) fn start_reply(&mut self, message_id: i64) {
-        self.reply_to = Some(message_id);
+    pub(super) fn start_reply(&mut self, reply: ReplyTarget) {
+        self.reply = Some(reply);
+    }
+
+    /// Returns the message that the next new message answers.
+    pub(super) fn replying_to(&self) -> Option<i64> {
+        self.reply.as_ref().map(|reply| reply.message_id)
+    }
+
+    /// Ends the reply mode. Returns the reply that a new message must have.
+    pub(super) fn take_reply(&mut self) -> Option<ReplyTarget> {
+        self.reply.take()
     }
 
     /// Returns the message that the input changes.
@@ -120,10 +125,17 @@ mod tests {
         state
     }
 
+    fn reply(message_id: i64) -> ReplyTarget {
+        ReplyTarget {
+            message_id,
+            quote: None,
+        }
+    }
+
     #[test]
     fn an_edit_gives_back_the_previous_text() {
         let mut state = editing(7, "draft", "old");
-        assert_eq!(state.mode(), ComposerMode::Edit { message_id: 7 });
+        assert_eq!(state.mode(), ComposerMode::Edit);
         assert_eq!(state.finish_edit(), Some(document("draft")));
         assert_eq!(state.mode(), ComposerMode::Normal);
         assert_eq!(state.finish_edit(), None);
@@ -140,11 +152,13 @@ mod tests {
     #[test]
     fn a_reply_comes_back_after_an_edit() {
         let mut state = ModeState::default();
-        state.start_reply(3);
+        state.start_reply(reply(3));
         state.start_edit(7, document("answer"));
-        assert_eq!(state.mode(), ComposerMode::Edit { message_id: 7 });
+        assert_eq!(state.mode(), ComposerMode::Edit);
         state.finish_edit();
-        assert_eq!(state.mode(), ComposerMode::Reply { message_id: 3 });
+        assert_eq!(state.mode(), ComposerMode::Reply);
+        assert_eq!(state.take_reply(), Some(reply(3)));
+        assert_eq!(state.mode(), ComposerMode::Normal);
     }
 
     #[test]

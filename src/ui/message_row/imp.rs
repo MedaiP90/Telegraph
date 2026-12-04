@@ -11,6 +11,7 @@ use gtk::{CompositeTemplate, gdk, glib, graphene};
 use telegraph_core::is_selectable;
 
 use super::content::{AvatarSlot, RowContent, service_line};
+use super::reply_gestures::{ReplySwipe, has_own_click, is_mouse_double_click};
 use super::side_layout::SideLayout;
 use crate::session::{Chat, Message, Session};
 use crate::ui::avatar::TelegraphAvatar;
@@ -48,7 +49,9 @@ pub struct TelegraphMessageRow {
     #[template_child]
     avatar: TemplateChild<TelegraphAvatar>,
     #[template_child]
-    bubble: TemplateChild<TelegraphMessageBubble>,
+    pub(super) bubble: TemplateChild<TelegraphMessageBubble>,
+    #[template_child]
+    reply_icon: TemplateChild<gtk::Image>,
     #[template_child]
     pub(super) message_area: TemplateChild<gtk::Box>,
     #[template_child]
@@ -59,6 +62,7 @@ pub struct TelegraphMessageRow {
     bound: RefCell<Option<Binding>>,
     /// The current press already toggled the message, so its release must not.
     is_press_used: Cell<bool>,
+    swipe: ReplySwipe,
     /// Handlers on the message, its chat, and its sender.
     handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
 }
@@ -110,9 +114,13 @@ impl BinImpl for TelegraphMessageRow {}
 
 #[gtk::template_callbacks]
 impl TelegraphMessageRow {
-    /// Ctrl+click starts the selection mode or toggles the message.
+    /// Ctrl+click starts the selection mode or toggles the message. A double click
+    /// answers it.
     #[template_callback]
-    fn on_pressed(&self, _n_press: i32, x: f64, y: f64, gesture: &gtk::GestureClick) {
+    fn on_pressed(&self, n_press: i32, x: f64, y: f64, gesture: &gtk::GestureClick) {
+        if is_mouse_double_click(n_press, gesture) {
+            self.reply_at(x, y);
+        }
         let is_used = holds_control(gesture) && self.toggle_at(x, y);
         self.is_press_used.set(is_used);
         if is_used {
@@ -127,6 +135,43 @@ impl TelegraphMessageRow {
         if !self.is_press_used.get() && self.is_selecting() {
             self.toggle_at(x, y);
         }
+    }
+
+    #[template_callback]
+    fn on_drag_begin(&self, x: f64, y: f64, gesture: &gtk::GestureDrag) {
+        self.reset_swipe();
+        let message = self
+            .selectable_message_at(x, y)
+            .filter(|_| !self.is_selecting());
+        match message {
+            Some(message) => self.swipe.press(message.id()),
+            None => {
+                gesture.set_state(gtk::EventSequenceState::Denied);
+            }
+        }
+    }
+
+    #[template_callback]
+    fn on_drag_update(&self, x: f64, y: f64, gesture: &gtk::GestureDrag) {
+        let is_rtl = self.obj().direction() == gtk::TextDirection::Rtl;
+        if let Some(state) = self.swipe.drag_to(x, y, is_rtl) {
+            gesture.set_state(state);
+        }
+        self.show_swipe();
+    }
+
+    #[template_callback]
+    fn on_drag_end(&self, _x: f64, _y: f64) {
+        if let Some(message_id) = self.swipe.release() {
+            self.reply_to(message_id);
+        }
+        self.show_swipe();
+    }
+
+    /// A scroll or a second finger stops the swipe.
+    #[template_callback]
+    fn on_drag_cancel(&self) {
+        self.reset_swipe();
     }
 
     #[template_callback]
@@ -164,6 +209,32 @@ impl TelegraphMessageRow {
             && self.selectable_message_at(x, y).is_some_and(|message| {
                 self.activate("chat.show-message-menu", &(message.id(), x, y).to_variant())
             })
+    }
+
+    /// Answers the message at the point, if the click is free there.
+    fn reply_at(&self, x: f64, y: f64) {
+        if self.is_selecting() || has_own_click(&*self.obj(), x, y) {
+            return;
+        }
+        if let Some(message) = self.selectable_message_at(x, y) {
+            self.reply_to(message.id());
+        }
+    }
+
+    fn reply_to(&self, message_id: i64) {
+        self.activate("message.reply", &message_id.to_variant());
+    }
+
+    /// Shows the icon as far as the swipe is.
+    fn show_swipe(&self) {
+        let progress = self.swipe.progress();
+        self.reply_icon.set_visible(progress.is_some());
+        self.reply_icon.set_opacity(progress.unwrap_or_default());
+    }
+
+    fn reset_swipe(&self) {
+        self.swipe.cancel();
+        self.show_swipe();
     }
 
     /// Returns `false` if no ancestor has the action.
@@ -204,6 +275,8 @@ impl TelegraphMessageRow {
         for (object, handler) in self.handlers.take() {
             object.disconnect(handler);
         }
+        // The next message must not get the swipe.
+        self.reset_swipe();
         // The avatar stops its watches too.
         self.avatar.set_item(None::<glib::Object>);
         self.bound.replace(None);

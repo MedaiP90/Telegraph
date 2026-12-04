@@ -5,6 +5,7 @@
 mod content;
 mod headers;
 mod imp;
+mod reply_gestures;
 mod side_layout;
 
 pub(super) use content::{accent_class, sender_name};
@@ -12,6 +13,7 @@ use gtk::glib;
 use gtk::subclass::prelude::*;
 
 use crate::session::{Chat, Message, Session};
+use crate::ui::composer::Selection;
 use crate::ui::selection_bar::MessageSelection;
 
 glib::wrapper! {
@@ -39,6 +41,11 @@ impl TelegraphMessageRow {
     /// Returns the bound message.
     pub fn message(&self) -> Option<Message> {
         self.imp().bound_message()
+    }
+
+    /// Returns the text that the user selected in the message.
+    pub fn selected_text(&self) -> Option<Selection> {
+        self.imp().bubble.selected_text()
     }
 
     /// Returns the part of the row that shows the message itself.

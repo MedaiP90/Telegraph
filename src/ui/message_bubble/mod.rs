@@ -11,6 +11,7 @@ use gtk::subclass::prelude::*;
 use telegraph_core::Block;
 
 use crate::session::MessageGroupPosition;
+use crate::ui::composer::Selection;
 use crate::ui::delivery::Delivery;
 use crate::ui::reply_preview::ReplyContent;
 pub use forward::{ForwardHeader, ForwardLink};
@@ -54,5 +55,10 @@ impl TelegraphMessageBubble {
     /// Shows the content. A text that did not change keeps its selection.
     pub(super) fn show_content(&self, content: &BubbleContent) {
         self.imp().show_content(content);
+    }
+
+    /// Returns the text that the user selected in the message.
+    pub(super) fn selected_text(&self) -> Option<Selection> {
+        self.imp().selected_text()
     }
 }

@@ -18,6 +18,7 @@ data/resources/ui/link_dialog.ui
 data/resources/ui/selection_bar.ui
 src/ui/composer/imp.rs
 src/ui/composer/editing.rs
+src/ui/composer/replying.rs
 src/ui/confirm_dialog.rs
 src/ui/delete_dialog/mod.rs
 data/resources/ui/message_bubble.ui

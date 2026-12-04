@@ -44,6 +44,13 @@ impl ObjectImpl for TelegraphComposerInput {
                     let _ = input.activate_action("composer.edit-last", None);
                     glib::Propagation::Stop
                 }
+                // Ctrl+Up and Ctrl+Down choose the message to answer.
+                Some(input) if reply_action(key, modifiers).is_some() => {
+                    if let Some(action) = reply_action(key, modifiers) {
+                        let _ = input.activate_action(action, None);
+                    }
+                    glib::Propagation::Stop
+                }
                 Some(input) if is_send_key(key, modifiers) => {
                     // An input method uses Enter to accept its own text.
                     let is_for_input_method = keys
@@ -137,6 +144,15 @@ impl TelegraphComposerInput {
         if let Some(toolbar) = self.toolbar.get() {
             toolbar.update(input.upcast_ref());
         }
+    }
+}
+
+fn reply_action(key: gdk::Key, modifiers: gdk::ModifierType) -> Option<&'static str> {
+    match key {
+        _ if modifiers != gdk::ModifierType::CONTROL_MASK => None,
+        gdk::Key::Up => Some("composer.reply-older"),
+        gdk::Key::Down => Some("composer.reply-newer"),
+        _ => None,
     }
 }
 

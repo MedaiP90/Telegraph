@@ -104,234 +104,242 @@ msgid "Text that you copy from the message field keeps its formatting when you p
 msgstr "Le texte copié depuis le champ de message garde sa mise en forme quand tu l’y colles."
 
 #: data/io.github.MedaiP90.Telegraph.metainfo.xml:51
+msgid "Reply to a message from its menu, with a double click beside its text, or with a swipe on a touchscreen. Select part of the text first to quote it."
+msgstr "Réponds à un message depuis son menu, avec un double-clic à côté de son texte ou en balayant sur un écran tactile. Sélectionne d’abord une partie du texte pour la citer."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
+msgid "Press Ctrl+Up or Ctrl+Down in the message field to choose the message to reply to. Escape cancels."
+msgstr "Appuie sur Ctrl+Haut ou Ctrl+Bas dans le champ du message pour choisir le message auquel répondre. Échap annule."
+
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
 msgid "Edit your text messages from the message menu, or press Up in an empty message field to edit your last one. Escape cancels."
 msgstr "Modifie tes messages texte depuis le menu du message, ou appuie sur la flèche haut dans un champ de message vide pour modifier le dernier. Échap annule."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:52
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
 msgid "Save an edit without text to delete the message."
 msgstr "Enregistre une modification sans texte pour supprimer le message."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:53
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
 msgid "The other people see that you are typing."
 msgstr "Les autres voient que tu es en train d’écrire."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:54
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
 msgid "Right-click or long-press a message, or press the Menu key, to copy its text or its link."
 msgstr "Fais un clic droit ou un appui long sur un message, ou appuie sur la touche Menu, pour copier son texte ou son lien."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:55
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
 msgid "Select many messages with the menu or Ctrl+click, and copy them together. Escape ends the selection."
 msgstr "Sélectionne plusieurs messages avec le menu ou avec Ctrl+clic, et copie-les ensemble. Échap termine la sélection."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:56
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
 msgid "You cannot copy messages in chats with protected content."
 msgstr "Tu ne peux pas copier de messages dans les discussions au contenu protégé."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:57
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
 msgid "Delete one or many messages with the menu, the selection bar, or the Delete key. You can also delete them for the other people when Telegram allows it."
 msgstr "Supprime un ou plusieurs messages avec le menu, la barre de sélection ou la touche Suppr. Tu peux aussi les supprimer pour les autres quand Telegram le permet."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:58
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
 msgid "Administrators of a group can report spam, ban a user, or delete all the messages of that user."
 msgstr "Les administrateurs d’un groupe peuvent signaler du spam, bannir un utilisateur ou supprimer tous ses messages."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:59
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
 msgid "If you cannot write in a chat, a bar tells you why. In a channel it mutes or unmutes, and in a public group or channel you can join."
 msgstr "Si tu ne peux pas écrire dans un chat, une barre te dit pourquoi. Dans un canal, elle coupe ou réactive le son, et tu peux rejoindre un groupe ou un canal public."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:60
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
 msgid "Read messages as bubbles with the sender, the time, and the read status."
 msgstr "Lis les messages sous forme de bulles avec l’expéditeur, l’heure et l’état de lecture."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:61
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
 msgid "Select and copy the text of a message."
 msgstr "Sélectionne et copie le texte d’un message."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:62
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
 msgid "Messages show their formatting, such as bold text, code blocks, and quotes."
 msgstr "Les messages affichent leur mise en forme, comme le texte en gras, les blocs de code et les citations."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:63
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
 msgid "Open links, email addresses, phone numbers, and mentions. The application asks first if a link hides its address."
 msgstr "Ouvre des liens, des adresses e-mail, des numéros de téléphone et des mentions. L’application demande d’abord confirmation si un lien masque son adresse."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:64
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
 msgid "Spoilers stay blurred until you select them."
 msgstr "Les spoilers restent floutés jusqu’à ce que tu les sélectionnes."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:65
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
 msgid "Replies show the answered message. Select it to go to the original."
 msgstr "Les réponses affichent le message concerné. Sélectionne-le pour aller à l’original."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:66
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
 msgid "Forwarded messages show who wrote them first."
 msgstr "Les messages transférés indiquent qui les a écrits en premier."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:67
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
 msgid "Each day starts with its date, and a bar marks the first unread message."
 msgstr "Chaque jour commence par sa date, et une barre marque le premier message non lu."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:68
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
 msgid "Events, such as a new member or a pinned message, show as a short sentence."
 msgstr "Les événements, comme un nouveau membre ou un message épinglé, s’affichent en une courte phrase."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:69
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
 msgid "Older and newer messages load as you scroll."
 msgstr "Les messages plus anciens et plus récents se chargent pendant le défilement."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:70
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
 msgid "Messages that did not load offline load when the connection returns."
 msgstr "Les messages qui ne se sont pas chargés hors ligne se chargent au retour de la connexion."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:71
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
 msgid "A chat with unread messages opens at the first one."
 msgstr "Une discussion avec des messages non lus s’ouvre sur le premier d’entre eux."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:72
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
 msgid "Messages, mentions, and reactions that you see in the active window are marked as read."
 msgstr "Les messages, mentions et réactions que tu vois dans la fenêtre active sont marqués comme lus."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:73
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
 msgid "A button with the unread count takes you to the newest message. You can also press Ctrl+End."
 msgstr "Un bouton avec le nombre de messages non lus t’amène au message le plus récent. Tu peux aussi appuyer sur Ctrl+Fin."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:74
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
 msgid "The view stays at the bottom for new messages, and does not move while you read older ones."
 msgstr "La vue reste en bas pour les nouveaux messages et ne bouge pas pendant que tu lis les anciens."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:75
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:77
 msgid "After a jump to a message, the message is highlighted."
 msgstr "Après un saut vers un message, ce message est mis en évidence."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:76
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:78
 msgid "Photos and other content show as a short description for now."
 msgstr "Pour l’instant, les photos et les autres contenus apparaissent sous forme de courte description."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:77
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:79
 msgid "Channels show the official Telegram ads below their newest message. You can open them, read about them, and report them."
 msgstr "Les canaux affichent les publicités officielles de Telegram sous leur message le plus récent. Tu peux les ouvrir, lire leurs informations et les signaler."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:83
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:85
 msgid "Development build with the first view of your chats. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr "Version de développement avec un premier affichage de tes discussions. Tu ne peux pas encore lire ni envoyer de messages, garde donc une application Telegram officielle."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:85
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:87
 msgid "After the login, a sidebar shows your chats with their picture, last message or draft, and time."
 msgstr "Après la connexion, une barre latérale affiche tes discussions avec leur photo, le dernier message ou le brouillon, et l’heure."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:86
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:88
 msgid "The list loads more chats when you scroll near its end."
 msgstr "La liste charge d’autres discussions quand tu fais défiler près de sa fin."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:87
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:89
 msgid "Your chat folders show beside the chat list, or as tabs on a narrow window, with a count of their unread chats. Use Ctrl+1 to Ctrl+9 to open them."
 msgstr "Vos dossiers de discussions s’affichent à côté de la liste des discussions, ou en onglets dans une fenêtre étroite, avec le nombre de discussions non lues. Utilisez Ctrl+1 à Ctrl+9 pour les ouvrir."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:88
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:90
 msgid "The archived chats are in their own list, with a count of their unread messages."
 msgstr "Les discussions archivées sont dans leur propre liste, avec le nombre de leurs messages non lus."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:89
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:91
 msgid "Right-click or long-press a chat, or press the Menu key, to pin, mute, archive, or mark it as read or unread."
 msgstr "Fais un clic droit ou un appui long sur une discussion, ou appuie sur la touche Menu, pour l’épingler, la mettre en sourdine, l’archiver ou la marquer comme lue ou non lue."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:90
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:92
 msgid "The same menu deletes a chat or leaves a group or channel. The application asks you to confirm first."
 msgstr "Le même menu permet de supprimer une discussion ou de quitter un groupe ou un canal. L’application te demande d’abord de confirmer."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:91
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:93
 msgid "Each chat shows unread, mention, and reaction counters, and marks for muted and pinned chats."
 msgstr "Chaque discussion affiche les compteurs de messages non lus, de mentions et de réactions, et des marques pour les discussions en sourdine et épinglées."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:92
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:94
 msgid "A chat shows when someone types, records, or sends something in it."
 msgstr "Une discussion indique quand quelqu’un y écrit, enregistre ou envoie quelque chose."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:93
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:95
 msgid "The picture of a private chat shows a dot while the person is online."
 msgstr "L’image d’une discussion privée affiche un point tant que la personne est en ligne."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:94
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:96
 msgid "On a narrow window, the application shows the chat list or the chat, with a button to go back."
 msgstr "Dans une fenêtre étroite, l’application affiche la liste des discussions ou la discussion, avec un bouton pour revenir en arrière."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:95
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:97
 msgid "Use Ctrl+Tab and Ctrl+Shift+Tab, or Alt+Down and Alt+Up, to go to the next or previous chat."
 msgstr "Utilise Ctrl+Tab et Ctrl+Maj+Tab, ou Alt+Bas et Alt+Haut, pour passer à la discussion suivante ou précédente."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:101
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:103
 msgid "First development build, for tests of the login only. You cannot read or send messages yet, so keep an official Telegram app."
 msgstr "Première version de développement, uniquement pour tester la connexion. Tu ne peux pas encore lire ni envoyer de messages, garde donc une application Telegram officielle."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:103
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:105
 msgid "The application opens a window with the login steps."
 msgstr "L’application ouvre une fenêtre avec les étapes de connexion."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:104
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:106
 msgid "The window size and the maximized state are saved."
 msgstr "La taille de la fenêtre et l’état maximisé sont enregistrés."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:105
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:107
 msgid "The main menu has the About dialog and Quit."
 msgstr "Le menu principal contient la boîte « À propos » et « Quitter »."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:106
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:108
 msgid "The application is available in German, Spanish, French, and Italian."
 msgstr "L’application est disponible en allemand, en espagnol, en français et en italien."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:107
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:109
 msgid "The application starts the Telegram client and keeps its data in a private folder."
 msgstr "L’application démarre le client Telegram et garde ses données dans un dossier privé."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:108
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:110
 msgid "The application description says that Telegraph is an unofficial app that uses the Telegram API."
 msgstr "La description de l’application indique que Telegraph est une application non officielle qui utilise l’API Telegram."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:109
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:111
 msgid "The application can be built as an AppImage and as packages for Debian, Ubuntu, Fedora, openSUSE Tumbleweed, and Arch Linux."
 msgstr "L’application peut être compilée en AppImage et en paquets pour Debian, Ubuntu, Fedora, openSUSE Tumbleweed et Arch Linux."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:110
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:112
 msgid "You can log in with a phone number, a login code, and a password."
 msgstr "Tu peux te connecter avec un numéro de téléphone, un code de connexion et un mot de passe."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:111
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:113
 msgid "New users can sign up with their name. The Terms of Service of Telegram show before the registration."
 msgstr "Les nouveaux utilisateurs peuvent s’inscrire avec leur nom. Les conditions d’utilisation de Telegram s’affichent avant l’inscription."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:112
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:114
 msgid "You can also log in with a QR code that you scan with Telegram on your phone."
 msgstr "Tu peux aussi te connecter avec un code QR que tu scannes avec Telegram sur ton téléphone."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:113
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:115
 msgid "The phone number screen has a country list with search. It formats the number and finds the country when you type the country code."
 msgstr "L’écran du numéro de téléphone a une liste de pays avec recherche. Il met en forme le numéro et trouve le pays quand tu saisis l’indicatif."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:114
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:116
 msgid "The code screen tells where Telegram sent the code. It can send a new code after a countdown, and it has a link to correct the phone number."
 msgstr "L’écran du code indique où Telegram a envoyé le code. Il peut envoyer un nouveau code après un compte à rebours, et il propose un lien pour corriger le numéro de téléphone."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:115
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:117
 msgid "If Telegram asks for an email address, you can enter it and then the code from the email. When Telegram permits it, you can reset the email address."
 msgstr "Si Telegram demande une adresse e-mail, tu peux la saisir, puis saisir le code reçu par e-mail. Quand Telegram le permet, tu peux réinitialiser l’adresse e-mail."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:116
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:118
 msgid "The password screen shows your password hint. If you forgot the password, you can set a new one with a code from your recovery email."
 msgstr "L’écran du mot de passe affiche l’indice de ton mot de passe. Si tu as oublié le mot de passe, tu peux en définir un nouveau avec un code reçu à ton adresse e-mail de récupération."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:117
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:119
 msgid "You can add, edit, and delete proxy servers (SOCKS5, HTTP, and MTProto) before you log in. A banner tells when the app waits for the network or connects."
 msgstr "Tu peux ajouter, modifier et supprimer des serveurs proxy (SOCKS5, HTTP et MTProto) avant de te connecter. Une bannière indique quand l’application attend le réseau ou se connecte."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:118
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:120
 msgid "You can log out from the main menu."
 msgstr "Tu peux te déconnecter depuis le menu principal."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:119
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:121
 msgid "The new Preferences window can collect debug logs and save them to a folder for bug reports."
 msgstr "La nouvelle fenêtre des préférences peut collecter les journaux de débogage et les enregistrer dans un dossier pour les rapports d’anomalie."
 
-#: data/io.github.MedaiP90.Telegraph.metainfo.xml:120
+#: data/io.github.MedaiP90.Telegraph.metainfo.xml:122
 msgid "Each release includes the source code and SHA-256 checksums of all files."
 msgstr "Chaque version inclut le code source et les sommes de contrôle SHA-256 de tous les fichiers."
 
@@ -421,8 +429,8 @@ msgid "_Join"
 msgstr "_Rejoindre"
 
 #: data/resources/ui/composer_context_bar.ui:41
-msgid "Cancel Editing"
-msgstr "Annuler la modification"
+msgid "Cancel"
+msgstr "Annuler"
 
 #: data/resources/ui/folder_switcher.ui:21
 msgid "Chat folders"
@@ -1828,11 +1836,11 @@ msgid_plural "{n} subscribers"
 msgstr[0] "{n} abonné"
 msgstr[1] "{n} abonnés"
 
-#: src/ui/chat_page/message_actions.rs:135
+#: src/ui/chat_page/message_actions.rs:138
 msgid "Link copied"
 msgstr "Lien copié"
 
-#: src/ui/chat_page/message_actions.rs:217
+#: src/ui/chat_page/message_actions.rs:220
 msgid "You cannot delete these messages together"
 msgstr "Tu ne peux pas supprimer ces messages ensemble"
 
@@ -1885,11 +1893,11 @@ msgstr "Marquer comme _lue"
 msgid "Mark as _Unread"
 msgstr "Marquer comme _non lue"
 
-#: src/ui/chat_row/menu.rs:195 src/ui/composer/imp.rs:185
+#: src/ui/chat_row/menu.rs:195 src/ui/composer/imp.rs:204
 msgid "_Mute"
 msgstr "Mettre en _sourdine"
 
-#: src/ui/chat_row/menu.rs:196 src/ui/composer/imp.rs:183
+#: src/ui/chat_row/menu.rs:196 src/ui/composer/imp.rs:202
 msgid "Un_mute"
 msgstr "Réactiver le _son"
 
@@ -1937,21 +1945,25 @@ msgstr "Pour toujours"
 msgid "Edit Message"
 msgstr "Modifier le message"
 
-#: src/ui/composer/editing.rs:95
+#: src/ui/composer/editing.rs:112
 msgid "Discard Changes?"
 msgstr "Abandonner les modifications ?"
 
-#: src/ui/composer/editing.rs:95
+#: src/ui/composer/editing.rs:112
 msgid "_Discard"
 msgstr "_Abandonner"
 
-#: src/ui/composer/imp.rs:198
+#: src/ui/composer/imp.rs:222
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/ui/composer/imp.rs:200
+#: src/ui/composer/imp.rs:224
 msgid "Send Message"
 msgstr "Envoyer le message"
+
+#: src/ui/composer/replying.rs:72
+msgid "Reply to {name}"
+msgstr "Réponse à {name}"
 
 #: src/ui/confirm_dialog.rs:15 src/ui/formatted_text/links.rs:91
 #: src/ui/sponsored_message_row/report.rs:90
@@ -1994,7 +2006,7 @@ msgid_plural "Delete {n} Messages?"
 msgstr[0] "Supprimer le message ?"
 msgstr[1] "Supprimer {n} messages ?"
 
-#: src/ui/delete_dialog/mod.rs:32 src/ui/message_menu/mod.rs:48
+#: src/ui/delete_dialog/mod.rs:32 src/ui/message_menu/mod.rs:49
 #: src/ui/proxy_dialog/mod.rs:159 src/ui/sidebar/removal.rs:39
 msgid "_Delete"
 msgstr "_Supprimer"
@@ -2068,12 +2080,12 @@ msgstr "Ouvrir le lien ?"
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: src/ui/formatted_text/mod.rs:149
+#: src/ui/formatted_text/mod.rs:173
 msgid "You cannot copy messages in this chat."
 msgstr "Tu ne peux pas copier de messages dans cette discussion."
 
 #
-#: src/ui/formatted_text/mod.rs:178
+#: src/ui/formatted_text/mod.rs:215
 msgid "Copy Code"
 msgstr "Copier le code"
 
@@ -2085,7 +2097,7 @@ msgstr "Afficher moins"
 msgid "Show More"
 msgstr "Afficher plus"
 
-#: src/ui/history_view/imp.rs:770 src/ui/sidebar/imp.rs:172
+#: src/ui/history_view/imp.rs:784 src/ui/sidebar/imp.rs:172
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} message non lu"
@@ -2277,26 +2289,30 @@ msgstr "Telegram Premium requis"
 msgid "Forwarded from {name}"
 msgstr "Transféré de {name}"
 
-#: src/ui/message_bubble/imp.rs:128
+#: src/ui/message_bubble/imp.rs:133
 msgid "{n} view"
 msgid_plural "{n} views"
 msgstr[0] "{n} vue"
 msgstr[1] "{n} vues"
 
-#: src/ui/message_menu/mod.rs:44 src/ui/proxy_dialog/mod.rs:158
+#: src/ui/message_menu/mod.rs:44
+msgid "_Reply"
+msgstr "_Répondre"
+
+#: src/ui/message_menu/mod.rs:45 src/ui/proxy_dialog/mod.rs:158
 msgid "_Edit"
 msgstr "_Modifier"
 
 #
-#: src/ui/message_menu/mod.rs:45
+#: src/ui/message_menu/mod.rs:46
 msgid "_Copy Text"
 msgstr "_Copier le texte"
 
-#: src/ui/message_menu/mod.rs:46
+#: src/ui/message_menu/mod.rs:47
 msgid "Copy _Link"
 msgstr "Copier le _lien"
 
-#: src/ui/message_menu/mod.rs:47
+#: src/ui/message_menu/mod.rs:48
 msgid "_Select"
 msgstr "_Sélectionner"
 
@@ -2330,11 +2346,11 @@ msgstr "Chargement…"
 msgid "{name} in {chat}"
 msgstr "{name} dans {chat}"
 
-#: src/ui/message_row/imp.rs:289
+#: src/ui/message_row/imp.rs:318
 msgid "selected"
 msgstr "sélectionné"
 
-#: src/ui/message_row/imp.rs:344
+#: src/ui/message_row/imp.rs:373
 msgid "Unread Messages"
 msgstr "Messages non lus"
 
@@ -2460,6 +2476,9 @@ msgstr "Telegraph supprime de cet appareil les données de ce compte."
 #: src/ui/window/mod.rs:102
 msgid "Log _Out"
 msgstr "Se _déconnecter"
+
+#~ msgid "Cancel Editing"
+#~ msgstr "Annuler la modification"
 
 #~ msgid "The messages of the chat show as empty rows for now."
 #~ msgstr "Pour l'instant, les messages de la discussion apparaissent comme des lignes vides."
