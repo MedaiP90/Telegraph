@@ -11,7 +11,7 @@ use gettextrs::gettext;
 use gtk::glib::subclass::Signal;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
-use telegraph_core::{CanSend, NoSendReason, Runtime, TypingThrottle};
+use telegraph_core::{CanSend, ComposerDocument, NoSendReason, Runtime, TypingThrottle};
 
 use crate::session::{Chat, Session};
 use crate::ui::chat_row::FOREVER_SECONDS;
@@ -199,16 +199,16 @@ impl TelegraphComposer {
         if !self.has_text() || chat.can_send() != CanSend::Yes {
             return;
         }
-        let text = self.input.text();
+        let document = self.input.document();
         let (client, chat_id) = (session.client(), chat.id());
         let composer = self.obj().downgrade();
         glib::spawn_future_local(async move {
-            let sent_text = text.clone();
-            let request = async move { client.send_text(chat_id, sent_text).await };
+            let sent = document.clone();
+            let request = async move { client.send_text(chat_id, &sent).await };
             if let Err(failure) = run_on_runtime(request).await
                 && let Some(composer) = composer.upgrade()
             {
-                composer.imp().restore_text(chat_id, &text);
+                composer.imp().restore_document(chat_id, &document);
                 composer.imp().show_toast(&failure.message);
             }
         });
@@ -217,10 +217,10 @@ impl TelegraphComposer {
     }
 
     /// Gives back the text of a rejected message, if the user did not write more.
-    fn restore_text(&self, chat_id: i64, text: &str) {
+    fn restore_document(&self, chat_id: i64, document: &ComposerDocument) {
         let is_same_chat = self.bound().is_some_and(|(_, chat)| chat.id() == chat_id);
         if is_same_chat && self.input.buffer().char_count() == 0 {
-            self.input.set_text(text);
+            self.input.set_document(document);
         }
     }
 

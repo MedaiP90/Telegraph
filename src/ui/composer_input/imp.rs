@@ -2,12 +2,22 @@
 
 //! Private implementation of `TelegraphComposerInput`.
 
+use std::cell::OnceCell;
+
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, gio, glib};
+
+use super::touch_toolbar::TouchToolbar;
+use super::{clipboard, format, tags};
+
+const FORMAT_MENU_RESOURCE: &str = "/io/github/MedaiP90/Telegraph/ui/format_menu.ui";
 
 #[derive(Debug, Default)]
-pub struct TelegraphComposerInput;
+pub struct TelegraphComposerInput {
+    actions: OnceCell<gio::SimpleActionGroup>,
+    toolbar: OnceCell<TouchToolbar>,
+}
 
 #[glib::object_subclass]
 impl ObjectSubclass for TelegraphComposerInput {
@@ -40,11 +50,86 @@ impl ObjectImpl for TelegraphComposerInput {
             }
         });
         self.obj().add_controller(keys);
+        self.set_up_formats();
+        tags::follow_theme(self.obj().upcast_ref());
+    }
+
+    fn dispose(&self) {
+        if let Some(toolbar) = self.toolbar.get() {
+            toolbar.unparent();
+        }
     }
 }
 
-impl WidgetImpl for TelegraphComposerInput {}
-impl TextViewImpl for TelegraphComposerInput {}
+impl WidgetImpl for TelegraphComposerInput {
+    fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+        self.parent_size_allocate(width, height, baseline);
+        if let Some(toolbar) = self.toolbar.get() {
+            toolbar.present();
+        }
+    }
+}
+
+impl TextViewImpl for TelegraphComposerInput {
+    fn copy_clipboard(&self) {
+        clipboard::copy(self.obj().upcast_ref());
+    }
+
+    fn cut_clipboard(&self) {
+        let view = self.obj();
+        clipboard::copy(view.upcast_ref());
+        view.buffer().delete_selection(true, view.is_editable());
+    }
+
+    fn paste_clipboard(&self) {
+        clipboard::paste(self.obj().upcast_ref());
+    }
+}
+
+impl TelegraphComposerInput {
+    /// Adds the format actions, the context menu section, and the touch buttons.
+    fn set_up_formats(&self) {
+        let input = self.obj();
+        self.actions.get_or_init(|| format::install(&input));
+
+        let builder = gtk::Builder::from_resource(FORMAT_MENU_RESOURCE);
+        let menu: gio::MenuModel = builder
+            .object("format_menu")
+            .expect("the resource has the format menu");
+        input.set_extra_menu(Some(&menu));
+        let popover: gtk::Popover = builder
+            .object("format_popover")
+            .expect("the resource has the format popover");
+        self.toolbar
+            .get_or_init(|| TouchToolbar::new(input.upcast_ref(), popover));
+
+        let buffer = input.buffer();
+        let weak = input.downgrade();
+        buffer.connect_mark_set(move |_, _, _| {
+            if let Some(input) = weak.upgrade() {
+                input.imp().on_selection_changed();
+            }
+        });
+        // A deletion can remove the selection without a mark change.
+        let weak = input.downgrade();
+        buffer.connect_changed(move |_| {
+            if let Some(input) = weak.upgrade() {
+                input.imp().on_selection_changed();
+            }
+        });
+        self.on_selection_changed();
+    }
+
+    pub(super) fn on_selection_changed(&self) {
+        let input = self.obj();
+        if let Some(actions) = self.actions.get() {
+            format::update(&input, actions);
+        }
+        if let Some(toolbar) = self.toolbar.get() {
+            toolbar.update(input.upcast_ref());
+        }
+    }
+}
 
 /// Enter without a modifier sends. With a modifier, the text view gets the key.
 fn is_send_key(key: gdk::Key, modifiers: gdk::ModifierType) -> bool {

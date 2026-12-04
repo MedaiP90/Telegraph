@@ -10,6 +10,7 @@ pub mod chat_action;
 pub mod chat_actions;
 pub mod chats;
 pub mod client;
+pub mod composer_document;
 pub mod countries;
 pub mod date_separator;
 pub mod error;
@@ -44,6 +45,7 @@ pub use authorization::{
 pub use chat_action::{ActionSender, ActionSummary, ChatActionKind, ChatActions};
 pub use chats::{ChatListPaging, PageOutcome};
 pub use client::Client;
+pub use composer_document::{ComposerDocument, ComposerStyle, StyleRange};
 pub use countries::{
     cursor_after_reformat, dial_code, flag_emoji, full_phone_number, is_plausible_phone_number,
     locale_region, national_part, normalize_phone_number, typed_part,

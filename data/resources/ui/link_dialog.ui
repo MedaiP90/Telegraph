@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphLinkDialog" parent="AdwAlertDialog">
+    <property name="heading" translatable="yes">Add Link</property>
+    <property name="body" translatable="yes">Leave the address empty to remove the link.</property>
+    <property name="close-response">cancel</property>
+    <property name="default-response">apply</property>
+    <property name="focus-widget">entry</property>
+    <property name="extra-child">
+      <object class="GtkEntry" id="entry">
+        <property name="activates-default">true</property>
+        <property name="input-purpose">url</property>
+        <property name="placeholder-text" translatable="yes">Address</property>
+        <accessibility>
+          <property name="label" translatable="yes">Address</property>
+        </accessibility>
+      </object>
+    </property>
+    <responses>
+      <response id="cancel" translatable="yes">_Cancel</response>
+      <response id="apply" translatable="yes" appearance="suggested">_Apply</response>
+    </responses>
+  </template>
+</interface>

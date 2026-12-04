@@ -12,6 +12,8 @@ data/resources/ui/chat_header.ui
 data/resources/ui/chat_page.ui
 data/resources/ui/history_view.ui
 data/resources/ui/composer.ui
+data/resources/ui/format_menu.ui
+data/resources/ui/link_dialog.ui
 src/ui/composer/imp.rs
 data/resources/ui/message_bubble.ui
 data/resources/ui/sponsored_message_row.ui

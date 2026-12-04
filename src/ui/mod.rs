@@ -19,6 +19,7 @@ mod delivery;
 mod folder_switcher;
 mod formatted_text;
 mod history_view;
+mod link_dialog;
 mod main_view;
 mod message_bubble;
 mod message_row;

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <!-- The context menu of the composer input gets this section. -->
+  <menu id="format_menu">
+    <section>
+      <submenu>
+        <attribute name="label" translatable="yes">F_ormatting</attribute>
+        <item>
+          <attribute name="label" translatable="yes">_Bold</attribute>
+          <attribute name="action">format.bold</attribute>
+          <attribute name="accel">&lt;Control&gt;b</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Italic</attribute>
+          <attribute name="action">format.italic</attribute>
+          <attribute name="accel">&lt;Control&gt;i</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Underline</attribute>
+          <attribute name="action">format.underline</attribute>
+          <attribute name="accel">&lt;Control&gt;u</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Strikethrough</attribute>
+          <attribute name="action">format.strikethrough</attribute>
+          <attribute name="accel">&lt;Control&gt;&lt;Shift&gt;x</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">S_poiler</attribute>
+          <attribute name="action">format.spoiler</attribute>
+          <attribute name="accel">&lt;Control&gt;&lt;Shift&gt;p</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Monospace</attribute>
+          <attribute name="action">format.code</attribute>
+          <attribute name="accel">&lt;Control&gt;&lt;Shift&gt;m</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Code Bloc_k</attribute>
+          <attribute name="action">format.pre</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Quote</attribute>
+          <attribute name="action">format.quote</attribute>
+          <attribute name="accel">&lt;Control&gt;&lt;Shift&gt;period</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Link…</attribute>
+          <attribute name="action">format.link</attribute>
+          <attribute name="accel">&lt;Control&gt;k</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Clear _Formatting</attribute>
+          <attribute name="action">format.clear</attribute>
+          <attribute name="accel">&lt;Control&gt;&lt;Shift&gt;n</attribute>
+        </item>
+      </submenu>
+    </section>
+  </menu>
+  <!-- For touch. It is above the selection, the bubble of the text view is below. -->
+  <object class="GtkPopover" id="format_popover">
+    <property name="autohide">false</property>
+    <property name="position">top</property>
+    <property name="child">
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="GtkBox">
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">format-text-bold-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Bold</property>
+                <property name="action-name">format.bold</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">format-text-italic-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Italic</property>
+                <property name="action-name">format.italic</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">format-text-underline-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Underline</property>
+                <property name="action-name">format.underline</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">format-text-strikethrough-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Strikethrough</property>
+                <property name="action-name">format.strikethrough</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">view-conceal-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Spoiler</property>
+                <property name="action-name">format.spoiler</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">utilities-terminal-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Monospace</property>
+                <property name="action-name">format.code</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">text-x-generic-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Code Block</property>
+                <property name="action-name">format.pre</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">format-indent-more-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Quote</property>
+                <property name="action-name">format.quote</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton">
+                <property name="icon-name">insert-link-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Link…</property>
+                <property name="action-name">format.link</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton">
+                <property name="icon-name">edit-clear-all-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Clear Formatting</property>
+                <property name="action-name">format.clear</property>
+                <property name="focus-on-click">false</property>
+                <property name="width-request">44</property>
+                <property name="height-request">44</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

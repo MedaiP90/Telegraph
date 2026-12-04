@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use tdlib_rs::{enums, functions, types};
 
 use crate::client::Client;
+use crate::composer_document::ComposerDocument;
 use crate::error::{Error, Result};
 
 /// Telegram shows a typing status for about 6 seconds. Send it again before that.
@@ -49,12 +50,21 @@ impl TypingThrottle {
 impl Client {
     /// Sends a text message and removes the draft of the chat.
     ///
+    /// `TDLib` reads the Markdown markers of a document that has no formats. A document
+    /// with formats goes as it is.
+    ///
     /// `TDLib` reports the message with `updateNewMessage`.
     ///
     /// # Errors
     ///
     /// Returns an error if `TDLib` rejects the message.
-    pub async fn send_text(&self, chat_id: i64, text: String) -> Result<()> {
+    pub async fn send_text(&self, chat_id: i64, document: &ComposerDocument) -> Result<()> {
+        let mut text = document.to_formatted_text();
+        if text.entities.is_empty() {
+            let enums::FormattedText::FormattedText(parsed) =
+                functions::parse_markdown(text, self.id()).await?;
+            text = parsed;
+        }
         let content = text_content(text);
         functions::send_message(chat_id, None, None, None, content, self.id()).await?;
         Ok(())
@@ -87,12 +97,9 @@ impl Client {
     }
 }
 
-fn text_content(text: String) -> enums::InputMessageContent {
+fn text_content(text: types::FormattedText) -> enums::InputMessageContent {
     enums::InputMessageContent::InputMessageText(types::InputMessageText {
-        text: types::FormattedText {
-            text,
-            entities: Vec::new(),
-        },
+        text,
         link_preview_options: None,
         clear_draft: true,
     })
