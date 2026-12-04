@@ -53,6 +53,7 @@
           <li>Edit your text messages from the message menu, or press Up in an empty message field to edit your last one. Escape cancels.</li>
           <li>Save an edit without text to delete the message.</li>
           <li>The other people see that you are typing.</li>
+          <li>Text that you do not send stays as a draft of the chat, with its reply, and syncs with your other devices.</li>
           <li>Right-click or long-press a message, or press the Menu key, to copy its text or its link.</li>
           <li>Select many messages with the menu or Ctrl+click, and copy them together. Escape ends the selection.</li>
           <li>You cannot copy messages in chats with protected content.</li>

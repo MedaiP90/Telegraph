@@ -6,8 +6,9 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::glib;
+use telegraph_core::tdlib::types::InputTextQuote;
 use telegraph_core::{
-    CanSend, MessageContentData, ReplyTarget, is_selectable, text_quote, visible_text,
+    CanSend, MessageContentData, MessageData, ReplyTarget, is_selectable, text_quote, visible_text,
 };
 
 use super::imp::{REPLY_PICKED_SIGNAL, TelegraphComposer};
@@ -62,20 +63,14 @@ impl TelegraphComposer {
             }
             _ => None,
         };
-        let name = message
-            .sender()
-            .map_or_else(String::new, |sender| sender_name(&sender));
-        let preview = quote.as_ref().map_or_else(
-            || summary_text(&data.content.summary(), data.is_outgoing),
-            |quote| visible_text(&quote.text).replace('\n', " "),
-        );
-        let title = gettext("Reply to {name}").replace("{name}", &name);
-        self.reply_header.replace((title, preview));
+        let header = reply_header(&data, message.sender(), quote.as_ref());
+        self.reply_header.replace(header);
         self.mode.borrow_mut().start_reply(ReplyTarget {
             message_id: data.id,
             quote,
         });
         self.refresh_mode();
+        self.schedule_draft_save();
     }
 
     /// Answers the loaded message before or after the one of the current reply.
@@ -109,6 +104,21 @@ impl TelegraphComposer {
             None => self.cancel(),
         }
     }
+}
+
+/// Returns the title and the text of the context bar of a reply.
+pub(super) fn reply_header(
+    data: &MessageData,
+    sender: Option<glib::Object>,
+    quote: Option<&InputTextQuote>,
+) -> (String, String) {
+    let name = sender.map_or_else(String::new, |sender| sender_name(&sender));
+    let preview = quote.map_or_else(
+        || summary_text(&data.content.summary(), data.is_outgoing),
+        |quote| visible_text(&quote.text).replace('\n', " "),
+    );
+    let title = gettext("Reply to {name}").replace("{name}", &name);
+    (title, preview)
 }
 
 /// Returns the message to answer after a step. `ids` go from the oldest to the newest.

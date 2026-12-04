@@ -2,6 +2,7 @@
 
 //! The `TelegraphComposer` widget: where the user writes to the open chat.
 
+mod drafts;
 mod editing;
 mod imp;
 mod mode;
@@ -24,7 +25,7 @@ glib::wrapper! {
 }
 
 impl TelegraphComposer {
-    /// Writes to the chat from now on. The input starts empty. `None` stops the updates.
+    /// Writes to the chat from now on. The input starts with the draft of the chat. `None` stops the updates.
     pub fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
         self.imp().set_chat(chat);
     }

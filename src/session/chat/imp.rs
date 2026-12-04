@@ -46,7 +46,7 @@ pub struct Chat {
     #[property(name = "notification-settings", type = ChatNotificationSettings,
         get = |imp: &Self| ChatNotificationSettings(imp.data.borrow().notification_settings))]
     #[property(name = "is-muted", type = bool, get = |imp: &Self| imp.data.borrow().is_muted())]
-    #[property(name = "draft", type = String, get = |imp: &Self| imp.data.borrow().draft.clone())]
+    #[property(name = "draft", type = String, get = Self::draft_text)]
     #[property(name = "is-translatable", type = bool,
         get = |imp: &Self| imp.data.borrow().is_translatable)]
     #[property(name = "has-protected-content", type = bool,
@@ -74,6 +74,12 @@ pub struct Chat {
 impl Chat {
     fn last_message(&self) -> Option<MessagePreview> {
         self.data.borrow().last_message.clone().map(MessagePreview)
+    }
+
+    fn draft_text(&self) -> String {
+        let data = self.data.borrow();
+        let draft = data.draft.as_ref();
+        draft.map_or_else(String::new, |draft| draft.document.text().to_owned())
     }
 
     fn related_object(&self) -> glib::Object {

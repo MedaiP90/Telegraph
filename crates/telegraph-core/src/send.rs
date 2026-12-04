@@ -225,7 +225,7 @@ impl Client {
     }
 }
 
-fn input_reply(reply: ReplyTarget) -> enums::InputMessageReplyTo {
+pub(crate) fn input_reply(reply: ReplyTarget) -> enums::InputMessageReplyTo {
     enums::InputMessageReplyTo::Message(types::InputMessageReplyToMessage {
         message_id: reply.message_id,
         quote: reply.quote,

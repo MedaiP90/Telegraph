@@ -12,7 +12,7 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use telegraph_core::{
     ActionSender, BlockList as BlockListData, CanSend, ChatActionKind, ChatData, ChatKind,
-    ChatListId, ChatPosition, NoSendReason, NotificationScope, NotificationSettings, Peer,
+    ChatListId, ChatPosition, Draft, NoSendReason, NotificationScope, NotificationSettings, Peer,
     can_send, tdlib,
 };
 
@@ -120,6 +120,11 @@ impl Chat {
     /// Returns the kind of the chat with the ID of its user or group.
     pub fn kind(&self) -> ChatKind {
         self.imp().data.borrow().kind
+    }
+
+    /// Returns the draft with its formats and reply. The property `draft` has only its text.
+    pub fn draft_content(&self) -> Option<Draft> {
+        self.imp().data.borrow().draft.clone()
     }
 
     /// Tells if the account can send a message to the chat.

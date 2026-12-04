@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use tdlib_rs::{enums, types};
 
 use super::chat_list::{ChatListId, ChatPosition};
+use crate::drafts::Draft;
 use crate::summary::{Summary, message_summary};
 
 /// The data of one chat. IDs that are 0 mean "none".
@@ -48,8 +49,8 @@ pub struct ChatData {
     pub notification_settings: NotificationSettings,
     /// Mute time of the notification scope of the chat, in seconds.
     pub scope_mute_for: i32,
-    /// Text of the draft. Empty if there is no text draft.
-    pub draft: String,
+    /// The text draft.
+    pub draft: Option<Draft>,
     /// `TDLib` can translate the messages.
     pub is_translatable: bool,
     /// Members cannot copy or forward the content.
@@ -221,7 +222,7 @@ impl From<types::Chat> for ChatData {
             is_marked_as_unread: chat.is_marked_as_unread,
             notification_settings: NotificationSettings::from(&chat.notification_settings),
             scope_mute_for: 0,
-            draft: draft_text(chat.draft_message.as_ref()),
+            draft: Draft::from_tdlib(chat.draft_message.as_ref()),
             is_translatable: chat.is_translatable,
             has_protected_content: chat.has_protected_content,
             online_member_count: 0,
@@ -334,15 +335,6 @@ pub fn positions_by_list(positions: &[types::ChatPosition]) -> HashMap<ChatListI
         .collect()
 }
 
-/// Returns the text of the draft. Empty for no draft or a draft without text.
-#[must_use]
-pub fn draft_text(draft: Option<&types::DraftMessage>) -> String {
-    match draft.map(|draft| &draft.input_message_text) {
-        Some(enums::InputMessageContent::InputMessageText(input)) => input.text.text.clone(),
-        _ => String::new(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -418,10 +410,5 @@ mod tests {
                 }
             )])
         );
-    }
-
-    #[test]
-    fn draft_text_is_empty_without_a_draft() {
-        assert_eq!(draft_text(None), "");
     }
 }

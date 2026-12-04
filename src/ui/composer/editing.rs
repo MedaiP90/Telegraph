@@ -41,6 +41,8 @@ impl TelegraphComposer {
         let MessageContentData::Text(text) = &data.content else {
             return;
         };
+        // The edit mode saves no draft, so the new message must be safe before it starts.
+        self.save_draft();
         let current = self.input.document();
         self.mode.borrow_mut().start_edit(data.id, current);
         self.input
@@ -85,6 +87,7 @@ impl TelegraphComposer {
         if !self.is_editing() {
             self.mode.borrow_mut().take_reply();
             self.refresh_mode();
+            self.schedule_draft_save();
             return;
         }
         let composer = self.obj().clone();
@@ -216,7 +219,7 @@ impl TelegraphComposer {
 
     fn set_saving(&self, is_saving: bool) {
         self.is_saving.set(is_saving);
-        self.on_text_changed();
+        self.refresh_input_state();
     }
 
     pub(super) fn shows_chat(&self, chat_id: i64) -> bool {

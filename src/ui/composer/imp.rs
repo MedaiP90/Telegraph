@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphComposer`.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::sync::OnceLock;
 use std::time::Instant;
 
@@ -15,6 +15,7 @@ use telegraph_core::{
     CanSend, ComposerDocument, NoSendReason, ReplyTarget, Runtime, TypingThrottle,
 };
 
+use super::drafts::DraftSync;
 use super::mode::{ComposerMode, ModeState};
 use super::replying::ReplyStep;
 use crate::session::{Chat, Session};
@@ -55,6 +56,9 @@ pub struct TelegraphComposer {
     pub(super) reply_header: RefCell<(String, String)>,
     /// A request of the edit mode runs.
     pub(super) is_saving: Cell<bool>,
+    pub(super) drafts: DraftSync,
+    /// Handler of the text changes of the user. A draft load blocks it.
+    pub(super) text_handler: OnceCell<glib::SignalHandlerId>,
 }
 
 #[glib::object_subclass]
@@ -106,11 +110,14 @@ impl ObjectImpl for TelegraphComposer {
     fn constructed(&self) {
         self.parent_constructed();
         let composer = self.obj().downgrade();
-        self.input.buffer().connect_changed(move |_| {
+        let handler = self.input.buffer().connect_changed(move |_| {
             if let Some(composer) = composer.upgrade() {
                 composer.imp().on_text_changed();
             }
         });
+        self.text_handler
+            .set(handler)
+            .expect("internal error: constructed runs one time");
         self.refresh_mode();
     }
 
@@ -118,6 +125,9 @@ impl ObjectImpl for TelegraphComposer {
         self.send_typing(false);
         // The chat lives longer than the widget.
         self.unwatch();
+        self.save_draft();
+        // A second dispose must not read the input that is gone.
+        self.bound.take();
     }
 }
 
@@ -140,14 +150,14 @@ impl TelegraphComposer {
         // The old chat is still bound here.
         self.send_typing(false);
         self.unwatch();
+        self.save_draft();
         self.bound
             .replace(chat.map(|(session, chat)| (session.clone(), chat.clone())));
         self.typing.take();
         self.mode.take();
         self.is_saving.set(false);
-        // ponytail: the text is lost on a chat change. M4-08 keeps it as a draft.
-        self.input.set_text("");
-        self.refresh_mode();
+        // Also empties the input if there is no chat or no draft.
+        self.load_draft(chat.and_then(|(_, chat)| chat.draft_content()));
         if let Some((_, chat)) = chat {
             self.watch(chat);
             self.refresh();
@@ -155,7 +165,7 @@ impl TelegraphComposer {
     }
 
     fn watch(&self, chat: &Chat) {
-        let handlers = [chat.clone().upcast::<glib::Object>(), chat.related_object()]
+        let mut handlers: Vec<_> = [chat.clone().upcast::<glib::Object>(), chat.related_object()]
             .into_iter()
             .map(|object| {
                 let composer = self.obj().downgrade();
@@ -167,6 +177,13 @@ impl TelegraphComposer {
                 (object, handler)
             })
             .collect();
+        let composer = self.obj().downgrade();
+        let draft_handler = chat.connect_notify_local(Some("draft"), move |chat, _| {
+            if let Some(composer) = composer.upgrade() {
+                composer.imp().on_remote_draft(chat);
+            }
+        });
+        handlers.push((chat.clone().upcast(), draft_handler));
         self.handlers.replace(handlers);
     }
 
@@ -228,27 +245,31 @@ impl TelegraphComposer {
         // A disabled action lets the Escape key go on.
         self.obj()
             .action_set_enabled("composer.cancel", mode != ComposerMode::Normal);
-        self.on_text_changed();
+        self.refresh_input_state();
     }
 
-    fn has_text(&self) -> bool {
+    pub(super) fn has_text(&self) -> bool {
         !self.input.text().trim().is_empty()
     }
 
-    pub(super) fn on_text_changed(&self) {
-        let has_text = self.has_text();
+    /// Shows the placeholder and enables the send button, as the input requires.
+    pub(super) fn refresh_input_state(&self) {
         self.placeholder
             .set_visible(self.input.buffer().char_count() == 0);
-        let is_editing = self.is_editing();
         // An empty edit is a request to delete the message.
-        let can_submit = if is_editing {
+        let can_submit = if self.is_editing() {
             !self.is_saving.get()
         } else {
-            has_text
+            self.has_text()
         };
         self.obj().action_set_enabled("composer.send", can_submit);
+    }
+
+    fn on_text_changed(&self) {
+        self.refresh_input_state();
         // The other people do not see that the account changes an old message.
-        self.send_typing(has_text && !is_editing);
+        self.send_typing(self.has_text() && !self.is_editing());
+        self.schedule_draft_save();
     }
 
     /// Tells the chat that the user writes or stopped, if it is time to do so.
@@ -298,6 +319,7 @@ impl TelegraphComposer {
         });
         self.input.set_text("");
         self.refresh_mode();
+        self.forget_draft(&chat);
         self.obj().emit_by_name::<()>(MESSAGE_SENT_SIGNAL, &[]);
     }
 

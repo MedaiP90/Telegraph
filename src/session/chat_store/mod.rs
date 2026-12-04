@@ -8,8 +8,8 @@ use std::collections::{HashMap, HashSet};
 use gtk::{gio, glib};
 use telegraph_core::tdlib::{Update, types};
 use telegraph_core::{
-    BlockList, ChatData, ChatKind, ChatListId, ChatPosition, MessagePreviewData, NotificationScope,
-    NotificationSettings, chat_folders, draft_text, photo_file_id, positions_by_list,
+    BlockList, ChatData, ChatKind, ChatListId, ChatPosition, Draft, MessagePreviewData,
+    NotificationScope, NotificationSettings, chat_folders, photo_file_id, positions_by_list,
 };
 
 use super::store::Store;
@@ -110,7 +110,7 @@ impl ChatStore {
                 chat.positions = positions_by_list(&change.positions);
             }),
             Update::ChatDraftMessage(change) => self.change(change.chat_id, |chat| {
-                chat.draft = draft_text(change.draft_message.as_ref());
+                chat.draft = Draft::from_tdlib(change.draft_message.as_ref());
                 chat.positions = positions_by_list(&change.positions);
             }),
             Update::ChatPosition(change) => self.change(change.chat_id, |chat| {

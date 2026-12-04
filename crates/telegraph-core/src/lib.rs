@@ -14,6 +14,7 @@ pub mod composer_document;
 pub mod countries;
 pub mod date_separator;
 pub mod delete;
+pub mod drafts;
 pub mod error;
 pub mod files;
 pub mod forward;
@@ -54,6 +55,7 @@ pub use countries::{
 };
 pub use date_separator::{DateLabel, date_label};
 pub use delete::{DeleteOptions, DeleteReach, Deletion, Moderation, ModerationTarget};
+pub use drafts::Draft;
 pub use error::{Error, Result};
 pub use files::FileData;
 pub use forward::{Forward, ForwardOptions, Origin, forward_origin};
@@ -62,7 +64,7 @@ pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
 pub use message_properties::{MenuItem, TranscriptLine, is_selectable, menu_items, transcript};
 pub use model::chat::{
     BlockList, ChatData, ChatKind, MessagePreviewData, MessageSender, NotificationScope,
-    NotificationSettings, SendState, draft_text, photo_file_id, positions_by_list,
+    NotificationSettings, SendState, photo_file_id, positions_by_list,
 };
 pub use model::chat_folder::{ChatFolderData, chat_folders};
 pub use model::chat_list::{

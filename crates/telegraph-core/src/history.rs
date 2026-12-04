@@ -89,6 +89,17 @@ impl Client {
             .collect())
     }
 
+    /// Returns one message of the chat.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the message does not exist or the request fails.
+    pub async fn message(&self, chat_id: i64, message_id: i64) -> Result<MessageData> {
+        let enums::Message::Message(message) =
+            functions::get_message(chat_id, message_id, self.id()).await?;
+        Ok(message.into())
+    }
+
     /// Returns the message that the message answers. `None` if it is deleted or the
     /// account cannot see it.
     ///

@@ -55,6 +55,11 @@ impl ModeState {
         self.reply = Some(reply);
     }
 
+    /// Returns the reply of the next new message.
+    pub(super) fn reply(&self) -> Option<&ReplyTarget> {
+        self.reply.as_ref()
+    }
+
     /// Returns the message that the next new message answers.
     pub(super) fn replying_to(&self) -> Option<i64> {
         self.reply.as_ref().map(|reply| reply.message_id)
