@@ -81,6 +81,7 @@ impl TelegraphMessageBubble {
         self.show_sender(content.sender.as_ref());
         self.show_forward(content.forward.as_ref());
         self.reply_preview.set_content(content.reply.as_ref());
+        self.text.set_protected(content.is_protected);
         self.text.set_blocks(
             &content.blocks,
             content.spoilers_revealed,

@@ -12,6 +12,7 @@
     <file preprocess="xml-stripblanks">ui/composer.ui</file>
     <file preprocess="xml-stripblanks">ui/format_menu.ui</file>
     <file preprocess="xml-stripblanks">ui/link_dialog.ui</file>
+    <file preprocess="xml-stripblanks">ui/selection_bar.ui</file>
     <file preprocess="xml-stripblanks">ui/message_row.ui</file>
     <file preprocess="xml-stripblanks">ui/message_bubble.ui</file>
     <file preprocess="xml-stripblanks">ui/sponsored_message_row.ui</file>

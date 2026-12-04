@@ -132,6 +132,15 @@ impl MessageHistory {
         );
     }
 
+    /// Calls `handler` with the ID of each message that is deleted for good.
+    pub fn connect_message_deleted(&self, handler: impl Fn(i64) + 'static) {
+        self.connect_closure(
+            imp::MESSAGE_DELETED,
+            false,
+            glib::closure_local!(move |_: &Self, id: i64| handler(id)),
+        );
+    }
+
     /// Loads the page before the window. It does nothing while a page loads.
     pub fn load_older(&self, client: Client) {
         if self.has_older() {
@@ -414,6 +423,7 @@ impl MessageHistory {
             if let Some(position) = self.position(id) {
                 self.remove(position);
             }
+            self.emit_by_name::<()>(imp::MESSAGE_DELETED, &[&id]);
         }
         self.mark_replied_deleted(ids);
     }

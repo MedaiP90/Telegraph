@@ -2,12 +2,13 @@
 
 //! Private implementation of `TelegraphHistoryView`.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::ngettext;
-use gtk::{CompositeTemplate, gio, glib};
+use gtk::{CompositeTemplate, gdk, gio, glib, graphene};
+use telegraph_core::{is_selectable, menu_items};
 
 use super::scroll::{
     ScrollState, ScrollTracker, Target, VIEWED_FRACTION, Viewport, WHOLE_FRACTION, is_near_end,
@@ -15,7 +16,10 @@ use super::scroll::{
 };
 use crate::session::{Chat, ConnectionState, Message, MessageHistory, Session};
 use crate::ui::chat_row::unread_badge;
+use crate::ui::message_menu::menu_model;
 use crate::ui::message_row::TelegraphMessageRow;
+use crate::ui::request::run_on_runtime;
+use crate::ui::selection_bar::MessageSelection;
 
 /// Duration of the animated jump to the bottom, in milliseconds.
 const JUMP_ANIMATION_MS: u32 = 250;
@@ -53,6 +57,9 @@ pub struct TelegraphHistoryView {
     /// Where the view goes when the messages are there.
     target: Cell<Option<Target>>,
     is_update_queued: Cell<bool>,
+    pub(super) message_selection: MessageSelection,
+    /// The menu of a message. The view owns it, because rows move to other messages.
+    menu: OnceCell<gtk::PopoverMenu>,
 }
 
 #[glib::object_subclass]
@@ -71,6 +78,15 @@ impl ObjectSubclass for TelegraphHistoryView {
             |view, _, parameter| {
                 if let Some(message_id) = parameter.and_then(glib::Variant::get::<i64>) {
                     view.imp().jump_to(message_id);
+                }
+            },
+        );
+        klass.install_action(
+            "chat.show-message-menu",
+            Some(glib::VariantTy::new("(xdd)").expect("the type string is valid")),
+            |view, _, parameter| {
+                if let Some((message_id, x, y)) = parameter.and_then(glib::Variant::get) {
+                    view.imp().show_message_menu(message_id, Some((x, y)));
                 }
             },
         );
@@ -114,11 +130,20 @@ impl ObjectImpl for TelegraphHistoryView {
                 view.imp().follow();
             }
         });
+        let view = self.obj().downgrade();
+        self.message_selection.connect_changed(move |_| {
+            if let Some(view) = view.upgrade() {
+                view.imp().refresh_rows();
+            }
+        });
     }
 
     fn dispose(&self) {
         // The chat lives longer than the widget.
         self.close();
+        if let Some(menu) = self.menu.get() {
+            menu.unparent();
+        }
     }
 }
 
@@ -166,7 +191,12 @@ impl TelegraphHistoryView {
             return;
         };
         shown.history.load_replied(shown.session.client(), &message);
-        row.bind(&shown.session, &shown.chat, &message);
+        row.bind(
+            &shown.session,
+            &shown.chat,
+            &message,
+            &self.message_selection,
+        );
     }
 
     #[template_callback]
@@ -187,6 +217,135 @@ impl TelegraphHistoryView {
             Some(_) | None => {}
         }
         self.queue_update();
+    }
+
+    /// Opens the menu with the `Menu` key or Shift+F10. In the selection mode, Space and
+    /// Enter toggle the focused message.
+    #[template_callback]
+    fn on_key_pressed(
+        &self,
+        key: gdk::Key,
+        _code: u32,
+        modifiers: gdk::ModifierType,
+    ) -> glib::Propagation {
+        let Some((message, is_row_focused)) = self.focused_message() else {
+            return glib::Propagation::Proceed;
+        };
+        let is_menu_key = key == gdk::Key::Menu
+            || (key == gdk::Key::F10 && modifiers.contains(gdk::ModifierType::SHIFT_MASK));
+        if is_menu_key {
+            self.show_message_menu(message.id(), None);
+        } else if is_row_focused
+            && !self.message_selection.is_empty()
+            && matches!(key, gdk::Key::space | gdk::Key::Return | gdk::Key::KP_Enter)
+        {
+            if is_selectable(&message.data()) {
+                self.message_selection.toggle(&message);
+            }
+        } else {
+            return glib::Propagation::Proceed;
+        }
+        glib::Propagation::Stop
+    }
+
+    /// Returns the message that has the focus. `true` if the list item itself has it.
+    fn focused_message(&self) -> Option<(Message, bool)> {
+        let focus = gtk::prelude::RootExt::focus(&self.window()?)?;
+        if let Some(row) = focus.first_child().and_downcast::<TelegraphMessageRow>() {
+            return row.message().map(|message| (message, true));
+        }
+        let row = focus
+            .ancestor(TelegraphMessageRow::static_type())
+            .and_downcast::<TelegraphMessageRow>()?;
+        row.message().map(|message| (message, false))
+    }
+
+    fn row_of(&self, message_id: i64) -> Option<TelegraphMessageRow> {
+        self.rows()
+            .find(|(_, message)| message.id() == message_id)
+            .map(|(row, _)| row)
+    }
+
+    fn refresh_rows(&self) {
+        for (row, _) in self.rows() {
+            row.refresh();
+        }
+    }
+
+    /// Asks `TDLib` what applies to the message, then opens its menu at the point of the
+    /// row. Without a point, at the message.
+    fn show_message_menu(&self, message_id: i64, point: Option<(f64, f64)>) {
+        let Some(shown) = self.shown() else {
+            return;
+        };
+        let Some(message) = shown.history.message(message_id) else {
+            return;
+        };
+        if !self.message_selection.is_empty() || !is_selectable(&message.data()) {
+            return;
+        }
+        let client = shown.session.client();
+        let chat_id = shown.chat.id();
+        let request = async move { client.message_properties(chat_id, message_id).await };
+        let view = self.obj().downgrade();
+        glib::spawn_future_local(async move {
+            let result = run_on_runtime(request).await;
+            let Some(view) = view.upgrade() else {
+                return;
+            };
+            let imp = view.imp();
+            // The view can show another chat now.
+            if imp.shown().map(|now| now.history) != Some(shown.history) {
+                return;
+            }
+            match result {
+                Ok(properties) => {
+                    let items = menu_items(&properties, &message.data());
+                    imp.popup_menu(menu_model(&items, message_id), message_id, point);
+                }
+                Err(failure) => {
+                    let toast = failure.message.to_variant();
+                    if let Err(error) = view.activate_action("chat.show-toast", Some(&toast)) {
+                        tracing::debug!("cannot show the toast: {error}");
+                    }
+                }
+            }
+        });
+    }
+
+    fn popup_menu(&self, model: Option<gio::Menu>, message_id: i64, point: Option<(f64, f64)>) {
+        // The row can be gone after the request.
+        let (Some(model), Some(row)) = (model, self.row_of(message_id)) else {
+            return;
+        };
+        let view = self.obj();
+        let area = match point {
+            #[expect(clippy::cast_possible_truncation, reason = "a point of a widget")]
+            Some((x, y)) => row
+                .compute_point(&*view, &graphene::Point::new(x as f32, y as f32))
+                .map(|place| graphene::Rect::new(place.x(), place.y(), 1.0, 1.0)),
+            None => row.message_area().compute_bounds(&*view),
+        };
+        let Some(area) = area else {
+            return;
+        };
+        let menu = self.menu.get_or_init(|| {
+            let menu = gtk::PopoverMenu::from_model(None::<&gio::MenuModel>);
+            menu.set_has_arrow(false);
+            menu.set_halign(gtk::Align::Start);
+            menu.set_parent(&*view);
+            menu
+        });
+        menu.set_menu_model(Some(&model));
+        #[expect(clippy::cast_possible_truncation, reason = "a place in a widget")]
+        let target = gdk::Rectangle::new(
+            area.x() as i32,
+            area.y() as i32,
+            area.width() as i32,
+            area.height() as i32,
+        );
+        menu.set_pointing_to(Some(&target));
+        menu.popup();
     }
 
     pub(super) fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
@@ -219,6 +378,10 @@ impl TelegraphHistoryView {
         self.tracker.borrow_mut().load();
         self.jump_overlay.set_visible(false);
         self.selection.set_model(None::<&gio::ListModel>);
+        self.message_selection.clear();
+        if let Some(menu) = self.menu.get() {
+            menu.popdown();
+        }
         let Some(shown) = self.shown.take() else {
             return;
         };
@@ -262,6 +425,12 @@ impl TelegraphHistoryView {
                 }
             }
         ));
+        let selection = self.message_selection.downgrade();
+        history.connect_message_deleted(move |id| {
+            if let Some(selection) = selection.upgrade() {
+                selection.remove(id);
+            }
+        });
         history.connect_has_newer_notify(glib::clone!(
             #[strong]
             view,

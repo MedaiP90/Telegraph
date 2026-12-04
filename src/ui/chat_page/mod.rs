@@ -3,6 +3,7 @@
 //! The `TelegraphChatPage` widget: the header and the history of one chat.
 
 mod imp;
+mod message_actions;
 
 use gtk::glib;
 use gtk::subclass::prelude::*;

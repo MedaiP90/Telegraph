@@ -14,6 +14,7 @@ data/resources/ui/history_view.ui
 data/resources/ui/composer.ui
 data/resources/ui/format_menu.ui
 data/resources/ui/link_dialog.ui
+data/resources/ui/selection_bar.ui
 src/ui/composer/imp.rs
 data/resources/ui/message_bubble.ui
 data/resources/ui/sponsored_message_row.ui
@@ -76,3 +77,6 @@ src/ui/proxy_dialog/mod.rs
 src/ui/proxy_dialog/proxy_page/mod.rs
 src/ui/preferences_dialog/mod.rs
 src/ui/window/mod.rs
+src/ui/chat_page/message_actions.rs
+src/ui/message_menu/mod.rs
+src/ui/selection_bar/imp.rs

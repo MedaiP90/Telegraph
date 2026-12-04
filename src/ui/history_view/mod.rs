@@ -9,6 +9,7 @@ use gtk::glib;
 use gtk::subclass::prelude::*;
 
 use crate::session::{Chat, Session};
+use crate::ui::selection_bar::MessageSelection;
 
 glib::wrapper! {
     /// Lists the messages of a chat and loads more at both ends.
@@ -24,6 +25,11 @@ impl TelegraphHistoryView {
     /// Shows the history of the chat. `None` drops the history, so its memory is free.
     pub fn set_chat(&self, chat: Option<(&Session, &Chat)>) {
         self.imp().set_chat(chat);
+    }
+
+    /// Returns the selected messages of the shown chat.
+    pub fn message_selection(&self) -> MessageSelection {
+        self.imp().message_selection.clone()
     }
 
     /// Moves to the newest message of the chat and follows new ones.

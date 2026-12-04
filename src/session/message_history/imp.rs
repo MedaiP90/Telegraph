@@ -24,6 +24,8 @@ use crate::session::{Chat, Message};
 pub(super) const LOAD_FINISHED: &str = "load-finished";
 /// Signal that tells that sponsored messages arrived.
 pub(super) const SPONSORED_LOADED: &str = "sponsored-loaded";
+/// Signal that tells the ID of a message that is deleted for good.
+pub(super) const MESSAGE_DELETED: &str = "message-deleted";
 
 /// Returns the `User` or `Chat` object of a sender.
 pub(super) struct SenderResolver(pub(super) Box<dyn Fn(MessageSender) -> Option<glib::Object>>);
@@ -86,6 +88,9 @@ impl ObjectImpl for MessageHistory {
             vec![
                 Signal::builder(LOAD_FINISHED).build(),
                 Signal::builder(SPONSORED_LOADED).build(),
+                Signal::builder(MESSAGE_DELETED)
+                    .param_types([i64::static_type()])
+                    .build(),
             ]
         })
     }

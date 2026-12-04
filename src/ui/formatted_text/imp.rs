@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphFormattedText`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use adw::subclass::prelude::*;
 use gtk::glib;
@@ -13,6 +13,8 @@ use super::quote::Quote;
 
 #[derive(Debug, Default)]
 pub struct TelegraphFormattedText {
+    /// The chat does not let the user copy the text.
+    pub(super) is_protected: Cell<bool>,
     /// The blocks and the spoiler state that the widgets show.
     pub(super) shown: RefCell<(Vec<Block>, bool)>,
     /// In the order of the text.

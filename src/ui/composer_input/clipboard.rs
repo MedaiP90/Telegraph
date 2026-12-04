@@ -17,13 +17,17 @@ pub(super) fn copy(view: &gtk::TextView) {
     let Some((start, end)) = buffer.selection_bounds() else {
         return;
     };
-    let document = tags::read(&buffer, &start, &end);
+    set_clipboard(&view.clipboard(), &tags::read(&buffer, &start, &end));
+}
+
+/// Puts the document on the clipboard, with and without its formats.
+pub fn set_clipboard(clipboard: &gdk::Clipboard, document: &ComposerDocument) {
     let json = glib::Bytes::from_owned(document.to_clipboard_json());
     let content = gdk::ContentProvider::new_union(&[
         gdk::ContentProvider::for_bytes(FORMATTED_TEXT_MIME, &json),
         gdk::ContentProvider::for_value(&document.text().to_value()),
     ]);
-    if let Err(error) = view.clipboard().set_content(Some(&content)) {
+    if let Err(error) = clipboard.set_content(Some(&content)) {
         tracing::warn!("cannot copy: {error}");
     }
 }

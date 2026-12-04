@@ -33,37 +33,49 @@
             </child>
           </object>
         </child>
-        <child type="bottom">
-          <object class="TelegraphComposer" id="composer">
+        <child type="top">
+          <object class="TelegraphSelectionBar" id="selection_bar">
             <property name="visible">false</property>
-            <signal name="message-sent" handler="on_message_sent" swapped="true"/>
           </object>
         </child>
         <property name="content">
-          <object class="AdwToastOverlay" id="toast_overlay">
-            <property name="child">
-              <object class="GtkStack" id="stack">
-                <child>
-                  <object class="GtkStackPage">
-                    <property name="name">empty</property>
-                    <property name="child">
-                      <object class="AdwStatusPage">
-                        <property name="icon-name">chat-message-new-symbolic</property>
-                        <property name="title" translatable="yes">No Chat Selected</property>
+          <!-- A bottom bar of the toolbar view would drag the window. -->
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="AdwToastOverlay" id="toast_overlay">
+                <property name="vexpand">true</property>
+                <property name="child">
+                  <object class="GtkStack" id="stack">
+                    <child>
+                      <object class="GtkStackPage">
+                        <property name="name">empty</property>
+                        <property name="child">
+                          <object class="AdwStatusPage">
+                            <property name="icon-name">chat-message-new-symbolic</property>
+                            <property name="title" translatable="yes">No Chat Selected</property>
+                          </object>
+                        </property>
                       </object>
-                    </property>
+                    </child>
+                    <child>
+                      <object class="GtkStackPage">
+                        <property name="name">history</property>
+                        <property name="child">
+                          <object class="TelegraphHistoryView" id="history_view"/>
+                        </property>
+                      </object>
+                    </child>
                   </object>
-                </child>
-                <child>
-                  <object class="GtkStackPage">
-                    <property name="name">history</property>
-                    <property name="child">
-                      <object class="TelegraphHistoryView" id="history_view"/>
-                    </property>
-                  </object>
-                </child>
+                </property>
               </object>
-            </property>
+            </child>
+            <child>
+              <object class="TelegraphComposer" id="composer">
+                <property name="visible">false</property>
+                <signal name="message-sent" handler="on_message_sent" swapped="true"/>
+              </object>
+            </child>
           </object>
         </property>
       </object>

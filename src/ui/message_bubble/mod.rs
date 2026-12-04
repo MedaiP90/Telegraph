@@ -17,6 +17,7 @@ pub use forward::{ForwardHeader, ForwardLink};
 
 /// All the values that a bubble shows.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[expect(clippy::struct_excessive_bools, reason = "independent facts")]
 pub(super) struct BubbleContent {
     /// Name above the text, and the style class of its color.
     pub(super) sender: Option<(String, &'static str)>,
@@ -25,6 +26,8 @@ pub(super) struct BubbleContent {
     /// The answered message.
     pub(super) reply: Option<ReplyContent>,
     pub(super) blocks: Vec<Block>,
+    /// The chat does not let the user copy the text.
+    pub(super) is_protected: bool,
     pub(super) spoilers_revealed: bool,
     /// One bit for each expandable quote.
     pub(super) expanded_quotes: u64,

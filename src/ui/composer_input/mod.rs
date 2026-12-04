@@ -8,6 +8,8 @@ mod imp;
 mod tags;
 mod touch_toolbar;
 
+pub use clipboard::set_clipboard;
+
 use gtk::glib;
 use gtk::prelude::*;
 use telegraph_core::ComposerDocument;

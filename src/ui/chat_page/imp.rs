@@ -7,11 +7,14 @@ use std::cell::RefCell;
 use adw::subclass::prelude::*;
 use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
+use telegraph_core::Client;
 
-use crate::session::{Chat, Session};
+use super::message_actions;
+use crate::session::{Chat, Message, Session};
 use crate::ui::chat_header::TelegraphChatHeader;
 use crate::ui::composer::TelegraphComposer;
 use crate::ui::history_view::TelegraphHistoryView;
+use crate::ui::selection_bar::{MessageSelection, TelegraphSelectionBar};
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
 #[properties(wrapper_type = super::TelegraphChatPage)]
@@ -21,6 +24,8 @@ pub struct TelegraphChatPage {
     header_bar: TemplateChild<adw::HeaderBar>,
     #[template_child]
     header: TemplateChild<TelegraphChatHeader>,
+    #[template_child]
+    selection_bar: TemplateChild<TelegraphSelectionBar>,
     #[template_child]
     menu_button: TemplateChild<gtk::MenuButton>,
     #[template_child]
@@ -47,6 +52,7 @@ impl ObjectSubclass for TelegraphChatPage {
         TelegraphChatHeader::ensure_type();
         TelegraphComposer::ensure_type();
         TelegraphHistoryView::ensure_type();
+        TelegraphSelectionBar::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
         klass.install_action(
@@ -66,7 +72,19 @@ impl ObjectSubclass for TelegraphChatPage {
 }
 
 #[glib::derived_properties]
-impl ObjectImpl for TelegraphChatPage {}
+impl ObjectImpl for TelegraphChatPage {
+    fn constructed(&self) {
+        self.parent_constructed();
+        let page = self.obj();
+        message_actions::install(&page);
+        let page = page.downgrade();
+        self.message_selection().connect_changed(move |_| {
+            if let Some(page) = page.upgrade() {
+                page.imp().show_selection();
+            }
+        });
+    }
+}
 impl WidgetImpl for TelegraphChatPage {}
 impl BinImpl for TelegraphChatPage {}
 
@@ -84,6 +102,29 @@ impl TelegraphChatPage {
             .use_markup(false)
             .build();
         self.toast_overlay.add_toast(toast);
+    }
+
+    pub(super) fn message_selection(&self) -> MessageSelection {
+        self.history_view.message_selection()
+    }
+
+    /// Returns a loaded message of the shown chat.
+    pub(super) fn message(&self, id: i64) -> Option<Message> {
+        let chat = self.chat.borrow().clone()?;
+        let session = self.session.borrow().clone()?;
+        session.message_history(chat.id())?.message(id)
+    }
+
+    pub(super) fn client(&self) -> Option<Client> {
+        self.session.borrow().as_ref().map(Session::client)
+    }
+
+    /// The selection bar takes the place of the header bar in the selection mode.
+    fn show_selection(&self) {
+        let count = self.message_selection().len();
+        self.selection_bar.set_count(count);
+        self.selection_bar.set_visible(count > 0);
+        self.header_bar.set_visible(count == 0);
     }
 
     fn set_chat(&self, chat: Option<Chat>) {

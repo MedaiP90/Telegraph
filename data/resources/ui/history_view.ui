@@ -24,6 +24,12 @@
             <property name="action">action(chat.page-down)</property>
           </object>
         </child>
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(message.cancel-selection)</property>
+          </object>
+        </child>
       </object>
     </child>
     <property name="child">
@@ -36,6 +42,12 @@
                 <style>
                   <class name="message-list"/>
                 </style>
+                <child>
+                  <object class="GtkEventControllerKey">
+                    <property name="propagation-phase">capture</property>
+                    <signal name="key-pressed" handler="on_key_pressed" swapped="true"/>
+                  </object>
+                </child>
                 <accessibility>
                   <property name="label" translatable="yes">Messages</property>
                 </accessibility>

@@ -70,6 +70,12 @@
   padding: 1px 12px;
 }
 
+/* Space between the newest message and the composer. It must scroll with the list:
+   a margin outside the list does not move the message. */
+.message-list > row:last-child {
+  padding-bottom: 12px;
+}
+
 .history-pill {
   margin: 4px 0;
   padding: 2px 10px;

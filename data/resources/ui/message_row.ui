@@ -2,6 +2,28 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <interface>
   <template class="TelegraphMessageRow" parent="AdwBin">
+    <child>
+      <object class="GtkGestureClick">
+        <property name="button">1</property>
+        <property name="propagation-phase">capture</property>
+        <signal name="pressed" handler="on_pressed" swapped="true"/>
+        <signal name="released" handler="on_released" swapped="true"/>
+      </object>
+    </child>
+    <child>
+      <object class="GtkGestureClick">
+        <property name="button">3</property>
+        <property name="propagation-phase">capture</property>
+        <signal name="pressed" handler="on_secondary_click" swapped="true"/>
+      </object>
+    </child>
+    <child>
+      <object class="GtkGestureLongPress">
+        <property name="touch-only">true</property>
+        <property name="propagation-phase">capture</property>
+        <signal name="pressed" handler="on_long_press" swapped="true"/>
+      </object>
+    </child>
     <property name="child">
       <object class="GtkBox">
         <property name="orientation">vertical</property>
@@ -21,6 +43,19 @@
             <child>
               <object class="GtkBox" id="message_line">
                 <property name="spacing">8</property>
+                <child>
+                  <!-- It only shows the state: the row takes the clicks. -->
+                  <object class="GtkCheckButton" id="check">
+                    <property name="visible">false</property>
+                    <property name="valign">center</property>
+                    <property name="can-target">false</property>
+                    <property name="focusable">false</property>
+                    <property name="accessible-role">presentation</property>
+                    <style>
+                      <class name="selection-mode"/>
+                    </style>
+                  </object>
+                </child>
                 <child>
                   <!-- It keeps its width while the avatar is hidden. -->
                   <object class="GtkBox" id="avatar_column">

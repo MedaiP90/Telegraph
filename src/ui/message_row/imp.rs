@@ -2,12 +2,13 @@
 
 //! Private implementation of `TelegraphMessageRow`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
-use gtk::{CompositeTemplate, glib};
+use gtk::{CompositeTemplate, gdk, glib, graphene};
+use telegraph_core::is_selectable;
 
 use super::content::{AvatarSlot, RowContent, service_line};
 use super::side_layout::SideLayout;
@@ -15,6 +16,7 @@ use crate::session::{Chat, Message, Session};
 use crate::ui::avatar::TelegraphAvatar;
 use crate::ui::date_separator::TelegraphDateSeparator;
 use crate::ui::message_bubble::TelegraphMessageBubble;
+use crate::ui::selection_bar::MessageSelection;
 use crate::ui::service_message_row::TelegraphServiceMessageRow;
 use crate::ui::sponsored_message_row::TelegraphSponsoredMessageRow;
 use crate::ui::unread_separator_row::TelegraphUnreadSeparatorRow;
@@ -24,6 +26,7 @@ struct Binding {
     session: Session,
     chat: Chat,
     message: Message,
+    selection: MessageSelection,
 }
 
 #[derive(CompositeTemplate, Debug, Default, glib::Properties)]
@@ -36,6 +39,8 @@ pub struct TelegraphMessageRow {
     unread_separator: TemplateChild<TelegraphUnreadSeparatorRow>,
     #[template_child]
     message_line: TemplateChild<gtk::Box>,
+    #[template_child]
+    check: TemplateChild<gtk::CheckButton>,
     #[template_child]
     service: TemplateChild<TelegraphServiceMessageRow>,
     #[template_child]
@@ -52,6 +57,8 @@ pub struct TelegraphMessageRow {
     #[property(get)]
     accessible_text: RefCell<String>,
     bound: RefCell<Option<Binding>>,
+    /// The current press already toggled the message, so its release must not.
+    is_press_used: Cell<bool>,
     /// Handlers on the message, its chat, and its sender.
     handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
 }
@@ -70,6 +77,7 @@ impl ObjectSubclass for TelegraphMessageRow {
         TelegraphUnreadSeparatorRow::ensure_type();
         TelegraphServiceMessageRow::ensure_type();
         klass.bind_template();
+        klass.bind_template_callbacks();
         klass.install_action("message.reveal-spoilers", None, |row, _, _| {
             row.imp().reveal_spoilers();
         });
@@ -100,13 +108,92 @@ impl ObjectImpl for TelegraphMessageRow {
 impl WidgetImpl for TelegraphMessageRow {}
 impl BinImpl for TelegraphMessageRow {}
 
+#[gtk::template_callbacks]
 impl TelegraphMessageRow {
-    pub(super) fn bind(&self, session: &Session, chat: &Chat, message: &Message) {
+    /// Ctrl+click starts the selection mode or toggles the message.
+    #[template_callback]
+    fn on_pressed(&self, _n_press: i32, x: f64, y: f64, gesture: &gtk::GestureClick) {
+        let is_used = holds_control(gesture) && self.toggle_at(x, y);
+        self.is_press_used.set(is_used);
+        if is_used {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        }
+    }
+
+    /// A click toggles the message in the selection mode. A scroll cancels the gesture,
+    /// so it does not come here.
+    #[template_callback]
+    fn on_released(&self, _n_press: i32, x: f64, y: f64) {
+        if !self.is_press_used.get() && self.is_selecting() {
+            self.toggle_at(x, y);
+        }
+    }
+
+    #[template_callback]
+    fn on_secondary_click(&self, _n_press: i32, x: f64, y: f64, gesture: &gtk::GestureClick) {
+        if self.open_menu(x, y) {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        }
+    }
+
+    #[template_callback]
+    fn on_long_press(&self, x: f64, y: f64, gesture: &gtk::GestureLongPress) {
+        if self.open_menu(x, y) {
+            // The release must not open a link.
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        }
+    }
+
+    /// Returns the message at the point, if the user can select it. The separators and
+    /// the sponsored message of the row are not part of it.
+    fn selectable_message_at(&self, x: f64, y: f64) -> Option<Message> {
+        #[expect(clippy::cast_possible_truncation, reason = "a point of a widget")]
+        let point = graphene::Point::new(x as f32, y as f32);
+        let area = self.message_area.compute_bounds(&*self.obj())?;
+        self.bound_message()
+            .filter(|message| area.contains_point(&point) && is_selectable(&message.data()))
+    }
+
+    fn toggle_at(&self, x: f64, y: f64) -> bool {
+        self.selectable_message_at(x, y)
+            .is_some_and(|message| self.activate("message.select", &message.id().to_variant()))
+    }
+
+    fn open_menu(&self, x: f64, y: f64) -> bool {
+        !self.is_selecting()
+            && self.selectable_message_at(x, y).is_some_and(|message| {
+                self.activate("chat.show-message-menu", &(message.id(), x, y).to_variant())
+            })
+    }
+
+    /// Returns `false` if no ancestor has the action.
+    fn activate(&self, action: &str, target: &glib::Variant) -> bool {
+        self.obj()
+            .activate_action(action, Some(target))
+            .inspect_err(|error| tracing::debug!("cannot activate {action}: {error}"))
+            .is_ok()
+    }
+
+    fn is_selecting(&self) -> bool {
+        self.bound
+            .borrow()
+            .as_ref()
+            .is_some_and(|binding| !binding.selection.is_empty())
+    }
+
+    pub(super) fn bind(
+        &self,
+        session: &Session,
+        chat: &Chat,
+        message: &Message,
+        selection: &MessageSelection,
+    ) {
         self.unbind();
         self.bound.replace(Some(Binding {
             session: session.clone(),
             chat: chat.clone(),
             message: message.clone(),
+            selection: selection.clone(),
         }));
         self.avatar.set_session(Some(session));
         self.watch(chat, message);
@@ -145,6 +232,7 @@ impl TelegraphMessageRow {
         let mut handlers = vec![
             self.watch_object(message.upcast_ref(), None),
             self.watch_object(chat.upcast_ref(), Some("last-read-outbox-id")),
+            self.watch_object(chat.upcast_ref(), Some("has-protected-content")),
         ];
         // The name and the color of the sender can change.
         if let Some(sender) = message.sender() {
@@ -169,7 +257,7 @@ impl TelegraphMessageRow {
     }
 
     /// Shows the current values of the bound message.
-    fn refresh(&self) {
+    pub(super) fn refresh(&self) {
         let Some(binding) = self.bound.borrow().clone() else {
             return;
         };
@@ -182,9 +270,23 @@ impl TelegraphMessageRow {
             Some(text) => self.show_service(text),
             None => self.show_bubble(&binding),
         });
+        labels.extend(self.show_selection(&binding));
         labels.extend(self.show_sponsored(&binding));
         self.accessible_text.replace(labels.join(", "));
         self.obj().notify_accessible_text();
+    }
+
+    /// Shows the check mark in the selection mode. Returns what a screen reader reads
+    /// for it.
+    fn show_selection(&self, binding: &Binding) -> Option<String> {
+        let is_selecting = !binding.selection.is_empty();
+        let is_selected = binding.selection.contains(binding.message.id());
+        // The content must not take the clicks that select.
+        self.message_area.set_can_target(!is_selecting);
+        self.check
+            .set_visible(is_selecting && is_selectable(&binding.message.data()));
+        self.check.set_active(is_selected);
+        is_selected.then(|| gettext("selected"))
     }
 
     /// Shows the sponsored message below the row, if there is one. Returns what a
@@ -289,4 +391,10 @@ impl TelegraphMessageRow {
             self.obj().remove_css_class("starts-group");
         }
     }
+}
+
+fn holds_control(gesture: &gtk::GestureClick) -> bool {
+    gesture
+        .current_event_state()
+        .contains(gdk::ModifierType::CONTROL_MASK)
 }

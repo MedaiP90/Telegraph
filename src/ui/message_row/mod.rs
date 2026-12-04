@@ -7,11 +7,12 @@ mod headers;
 mod imp;
 mod side_layout;
 
-pub(super) use content::accent_class;
+pub(super) use content::{accent_class, sender_name};
 use gtk::glib;
 use gtk::subclass::prelude::*;
 
 use crate::session::{Chat, Message, Session};
+use crate::ui::selection_bar::MessageSelection;
 
 glib::wrapper! {
     /// Shows one message. A list view uses it again for other messages: `bind` and
@@ -25,8 +26,14 @@ glib::wrapper! {
 
 impl TelegraphMessageRow {
     /// Shows the message of the chat and follows its changes.
-    pub fn bind(&self, session: &Session, chat: &Chat, message: &Message) {
-        self.imp().bind(session, chat, message);
+    pub fn bind(
+        &self,
+        session: &Session,
+        chat: &Chat,
+        message: &Message,
+        selection: &MessageSelection,
+    ) {
+        self.imp().bind(session, chat, message, selection);
     }
 
     /// Returns the bound message.
@@ -42,6 +49,11 @@ impl TelegraphMessageRow {
     /// Returns the ID and the text widget of the sponsored message below the message.
     pub fn sponsored_text(&self) -> Option<(i64, gtk::Widget)> {
         self.imp().sponsored_text()
+    }
+
+    /// Shows the current values again, for example after a change of the selection.
+    pub fn refresh(&self) {
+        self.imp().refresh();
     }
 
     /// Stops following the message.

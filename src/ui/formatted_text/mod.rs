@@ -48,6 +48,15 @@ impl TelegraphFormattedText {
         links::open_url(self, url, ask);
     }
 
+    /// Stops the copy of the text, for a chat with protected content. Call it before
+    /// `set_blocks`.
+    pub fn set_protected(&self, protected: bool) {
+        if self.imp().is_protected.replace(protected) != protected {
+            // The next `set_blocks` builds the widgets again.
+            self.imp().shown.take();
+        }
+    }
+
     /// Returns the label of the last block, if that block is a paragraph.
     pub fn last_paragraph(&self) -> Option<gtk::Label> {
         self.last_child().and_downcast::<SpoilerLabel>()?.label()
@@ -66,7 +75,9 @@ impl TelegraphFormattedText {
     fn block_widget(&self, block: &Block, reveal: bool) -> gtk::Widget {
         match block {
             Block::Paragraph(spans) => self.paragraph(spans, reveal).upcast(),
-            Block::Pre { language, text } => code_block(language, text).upcast(),
+            Block::Pre { language, text } => {
+                code_block(language, text, self.imp().is_protected.get()).upcast()
+            }
             Block::Quote { expandable, blocks } => self.quote(*expandable, blocks, reveal).upcast(),
         }
     }
@@ -86,7 +97,7 @@ impl TelegraphFormattedText {
             .collect();
         let label = text_label();
         // A selection can copy the hidden text.
-        label.set_selectable(hidden.is_empty());
+        label.set_selectable(hidden.is_empty() && !self.imp().is_protected.get());
         label.set_markup(&markup);
         self.connect_links(&label, links);
         SpoilerLabel::new(&label, hidden)
@@ -133,6 +144,11 @@ impl TelegraphFormattedText {
     }
 }
 
+/// Returns what the user reads after a try to copy protected content.
+pub fn protected_content_message() -> String {
+    gettext("You cannot copy messages in this chat.")
+}
+
 fn has_bit(bits: u64, index: usize) -> bool {
     u32::try_from(index)
         .ok()
@@ -149,7 +165,7 @@ fn text_label() -> gtk::Label {
         .build()
 }
 
-fn code_block(language: &str, code: &str) -> gtk::Box {
+fn code_block(language: &str, code: &str, is_protected: bool) -> gtk::Box {
     let name = gtk::Label::builder()
         .label(language)
         .ellipsize(pango::EllipsizeMode::End)
@@ -163,13 +179,22 @@ fn code_block(language: &str, code: &str) -> gtk::Box {
         .css_classes(["flat", "circular"])
         .build();
     let text = code.to_owned();
-    copy.connect_clicked(move |button| button.clipboard().set_text(&text));
+    copy.connect_clicked(move |button| {
+        if is_protected {
+            let toast = protected_content_message().to_variant();
+            if let Err(error) = button.activate_action("chat.show-toast", Some(&toast)) {
+                tracing::debug!("cannot show the toast: {error}");
+            }
+        } else {
+            button.clipboard().set_text(&text);
+        }
+    });
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     header.append(&name);
     header.append(&copy);
 
     let label = text_label();
-    label.set_selectable(true);
+    label.set_selectable(!is_protected);
     label.set_label(&code.replace('\0', ""));
     label.add_css_class("monospace");
 

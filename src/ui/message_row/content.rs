@@ -167,6 +167,7 @@ fn message_values(data: &MessageData, chat: &Chat, facts: ChatFacts) -> BubbleCo
     };
     BubbleContent {
         blocks: blocks(data),
+        is_protected: chat.has_protected_content(),
         edited: data.edit_date > 0,
         signature,
         views: views(data).filter(|_| facts.is_channel),
@@ -228,7 +229,7 @@ fn views(data: &MessageData) -> Option<i32> {
 }
 
 /// A sender is a `User`, or a `Chat` for a channel or an anonymous administrator.
-pub(super) fn sender_name(sender: &glib::Object) -> String {
+pub fn sender_name(sender: &glib::Object) -> String {
     if let Some(user) = sender.downcast_ref::<User>() {
         user.display_name()
     } else {
