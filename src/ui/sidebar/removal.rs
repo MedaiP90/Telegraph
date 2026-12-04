@@ -4,13 +4,10 @@
 
 use adw::prelude::*;
 use gettextrs::gettext;
-use gtk::glib;
 
 use crate::session::{Chat, ChatType, MemberStatus};
 use crate::ui::chat_row::member_status;
-
-const CANCEL: &str = "cancel";
-const CONFIRM: &str = "confirm";
+use crate::ui::confirm_dialog::{confirm_dialog, is_confirmed};
 
 /// What the user confirmed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -36,7 +33,11 @@ pub(super) async fn confirm_delete(
     } else {
         gettext("Delete {name}?")
     };
-    let dialog = new_dialog(&heading.replace("{name}", &title), &gettext("_Delete"));
+    let dialog = confirm_dialog(
+        &heading.replace("{name}", &title),
+        None,
+        &gettext("_Delete"),
+    );
     let revoke = (is_person && can_delete_for_all).then(|| {
         // The title goes in a check button, which reads `_` as a mnemonic.
         let name = title.replace('_', "__");
@@ -59,7 +60,7 @@ pub(super) async fn confirm_leave(
     can_delete_for_all: bool,
 ) -> Option<Removal> {
     let heading = gettext("Leave {title}?").replace("{title}", &chat.title());
-    let dialog = new_dialog(&heading, &gettext("_Leave"));
+    let dialog = confirm_dialog(&heading, None, &gettext("_Leave"));
     let choices = gtk::Box::new(gtk::Orientation::Vertical, 6);
     // Telegram keeps a basic group in the list after the account leaves it.
     let remove = (chat.chat_type() == ChatType::BasicGroup).then(|| {
@@ -97,15 +98,6 @@ pub(super) async fn confirm_leave(
     })
 }
 
-fn new_dialog(heading: &str, confirm_label: &str) -> adw::AlertDialog {
-    let dialog = adw::AlertDialog::new(Some(heading), None);
-    dialog.add_responses(&[(CANCEL, &gettext("_Cancel")), (CONFIRM, confirm_label)]);
-    dialog.set_response_appearance(CONFIRM, adw::ResponseAppearance::Destructive);
-    dialog.set_default_response(Some(CANCEL));
-    dialog.set_close_response(CANCEL);
-    dialog
-}
-
 fn check(label: &str) -> gtk::CheckButton {
     let check = gtk::CheckButton::with_mnemonic(label);
     // A long name must not make the dialog wider than a narrow window.
@@ -114,9 +106,4 @@ fn check(label: &str) -> gtk::CheckButton {
         label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     }
     check
-}
-
-async fn is_confirmed(dialog: &adw::AlertDialog, parent: &impl IsA<gtk::Widget>) -> bool {
-    let response: glib::GString = dialog.clone().choose_future(Some(parent)).await;
-    response == CONFIRM
 }

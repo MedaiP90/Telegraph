@@ -2,7 +2,7 @@
 
 //! Private implementation of `TelegraphComposer`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::OnceLock;
 use std::time::Instant;
 
@@ -13,8 +13,10 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 use telegraph_core::{CanSend, ComposerDocument, NoSendReason, Runtime, TypingThrottle};
 
+use super::mode::ModeState;
 use crate::session::{Chat, Session};
 use crate::ui::chat_row::FOREVER_SECONDS;
+use crate::ui::composer_context_bar::TelegraphComposerContextBar;
 use crate::ui::composer_input::TelegraphComposerInput;
 use crate::ui::request::run_on_runtime;
 
@@ -30,7 +32,11 @@ pub struct TelegraphComposer {
     #[template_child]
     scrolled_window: TemplateChild<gtk::ScrolledWindow>,
     #[template_child]
-    input: TemplateChild<TelegraphComposerInput>,
+    pub(super) input: TemplateChild<TelegraphComposerInput>,
+    #[template_child]
+    pub(super) context_bar: TemplateChild<TelegraphComposerContextBar>,
+    #[template_child]
+    send_button: TemplateChild<gtk::Button>,
     #[template_child]
     placeholder: TemplateChild<gtk::Label>,
     #[template_child]
@@ -39,6 +45,10 @@ pub struct TelegraphComposer {
     /// Handlers on the chat and on the user or group behind it.
     handlers: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
     typing: RefCell<TypingThrottle>,
+    /// What the input is for: a new message, or a change of an old one.
+    pub(super) mode: RefCell<ModeState>,
+    /// A request of the edit mode runs.
+    pub(super) is_saving: Cell<bool>,
 }
 
 #[glib::object_subclass]
@@ -48,11 +58,18 @@ impl ObjectSubclass for TelegraphComposer {
     type ParentType = adw::Bin;
 
     fn class_init(klass: &mut Self::Class) {
+        TelegraphComposerContextBar::ensure_type();
         TelegraphComposerInput::ensure_type();
         klass.bind_template();
         klass.bind_template_callbacks();
         klass.install_action("composer.send", None, |composer, _, _| {
             composer.imp().send();
+        });
+        klass.install_action("composer.cancel", None, |composer, _, _| {
+            composer.imp().cancel();
+        });
+        klass.install_action("composer.edit-last", None, |composer, _, _| {
+            composer.imp().edit_last();
         });
     }
 
@@ -75,7 +92,7 @@ impl ObjectImpl for TelegraphComposer {
                 composer.imp().on_text_changed();
             }
         });
-        self.on_text_changed();
+        self.refresh_mode();
     }
 
     fn dispose(&self) {
@@ -107,8 +124,11 @@ impl TelegraphComposer {
         self.bound
             .replace(chat.map(|(session, chat)| (session.clone(), chat.clone())));
         self.typing.take();
+        self.mode.take();
+        self.is_saving.set(false);
         // ponytail: the text is lost on a chat change. M4-08 keeps it as a draft.
         self.input.set_text("");
+        self.refresh_mode();
         if let Some((_, chat)) = chat {
             self.watch(chat);
             self.refresh();
@@ -137,16 +157,22 @@ impl TelegraphComposer {
         }
     }
 
-    fn bound(&self) -> Option<(Session, Chat)> {
+    pub(super) fn bound(&self) -> Option<(Session, Chat)> {
         self.bound.borrow().clone()
     }
 
     /// Shows the input or the bar that tells why the account cannot write.
-    fn refresh(&self) {
+    pub(super) fn refresh(&self) {
         let Some((_, chat)) = self.bound() else {
             return;
         };
-        let page = match chat.can_send() {
+        // The account can change an old message also where it cannot send.
+        let can_send = if self.is_editing() {
+            CanSend::Yes
+        } else {
+            chat.can_send()
+        };
+        let page = match can_send {
             CanSend::Yes => "input",
             CanSend::No(NoSendReason::Forbidden) => "forbidden",
             CanSend::No(NoSendReason::ChannelReader) => "mute",
@@ -160,20 +186,48 @@ impl TelegraphComposer {
         });
     }
 
+    pub(super) fn is_editing(&self) -> bool {
+        self.mode.borrow().editing().is_some()
+    }
+
+    /// Shows the context bar and the button of the current mode.
+    pub(super) fn refresh_mode(&self) {
+        let is_editing = self.is_editing();
+        self.context_bar.set_visible(is_editing);
+        let (icon, tooltip) = if is_editing {
+            ("object-select-symbolic", gettext("Save"))
+        } else {
+            ("go-up-symbolic", gettext("Send Message"))
+        };
+        self.send_button.set_icon_name(icon);
+        self.send_button.set_tooltip_text(Some(&tooltip));
+        // A disabled action lets the Escape key go on.
+        self.obj().action_set_enabled("composer.cancel", is_editing);
+        self.on_text_changed();
+    }
+
     fn has_text(&self) -> bool {
         !self.input.text().trim().is_empty()
     }
 
-    fn on_text_changed(&self) {
+    pub(super) fn on_text_changed(&self) {
         let has_text = self.has_text();
         self.placeholder
             .set_visible(self.input.buffer().char_count() == 0);
-        self.obj().action_set_enabled("composer.send", has_text);
-        self.send_typing(has_text);
+        let is_editing = self.is_editing();
+        // An empty edit is a request to delete the message.
+        let can_submit = if is_editing {
+            !self.is_saving.get()
+        } else {
+            has_text
+        };
+        self.obj().action_set_enabled("composer.send", can_submit);
+        // The other people do not see that the account changes an old message.
+        self.send_typing(has_text && !is_editing);
     }
 
     /// Tells the chat that the user writes or stopped, if it is time to do so.
-    fn send_typing(&self, has_text: bool) {
+    pub(super) fn send_typing(&self, has_text: bool) {
         let Some((session, chat)) = self.bound() else {
             return;
         };
@@ -193,6 +247,10 @@ impl TelegraphComposer {
     }
 
     fn send(&self) {
+        if self.is_editing() {
+            self.save();
+            return;
+        }
         let Some((session, chat)) = self.bound() else {
             return;
         };
@@ -224,7 +282,7 @@ impl TelegraphComposer {
         }
     }
 
-    fn show_toast(&self, message: &str) {
+    pub(super) fn show_toast(&self, message: &str) {
         // Only the chat page can show a toast.
         let _ = WidgetExt::activate_action(
             &*self.obj(),

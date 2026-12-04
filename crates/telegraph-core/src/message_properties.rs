@@ -56,7 +56,8 @@ pub fn menu_items(properties: &types::MessageProperties, message: &MessageData) 
         properties.can_be_deleted_only_for_self || properties.can_be_deleted_for_all_users;
     [
         (MenuItem::Reply, properties.can_be_replied),
-        (MenuItem::Edit, properties.can_be_edited),
+        // Milestone 5 adds the edit of captions.
+        (MenuItem::Edit, properties.can_be_edited && has_text),
         (MenuItem::CopyText, properties.can_be_copied && has_text),
         (MenuItem::CopyLink, properties.can_get_link),
         (pin, properties.can_be_pinned),
@@ -190,9 +191,9 @@ mod tests {
     }
 
     #[test]
-    fn only_a_text_has_a_text_to_copy() {
+    fn only_a_text_can_be_copied_or_edited() {
         let items = menu_items(&properties(u32::MAX), &MessageData::default());
-        assert!(!items.contains(&MenuItem::CopyText));
+        assert!(!items.contains(&MenuItem::CopyText) && !items.contains(&MenuItem::Edit));
     }
 
     #[test]

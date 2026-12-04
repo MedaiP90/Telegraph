@@ -50,24 +50,53 @@ impl TypingThrottle {
 impl Client {
     /// Sends a text message and removes the draft of the chat.
     ///
-    /// `TDLib` reads the Markdown markers of a document that has no formats. A document
-    /// with formats goes as it is.
-    ///
     /// `TDLib` reports the message with `updateNewMessage`.
     ///
     /// # Errors
     ///
     /// Returns an error if `TDLib` rejects the message.
     pub async fn send_text(&self, chat_id: i64, document: &ComposerDocument) -> Result<()> {
-        let mut text = document.to_formatted_text();
-        if text.entities.is_empty() {
-            let enums::FormattedText::FormattedText(parsed) =
-                functions::parse_markdown(text, self.id()).await?;
-            text = parsed;
-        }
-        let content = text_content(text);
+        let text = self.outgoing_text(document).await?;
+        let content = text_content(text, None, true);
         functions::send_message(chat_id, None, None, None, content, self.id()).await?;
         Ok(())
+    }
+
+    /// Replaces the text of a message. The link preview settings and the draft stay.
+    ///
+    /// `TDLib` reports the change with `updateMessageContent` and `updateMessageEdited`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects the new text.
+    pub async fn edit_text(
+        &self,
+        chat_id: i64,
+        message_id: i64,
+        document: &ComposerDocument,
+    ) -> Result<()> {
+        let enums::Message::Message(message) =
+            functions::get_message(chat_id, message_id, self.id()).await?;
+        let options = match message.content {
+            enums::MessageContent::MessageText(old) => old.link_preview_options,
+            _ => None,
+        };
+        let text = self.outgoing_text(document).await?;
+        let content = text_content(text, options, false);
+        functions::edit_message_text(chat_id, message_id, content, self.id()).await?;
+        Ok(())
+    }
+
+    /// `TDLib` reads the Markdown markers of a document that has no formats. A document
+    /// with formats goes as it is.
+    async fn outgoing_text(&self, document: &ComposerDocument) -> Result<types::FormattedText> {
+        let text = document.to_formatted_text();
+        if !text.entities.is_empty() {
+            return Ok(text);
+        }
+        let enums::FormattedText::FormattedText(parsed) =
+            functions::parse_markdown(text, self.id()).await?;
+        Ok(parsed)
     }
 
     /// Shows or removes the typing status of the account in the chat.
@@ -97,11 +126,15 @@ impl Client {
     }
 }
 
-fn text_content(text: types::FormattedText) -> enums::InputMessageContent {
+fn text_content(
+    text: types::FormattedText,
+    link_preview_options: Option<types::LinkPreviewOptions>,
+    clear_draft: bool,
+) -> enums::InputMessageContent {
     enums::InputMessageContent::InputMessageText(types::InputMessageText {
         text,
-        link_preview_options: None,
-        clear_draft: true,
+        link_preview_options,
+        clear_draft,
     })
 }
 

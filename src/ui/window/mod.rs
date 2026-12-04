@@ -13,6 +13,7 @@ use gtk::{gio, glib};
 use telegraph_core::ChatListId;
 
 use crate::session::{AuthorizationState, Session};
+use crate::ui::confirm_dialog::{confirm_dialog, is_confirmed};
 use crate::ui::proxy_dialog::TelegraphProxyDialog;
 use crate::ui::request::run_on_runtime;
 
@@ -32,9 +33,8 @@ const ACCOUNT_ACTIONS: [&str; 8] = [
 const CHAT_WAIT: Duration = Duration::from_millis(100);
 const CHAT_WAIT_TRIES: u32 = 10;
 
-/// Response IDs of the log out dialog.
-const CANCEL_RESPONSE: &str = "cancel";
-const LOG_OUT_RESPONSE: &str = "log-out";
+/// Response ID of the button that closes an error dialog.
+const CLOSE_RESPONSE: &str = "close";
 
 glib::wrapper! {
     /// The main application window. It restores and saves its size.
@@ -94,30 +94,25 @@ impl TelegraphWindow {
         let Some(session) = self.imp().login_view.session() else {
             return;
         };
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Log out of Telegraph?")),
+        let dialog = confirm_dialog(
+            &gettext("Log out of Telegraph?"),
             Some(&gettext(
                 "Telegraph removes the data of this account from this device.",
             )),
+            &gettext("Log _Out"),
         );
-        dialog.add_responses(&[
-            (CANCEL_RESPONSE, &gettext("_Cancel")),
-            (LOG_OUT_RESPONSE, &gettext("Log _Out")),
-        ]);
-        dialog.set_response_appearance(LOG_OUT_RESPONSE, adw::ResponseAppearance::Destructive);
-        dialog.set_default_response(Some(CANCEL_RESPONSE));
-        dialog.set_close_response(CANCEL_RESPONSE);
         glib::spawn_future_local(glib::clone!(
             #[weak(rename_to = window)]
             self,
             async move {
-                if dialog.choose_future(Some(&window)).await != LOG_OUT_RESPONSE {
+                if !is_confirmed(&dialog, &window).await {
                     return;
                 }
                 let client = session.client();
                 if let Err(failure) = run_on_runtime(async move { client.log_out().await }).await {
                     let error = adw::AlertDialog::new(None, Some(&failure.message));
-                    error.add_response(CANCEL_RESPONSE, &gettext("_Close"));
+                    error.add_response(CLOSE_RESPONSE, &gettext("_Close"));
+                    error.set_close_response(CLOSE_RESPONSE);
                     error.present(Some(&window));
                 }
             }

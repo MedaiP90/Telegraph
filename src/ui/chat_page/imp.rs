@@ -104,6 +104,10 @@ impl TelegraphChatPage {
         self.toast_overlay.add_toast(toast);
     }
 
+    pub(super) fn edit_message(&self, message: &Message) {
+        self.composer.edit(message);
+    }
+
     pub(super) fn message_selection(&self) -> MessageSelection {
         self.history_view.message_selection()
     }

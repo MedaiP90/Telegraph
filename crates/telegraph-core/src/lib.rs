@@ -13,6 +13,7 @@ pub mod client;
 pub mod composer_document;
 pub mod countries;
 pub mod date_separator;
+pub mod delete;
 pub mod error;
 pub mod files;
 pub mod forward;
@@ -52,6 +53,7 @@ pub use countries::{
     locale_region, national_part, normalize_phone_number, typed_part,
 };
 pub use date_separator::{DateLabel, date_label};
+pub use delete::DeleteReach;
 pub use error::{Error, Result};
 pub use files::FileData;
 pub use forward::{Origin, forward_origin};

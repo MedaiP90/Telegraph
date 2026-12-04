@@ -35,6 +35,15 @@ impl ObjectImpl for TelegraphComposerInput {
         let input = self.obj().downgrade();
         keys.connect_key_pressed(move |keys, key, _, modifiers| {
             match input.upgrade() {
+                // Up in an empty input changes the last message of the account.
+                Some(input)
+                    if key == gdk::Key::Up
+                        && modifiers.is_empty()
+                        && input.buffer().char_count() == 0 =>
+                {
+                    let _ = input.activate_action("composer.edit-last", None);
+                    glib::Propagation::Stop
+                }
                 Some(input) if is_send_key(key, modifiers) => {
                     // An input method uses Enter to accept its own text.
                     let is_for_input_method = keys

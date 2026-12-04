@@ -10,6 +10,7 @@
     <file preprocess="xml-stripblanks">ui/chat_page.ui</file>
     <file preprocess="xml-stripblanks">ui/history_view.ui</file>
     <file preprocess="xml-stripblanks">ui/composer.ui</file>
+    <file preprocess="xml-stripblanks">ui/composer_context_bar.ui</file>
     <file preprocess="xml-stripblanks">ui/format_menu.ui</file>
     <file preprocess="xml-stripblanks">ui/link_dialog.ui</file>
     <file preprocess="xml-stripblanks">ui/selection_bar.ui</file>

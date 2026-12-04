@@ -23,6 +23,9 @@ const CANCEL_SELECTION: &str = "cancel-selection";
 /// Adds the `message` actions to the page.
 pub(super) fn install(page: &TelegraphChatPage) {
     let actions = gio::SimpleActionGroup::new();
+    add_message_action(&actions, page, "edit", |page, message| {
+        page.imp().edit_message(message);
+    });
     add_message_action(&actions, page, "select", toggle_selection);
     add_message_action(&actions, page, "copy-text", copy_text);
     add_message_action(&actions, page, "copy-link", copy_link);
