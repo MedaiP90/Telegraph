@@ -28,6 +28,7 @@ Form of address: informal "du" (D-025). Never use "Sie".
 | Saved Messages | Gespeicherte Nachrichten |
 | reply | antworten / Antwort |
 | forward (a message) | weiterleiten |
+| caption | Bildunterschrift |
 | quote | Zitat |
 
 ## GNOME desktop terms (follow the GNOME translation team)

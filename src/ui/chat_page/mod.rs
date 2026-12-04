@@ -2,6 +2,7 @@
 
 //! The `TelegraphChatPage` widget: the header and the history of one chat.
 
+mod forward;
 mod imp;
 mod message_actions;
 

@@ -9,9 +9,9 @@ use gtk::prelude::*;
 use gtk::{CompositeTemplate, glib};
 
 use super::text::subtitle;
-use crate::session::{Chat, ChatType, Session};
+use crate::session::{Chat, Session};
 use crate::ui::avatar::TelegraphAvatar;
-use crate::ui::chat_row::{Marks, chat_marks, chat_title, peer_user};
+use crate::ui::chat_row::{Marks, chat_marks, chat_title, is_saved_messages, peer_user};
 
 #[derive(CompositeTemplate, Debug, Default)]
 #[template(resource = "/io/github/MedaiP90/Telegraph/ui/chat_header.ui")]
@@ -111,8 +111,7 @@ impl TelegraphChatHeader {
         let Some((session, chat)) = self.bound.borrow().clone() else {
             return;
         };
-        let is_saved_messages =
-            chat.chat_type() == ChatType::Private && chat.id() == session.my_id();
+        let is_saved_messages = is_saved_messages(&chat, &session);
         self.title_label
             .set_label(&chat_title(&chat, is_saved_messages));
         let (marks, status) = if is_saved_messages {

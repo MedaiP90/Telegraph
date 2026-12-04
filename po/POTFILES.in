@@ -10,6 +10,7 @@ data/resources/ui/chat_row.ui
 data/resources/ui/chat_list_page.ui
 data/resources/ui/chat_header.ui
 data/resources/ui/chat_page.ui
+data/resources/ui/chat_picker_dialog.ui
 data/resources/ui/history_view.ui
 data/resources/ui/composer.ui
 data/resources/ui/composer_context_bar.ui
@@ -85,3 +86,5 @@ src/ui/window/mod.rs
 src/ui/chat_page/message_actions.rs
 src/ui/message_menu/mod.rs
 src/ui/selection_bar/imp.rs
+src/ui/chat_picker_dialog/imp.rs
+src/ui/chat_page/forward.rs

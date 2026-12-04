@@ -10,6 +10,7 @@ mod avatar;
 mod chat_header;
 mod chat_list_page;
 mod chat_page;
+mod chat_picker_dialog;
 mod chat_row;
 mod composer;
 mod composer_context_bar;

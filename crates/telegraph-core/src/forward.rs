@@ -1,8 +1,75 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Where a forwarded or replied message comes from.
+//! The forward of messages, and where a forwarded or replied message comes from.
 
-use tdlib_rs::{enums, types};
+use tdlib_rs::{enums, functions, types};
+
+use crate::client::Client;
+use crate::error::Result;
+
+/// `TDLib` forwards at most this number of messages in one request.
+const MAX_FORWARD_MESSAGES: usize = 100;
+
+/// What the account removes from forwarded messages.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ForwardOptions {
+    /// Do not tell who wrote the messages.
+    pub hide_sender: bool,
+    /// Remove the captions of media. It also hides the sender.
+    pub hide_captions: bool,
+}
+
+impl ForwardOptions {
+    /// `TDLib` removes captions only from copies.
+    fn sends_copy(self) -> bool {
+        self.hide_sender || self.hide_captions
+    }
+}
+
+/// Messages to send to other chats.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Forward {
+    /// Chat of the messages.
+    pub from_chat_id: i64,
+    /// The messages, in increasing order.
+    pub message_ids: Vec<i64>,
+    /// Text to send before the messages. Empty for none.
+    pub comment: String,
+    /// What to remove from the messages.
+    pub options: ForwardOptions,
+}
+
+impl Client {
+    /// Sends the comment and then the messages to the chat. Returns `false` if `TDLib`
+    /// could not forward some of the messages.
+    ///
+    /// `TDLib` reports the new messages with `updateNewMessage`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `TDLib` rejects a request.
+    pub async fn forward(&self, chat_id: i64, forward: &Forward) -> Result<bool> {
+        if !forward.comment.trim().is_empty() {
+            self.send_comment(chat_id, &forward.comment).await?;
+        }
+        let mut is_complete = true;
+        for ids in forward.message_ids.chunks(MAX_FORWARD_MESSAGES) {
+            let enums::Messages::Messages(sent) = functions::forward_messages(
+                chat_id,
+                None,
+                forward.from_chat_id,
+                ids.to_vec(),
+                None,
+                forward.options.sends_copy(),
+                forward.options.hide_captions,
+                self.id(),
+            )
+            .await?;
+            is_complete &= sent.messages.iter().all(Option::is_some);
+        }
+        Ok(is_complete)
+    }
+}
 
 /// The first author of a message.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -97,6 +164,16 @@ mod tests {
         for (value, expected) in cases {
             assert_eq!(origin(value), expected);
         }
+    }
+
+    #[test]
+    fn hidden_captions_need_a_copy() {
+        let captions = ForwardOptions {
+            hide_captions: true,
+            ..ForwardOptions::default()
+        };
+        assert!(captions.sends_copy());
+        assert!(!ForwardOptions::default().sends_copy());
     }
 
     #[test]

@@ -17,6 +17,13 @@
         </child>
         <child type="end">
           <object class="GtkButton">
+            <property name="icon-name">mail-forward-symbolic</property>
+            <property name="tooltip-text" translatable="yes">Forward</property>
+            <property name="action-name">message.forward-selection</property>
+          </object>
+        </child>
+        <child type="end">
+          <object class="GtkButton">
             <property name="icon-name">edit-copy-symbolic</property>
             <property name="tooltip-text" translatable="yes">Copy</property>
             <property name="action-name">message.copy-selection</property>

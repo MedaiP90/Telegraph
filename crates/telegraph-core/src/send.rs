@@ -153,6 +153,14 @@ impl Client {
         Ok(())
     }
 
+    /// Sends the comment of a forward. The draft of the chat stays.
+    pub(crate) async fn send_comment(&self, chat_id: i64, comment: &str) -> Result<()> {
+        let document = ComposerDocument::new(comment.to_owned(), Vec::new());
+        let content = text_content(self.outgoing_text(&document).await?, None, false);
+        functions::send_message(chat_id, None, None, None, content, self.id()).await?;
+        Ok(())
+    }
+
     /// Replaces the text of a message. The link preview settings and the draft stay.
     ///
     /// `TDLib` reports the change with `updateMessageContent` and `updateMessageEdited`.

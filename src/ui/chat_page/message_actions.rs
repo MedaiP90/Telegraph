@@ -12,6 +12,7 @@ use telegraph_core::{
 };
 
 use super::TelegraphChatPage;
+use super::forward::forward;
 use crate::session::{Chat, Message, summary_text};
 use crate::ui::chat_row::clock_time;
 use crate::ui::composer_input::set_clipboard;
@@ -24,6 +25,7 @@ use crate::ui::request::run_on_runtime;
 const COPY_SELECTION: &str = "copy-selection";
 const CANCEL_SELECTION: &str = "cancel-selection";
 const DELETE_SELECTION: &str = "delete-selection";
+const FORWARD_SELECTION: &str = "forward-selection";
 
 /// Adds the `message` actions to the page.
 pub(super) fn install(page: &TelegraphChatPage) {
@@ -35,6 +37,12 @@ pub(super) fn install(page: &TelegraphChatPage) {
         page.imp().edit_message(message);
     });
     add_message_action(&actions, page, "select", toggle_selection);
+    add_message_action(&actions, page, "forward", |page, message| {
+        forward(page, std::slice::from_ref(message));
+    });
+    add_selection_action(&actions, page, FORWARD_SELECTION, |page| {
+        forward(page, &page.imp().message_selection().messages());
+    });
     add_message_action(&actions, page, "copy-text", copy_text);
     add_message_action(&actions, page, "copy-link", copy_link);
     add_message_action(&actions, page, "delete", |page, message| {
@@ -50,20 +58,40 @@ pub(super) fn install(page: &TelegraphChatPage) {
     page.insert_action_group(ACTION_GROUP, Some(&actions));
     enable_selection_actions(&actions, false);
     let selection = page.imp().message_selection();
+    let weak_page = page.downgrade();
     selection.connect_changed(move |selection| {
         enable_selection_actions(&actions, !selection.is_empty());
+        // Telegram does not forward protected content.
+        let is_protected = weak_page
+            .upgrade()
+            .and_then(|page| page.chat())
+            .is_some_and(|chat| chat.has_protected_content());
+        enable_action(
+            &actions,
+            FORWARD_SELECTION,
+            !selection.is_empty() && !is_protected,
+        );
     });
 }
 
 /// A disabled action lets its key (Escape or Delete) go on.
 fn enable_selection_actions(actions: &gio::SimpleActionGroup, enabled: bool) {
-    for name in [COPY_SELECTION, CANCEL_SELECTION, DELETE_SELECTION] {
-        if let Some(action) = actions
-            .lookup_action(name)
-            .and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(enabled);
-        }
+    for name in [
+        COPY_SELECTION,
+        CANCEL_SELECTION,
+        DELETE_SELECTION,
+        FORWARD_SELECTION,
+    ] {
+        enable_action(actions, name, enabled);
+    }
+}
+
+fn enable_action(actions: &gio::SimpleActionGroup, name: &str, enabled: bool) {
+    if let Some(action) = actions
+        .lookup_action(name)
+        .and_downcast::<gio::SimpleAction>()
+    {
+        action.set_enabled(enabled);
     }
 }
 

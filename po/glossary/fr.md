@@ -28,6 +28,7 @@ Form of address: informal "tu" (D-025). Never use "vous".
 | Saved Messages | Messages enregistrés |
 | reply | répondre / réponse |
 | forward (a message) | transférer |
+| caption | légende |
 | quote | citation |
 
 ## GNOME desktop terms (follow the GNOME translation team)

@@ -7,7 +7,7 @@ mod imp;
 mod menu;
 mod time;
 
-pub use content::{Marks, chat_marks, chat_title, peer_user, unread_badge};
+pub use content::{Marks, chat_marks, chat_title, is_saved_messages, peer_user, unread_badge};
 pub use menu::{ACTION_GROUP, ChatAction, FOREVER_SECONDS, member_status};
 pub use time::{clock_time, day_number, message_time};
 

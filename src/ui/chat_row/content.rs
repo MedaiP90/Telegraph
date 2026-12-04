@@ -62,8 +62,7 @@ impl RowContent {
         list: ChatListId,
         now: &glib::DateTime,
     ) -> Self {
-        let is_saved_messages =
-            chat.chat_type() == ChatType::Private && chat.id() == session.my_id();
+        let is_saved_messages = is_saved_messages(chat, session);
         let draft = chat.draft();
         let message = chat.last_message().map(|preview| preview.0);
         let unread_count = chat.unread_count();
@@ -146,6 +145,11 @@ impl Prefix {
             Self::Sender(name) => gettext("{name}:").replace("{name}", name),
         }
     }
+}
+
+/// Tells if the chat is the private chat of the account with itself.
+pub fn is_saved_messages(chat: &Chat, session: &Session) -> bool {
+    chat.chat_type() == ChatType::Private && chat.id() == session.my_id()
 }
 
 /// Returns the name to show for the chat.

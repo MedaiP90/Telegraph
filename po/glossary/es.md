@@ -28,6 +28,7 @@ Form of address: informal "tú" (D-025). Never use "usted".
 | Saved Messages | Mensajes guardados |
 | reply | responder / respuesta |
 | forward (a message) | reenviar |
+| caption | leyenda |
 | quote | cita |
 
 ## GNOME desktop terms (follow the GNOME translation team)

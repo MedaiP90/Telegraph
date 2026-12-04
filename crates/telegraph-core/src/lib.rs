@@ -56,7 +56,7 @@ pub use date_separator::{DateLabel, date_label};
 pub use delete::{DeleteOptions, DeleteReach, Deletion, Moderation, ModerationTarget};
 pub use error::{Error, Result};
 pub use files::FileData;
-pub use forward::{Origin, forward_origin};
+pub use forward::{Forward, ForwardOptions, Origin, forward_origin};
 pub use grouping::{GroupPosition, group_position};
 pub use history::{HISTORY_PAGE_LIMIT, HistoryPage, HistoryRange};
 pub use message_properties::{MenuItem, TranscriptLine, is_selectable, menu_items, transcript};

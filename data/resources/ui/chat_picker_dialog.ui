@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface>
+  <template class="TelegraphChatPickerDialog" parent="AdwDialog">
+    <property name="content-width">360</property>
+    <property name="content-height">560</property>
+    <property name="focus-widget">search_entry</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="end">
+              <object class="GtkMenuButton" id="options_button">
+                <property name="visible">false</property>
+                <property name="icon-name">view-more-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Options</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child type="top">
+          <!-- Many chips must leave room for the list. -->
+          <object class="GtkScrolledWindow" id="chips_scroller">
+            <property name="visible">false</property>
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">true</property>
+            <property name="max-content-height">96</property>
+            <property name="child">
+              <object class="AdwWrapBox" id="chips">
+                <property name="child-spacing">6</property>
+                <property name="line-spacing">6</property>
+                <property name="margin-start">12</property>
+                <property name="margin-end">12</property>
+                <property name="margin-bottom">6</property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child type="top">
+          <object class="GtkSearchEntry" id="search_entry">
+            <property name="placeholder-text" translatable="yes">Search chats</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">6</property>
+            <signal name="search-changed" handler="on_search_changed" swapped="true"/>
+            <signal name="activate" handler="on_search_activated" swapped="true"/>
+            <signal name="stop-search" handler="on_search_stopped" swapped="true"/>
+          </object>
+        </child>
+        <property name="content">
+          <!-- A bottom bar of the toolbar view would drag the window. -->
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkStack" id="stack">
+                <property name="vexpand">true</property>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">list</property>
+                    <property name="child">
+                      <object class="GtkScrolledWindow">
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="child">
+                          <object class="GtkListView" id="list_view">
+                            <property name="single-click-activate">true</property>
+                            <signal name="activate" handler="on_row_activated" swapped="true"/>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">empty</property>
+                    <property name="child">
+                      <object class="AdwStatusPage">
+                        <property name="icon-name">system-search-symbolic</property>
+                        <property name="title" translatable="yes">No Chats Found</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <property name="margin-start">12</property>
+                <property name="margin-end">12</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">12</property>
+                <child>
+                  <object class="GtkEntry" id="comment_entry">
+                    <property name="hexpand">true</property>
+                    <property name="placeholder-text" translatable="yes">Add a comment</property>
+                    <signal name="activate" handler="on_comment_activated" swapped="true"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="label" translatable="yes">_Send</property>
+                    <property name="use-underline">true</property>
+                    <property name="action-name">picker.send</property>
+                    <style>
+                      <class name="suggested-action"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>
